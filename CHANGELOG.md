@@ -20,6 +20,7 @@ The same version is published on Packagist (`caelrik/ui`) and npm (`@caelrik/ui`
 
 ### Fixed
 
+- **SplitButton**: the main button and the toggle are joined, as in a Bootstrap button group. Before, the main button of a request kept its rounded end corners (it is inside a `<form>`) and the toggle lost all its corners (the menu follows it), so they looked like two separate buttons.
 - **Chart**: ECharts' `label` in a dataset's options (`['label' => ['show' => true]]`, the values written on the chart) was lost: the dataset's name took its place. `dataset()` now sends it under the dataset's `series` key, which the chart merges into the series; an endpoint can send it there too.
 - **Chart**: an axis name (`'yAxis' => ['name' => 'Revenue']`) is written in the page's text color, in light and dark mode, instead of the light grid color, which did not contrast with the page.
 - **Chart**: the data table of a scatter or bubble chart has a row per point, with its `x`, `y` (and `r`) in columns, named by its label or its number. It was empty without labels, and showed `[1,2]` or `{"x":1,"y":2}` with them.
