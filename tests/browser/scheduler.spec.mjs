@@ -3,6 +3,9 @@ import { axeViolations, MODES, openComponents, THEMES } from './helpers.mjs';
 
 // Changing, creating and deleting events without dragging (WCAG 2.1.1, 2.5.7).
 const event = (page, title) => page.locator('#team-calendar .fc-event', { hasText: title });
+// The server's answer to a change. The calendar shows the change (focus, a deleted event)
+// once it arrives, and php -S may answer it late while parallel tests load their pages.
+const answer = (page, path) => page.waitForResponse((response) => new URL(response.url()).pathname === path);
 
 test('Enter on an event opens the dialog; new dates are saved and focus returns', async ({ page }) => {
   await openComponents(page);
@@ -22,7 +25,9 @@ test('Enter on an event opens the dialog; new dates are saved and focus returns'
 
   await dialog.getByLabel('Start').fill('2026-11-10T09:00');
   await dialog.getByLabel('End').fill('2026-11-10T10:30');
+  const saved = answer(page, '/events/update');
   await dialog.getByRole('button', { name: 'Save' }).press('Enter');
+  await saved;
 
   await expect(dialog).toBeHidden();
   await expect(page.locator('#team-calendar td[data-date="2026-11-10"] .fc-event')).toContainText('Kick-off');
@@ -63,13 +68,15 @@ test('the New event button creates an event from the keyboard', async ({ page })
   await dialog.getByLabel('All day').check();
   await dialog.getByLabel('Start').fill('2026-11-12');
   await dialog.getByLabel('End').fill('2026-11-13');
+  const created = answer(page, '/events/create');
   await page.keyboard.press('Enter');
+  await created;
 
   await expect(dialog).toBeHidden();
-  const created = event(page, 'Retro');
-  await expect(created).toHaveCount(1);
+  const retro = event(page, 'Retro');
+  await expect(retro).toHaveCount(1);
   await expect(page.locator('#team-calendar td[data-date="2026-11-12"]')).toContainText('Retro');
-  await expect(created.first()).toBeFocused();
+  await expect(retro.first()).toBeFocused();
 });
 
 test('Delete in the dialog removes the event after confirmation', async ({ page }) => {
@@ -77,7 +84,9 @@ test('Delete in the dialog removes the event after confirmation', async ({ page 
   page.on('dialog', (confirm) => confirm.accept());
   await event(page, 'Holiday').focus();
   await page.keyboard.press('Enter');
+  const deleted = answer(page, '/events/delete');
   await page.getByRole('dialog', { name: 'Edit "Holiday"' }).getByRole('button', { name: 'Delete' }).click();
+  await deleted;
   await expect(event(page, 'Holiday')).toHaveCount(0);
 });
 
