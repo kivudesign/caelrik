@@ -6,16 +6,24 @@ namespace Caelrik\Ui\Components;
 
 use Caelrik\Ui\Component;
 use Caelrik\Ui\Support\Html;
+use Caelrik\Ui\Support\Icon;
 use Caelrik\Ui\Support\Url;
 use InvalidArgumentException;
 use LogicException;
 
 /**
  * An organization chart: people in nested lists, drawn as a tree by CSS (connectors are
- * borders, no inline styles). Screen readers hear lists and their levels; it needs no
- * JavaScript. In a narrow container it becomes an indented list; otherwise it scrolls sideways.
+ * borders, no inline styles), and made interactive by a small script. Screen readers hear
+ * lists and their levels. In a narrow container it becomes an indented list; otherwise it
+ * scrolls sideways. Without JavaScript, everyone loaded is shown, with their links.
  * - collapsible(): each manager gets a button that shows or hides their team ("Ada Lovelace's
  *   team, 3 people"), with aria-expanded; expandLevels() sets how deep it opens.
+ * - search(): a field finds people by name or job title, opens their teams and goes to them.
+ * - controls(): buttons that show or hide every team, and on each manager a button that shows
+ *   only their team, with a path back up.
+ * - selectable(): choosing a person sends caelrik:select. Hovering or focusing a person
+ *   highlights them, their managers up to the top, and their team.
+ * - teamUrl(): teams loaded from an endpoint the first time they are opened.
  *
  *     OrgChart::make('team')->label('Engineering')
  *         ->node('ada', 'Ada Lovelace', 'CTO')
@@ -26,14 +34,34 @@ final class OrgChart extends Component
     public const LABELS = [
         'team' => "{name}'s team, {count} people",
         'teamOne' => "{name}'s team, 1 person",
+        'find' => 'Find a person',
+        'found' => '{count} people found. Press Enter to go to each one.',
+        'foundOne' => '1 person found.',
+        'foundNone' => 'Nobody found.',
+        'match' => '{index} of {count}: {name}',
+        'expandAll' => 'Show every team',
+        'collapseAll' => 'Hide every team',
+        'focus' => "Show only {name}'s team",
+        'focused' => "Showing {name}'s team.",
+        'everyone' => 'Everyone',
+        'path' => 'Team shown',
+        'loading' => "Loading {name}'s team…",
+        'loadFailed' => "{name}'s team could not be loaded.",
     ];
 
     private string $label = '';
     private bool $collapsible = false;
     private ?int $expandLevels = null;
+    private bool $search = false;
+    private bool $controls = false;
+    private bool $selectable = false;
+    private ?string $teamUrl = null;
+    private ?string $team = null;
 
     /**
-     * @var array<string, array{name: string, title: ?string, parent: ?string, image: ?string, url: ?string}>
+     * @var array<string, array{
+     *     name: string, title: ?string, parent: ?string, image: ?string, url: ?string, teamSize: ?int
+     * }>
      */
     private array $nodes = [];
 
@@ -56,7 +84,9 @@ final class OrgChart extends Component
     }
 
     /**
-     * A person: their job title, the id of their manager, a picture and a link.
+     * A person: their job title, the id of their manager, a picture and a link. With teamUrl(),
+     * teamSize is the number of people under someone whose team is not in the page yet: it is
+     * loaded when it is opened.
      */
     public function node(
         string $id,
@@ -65,6 +95,7 @@ final class OrgChart extends Component
         ?string $parent = null,
         ?string $image = null,
         ?string $url = null,
+        ?int $teamSize = null,
     ): self {
         if (isset($this->nodes[$id])) {
             throw new InvalidArgumentException(sprintf('There is already a person "%s".', $id));
@@ -72,12 +103,16 @@ final class OrgChart extends Component
         if (trim($name) === '') {
             throw new InvalidArgumentException('A person in an org chart needs a name.');
         }
+        if ($teamSize !== null && $teamSize < 0) {
+            throw new InvalidArgumentException(sprintf('The team of "%s" cannot have fewer than 0 people.', $id));
+        }
         $this->nodes[$id] = [
             'name' => $name,
             'title' => $title,
             'parent' => $parent,
             'image' => $image,
             'url' => $url === null ? null : Url::safe($url),
+            'teamSize' => $teamSize,
         ];
 
         return $this;
@@ -96,6 +131,7 @@ final class OrgChart extends Component
         string $title = 'title',
         ?string $image = null,
         ?string $url = null,
+        ?string $teamSize = null,
     ): self {
         foreach ($rows as $row) {
             $value = static function (?string $key) use ($row): ?string {
@@ -106,6 +142,7 @@ final class OrgChart extends Component
 
                 return $field === null || $field === '' ? null : (string) $field;
             };
+            $size = $value($teamSize);
             $this->node(
                 (string) $value($id),
                 (string) $value($name),
@@ -113,6 +150,7 @@ final class OrgChart extends Component
                 $value($parent),
                 $value($image),
                 $value($url),
+                $size === null ? null : (int) $size,
             );
         }
 
@@ -144,6 +182,64 @@ final class OrgChart extends Component
     }
 
     /**
+     * A field that finds people by name or job title (needs JavaScript): it highlights them,
+     * opens their teams, and Enter goes from one to the next. It finds the people in the page.
+     */
+    public function search(bool $search = true): self
+    {
+        $this->search = $search;
+
+        return $this;
+    }
+
+    /**
+     * Buttons that show or hide every team, and on each manager a button that shows only their
+     * team, with a path back to everyone (needs JavaScript; makes the chart collapsible).
+     */
+    public function controls(bool $controls = true): self
+    {
+        $this->controls = $controls;
+        $this->collapsible = $this->collapsible || $controls;
+
+        return $this;
+    }
+
+    /**
+     * Choosing a person (a click, or their name's button) sends caelrik:select from the chart,
+     * with {id, name, title}. A person with a url keeps their link.
+     */
+    public function selectable(bool $selectable = true): self
+    {
+        $this->selectable = $selectable;
+
+        return $this;
+    }
+
+    /**
+     * Loads a team the first time it is opened: {id} is the manager's id. The endpoint answers
+     * the team as an org chart with the same id, made with team($id). Without JavaScript the
+     * button is a link to the same address. Makes the chart collapsible.
+     */
+    public function teamUrl(?string $url): self
+    {
+        $this->teamUrl = $url === null ? null : Url::safe($url);
+        $this->collapsible = $this->collapsible || $url !== null;
+
+        return $this;
+    }
+
+    /**
+     * This chart is the team of one person, as teamUrl()'s endpoint answers it: the people who
+     * report to them are at the top.
+     */
+    public function team(?string $managerId): self
+    {
+        $this->team = $managerId;
+
+        return $this;
+    }
+
+    /**
      * @param array<string, string> $labels
      */
     public function labels(array $labels): self
@@ -160,7 +256,21 @@ final class OrgChart extends Component
 
     public function toArray(): array
     {
-        return $this->expandLevels === null ? [] : ['expandLevels' => $this->expandLevels];
+        $options = $this->expandLevels === null ? [] : ['expandLevels' => $this->expandLevels];
+        if ($this->selectable) {
+            $options['selectable'] = true;
+        }
+        if ($this->teamUrl !== null) {
+            $options['teamUrl'] = $this->teamUrl;
+        }
+        if ($this->interactive()) {
+            $options['labels'] = array_intersect_key($this->labels, array_flip([
+                'team', 'teamOne', 'found', 'foundOne', 'foundNone', 'match', 'focus', 'focused',
+                'everyone', 'loading', 'loadFailed',
+            ]));
+        }
+
+        return $options;
     }
 
     public function render(): string
@@ -174,12 +284,13 @@ final class OrgChart extends Component
         $children = [];
         $roots = [];
         foreach ($this->nodes as $id => $node) {
-            if ($node['parent'] === null) {
+            $parent = $node['parent'];
+            if ($parent === null || ($this->team !== null && $parent === $this->team)) {
                 $roots[] = (string) $id;
-            } elseif (!isset($this->nodes[$node['parent']])) {
-                throw new LogicException(sprintf('"%s" reports to an unknown person "%s".', $id, $node['parent']));
+            } elseif (!isset($this->nodes[$parent])) {
+                throw new LogicException(sprintf('"%s" reports to an unknown person "%s".', $id, $parent));
             } else {
-                $children[$node['parent']][] = (string) $id;
+                $children[$parent][] = (string) $id;
             }
         }
         $seen = [];
@@ -196,13 +307,75 @@ final class OrgChart extends Component
         return Html::tag('div', $this->rootAttributes([
             'caelrik-orgchart',
             $this->collapsible ? 'is-collapsible' : null,
+            $this->selectable ? 'is-selectable' : null,
         ]), Html::tag('p', ['id' => $labelId, 'class' => 'caelrik-orgchart-label'], Html::escape($this->label))
+            . $this->tools()
+            . ($this->controls
+                ? Html::tag('nav', [
+                    'class' => 'caelrik-orgchart-path',
+                    'aria-label' => $this->labels['path'],
+                    'hidden' => true,
+                ], '')
+                : '')
             . Html::tag('div', [
                 'class' => 'caelrik-orgchart-scroll',
                 'role' => 'region',
                 'aria-labelledby' => $labelId,
                 'tabindex' => '0',
-            ], $tree));
+            ], $tree)
+            . ($this->interactive()
+                ? Html::tag('p', [
+                    'class' => 'visually-hidden',
+                    'role' => 'status',
+                    'data-caelrik-orgchart-status' => true,
+                ], '')
+                : ''));
+    }
+
+    private function interactive(): bool
+    {
+        return $this->search || $this->controls || $this->selectable || $this->teamUrl !== null;
+    }
+
+    /**
+     * The search field, and the buttons that show or hide every team: hidden without JavaScript.
+     */
+    private function tools(): string
+    {
+        if (!$this->search && !$this->controls) {
+            return '';
+        }
+        $tools = '';
+        if ($this->search) {
+            $fieldId = $this->id . '-find';
+            $tools .= Html::tag(
+                'div',
+                ['class' => 'caelrik-orgchart-find', 'role' => 'search'],
+                Html::tag('label', ['for' => $fieldId, 'class' => 'form-label'], Html::escape($this->labels['find']))
+                . Html::tag('input', [
+                    'type' => 'search',
+                    'id' => $fieldId,
+                    'class' => 'form-control form-control-sm',
+                    'autocomplete' => 'off',
+                    'data-caelrik-orgchart-find' => true,
+                ]),
+            );
+        }
+        if ($this->controls) {
+            $button = fn (string $label, string $data, string $icon): string => Html::tag('button', [
+                'type' => 'button',
+                'class' => 'btn btn-sm btn-outline-secondary',
+                $data => true,
+            ], Icon::make($icon) . Html::escape($this->labels[$label]));
+            $tools .= Html::tag(
+                'div',
+                ['class' => 'caelrik-orgchart-all'],
+                $button('expandAll', 'data-caelrik-orgchart-expand-all', 'arrows-expand')
+                . $button('collapseAll', 'data-caelrik-orgchart-collapse-all', 'arrows-collapse'),
+            );
+        }
+
+        return Html::tag('div', ['class' => 'caelrik-orgchart-tools'], $tools);
     }
 
     /**
@@ -219,10 +392,19 @@ final class OrgChart extends Component
             $node = $this->nodes[$id];
             $team = $children[$id] ?? [];
             $listId = $this->id . '-team-' . self::slug($id);
+            // A team that is not in the page yet: loaded from teamUrl() when it is opened.
+            $later = $team === [] && $this->teamUrl !== null && ($node['teamSize'] ?? 0) > 0;
+            $count = $this->count($id, $children);
+            $teamLabel = strtr($this->labels[$count === 1 ? 'teamOne' : 'team'], [
+                '{name}' => $node['name'],
+                '{count}' => (string) $count,
+            ]);
 
             $name = Html::escape($node['name']);
             if ($node['url'] !== null) {
                 $name = Html::tag('a', ['href' => $node['url']], $name);
+            } elseif ($this->selectable) {
+                $name = Html::tag('button', ['type' => 'button', 'class' => 'caelrik-orgchart-select'], $name);
             }
             $card = Avatar::make()->person($node['name'])->image($node['image'])->decorative()->render()
                 . Html::tag('div', ['class' => 'caelrik-orgchart-text'], Html::tag(
@@ -232,45 +414,68 @@ final class OrgChart extends Component
                 ) . ($node['title'] === null || $node['title'] === ''
                     ? ''
                     : Html::tag('p', ['class' => 'caelrik-orgchart-title'], Html::escape($node['title']))));
-            if ($this->collapsible && $team !== []) {
-                $count = $this->count($id, $children);
+            if ($this->collapsible && ($team !== [] || $later)) {
                 $card .= Html::tag('button', [
                     'type' => 'button',
                     'class' => 'caelrik-orgchart-toggle',
-                    'aria-expanded' => 'true',
+                    'aria-expanded' => $later ? 'false' : 'true',
                     'aria-controls' => $listId,
-                    'aria-label' => strtr($this->labels[$count === 1 ? 'teamOne' : 'team'], [
-                        '{name}' => $node['name'],
-                        '{count}' => (string) $count,
-                    ]),
+                    'aria-label' => $teamLabel,
                 ], Html::tag('span', ['class' => 'caelrik-orgchart-count'], (string) $count)
                     . '<span class="caelrik-orgchart-chevron" aria-hidden="true"></span>');
+                if ($this->controls) {
+                    $card .= Html::tag('button', [
+                        'type' => 'button',
+                        'class' => 'caelrik-orgchart-focus',
+                        'aria-pressed' => 'false',
+                        'aria-label' => strtr($this->labels['focus'], ['{name}' => $node['name']]),
+                    ], Icon::make('zoom-in')->render());
+                }
+            }
+            // Without JavaScript, a team that is not in the page is a link to it.
+            if ($later) {
+                $card .= Html::tag('a', [
+                    'class' => 'caelrik-orgchart-more',
+                    'href' => str_replace('{id}', rawurlencode($id), (string) $this->teamUrl),
+                ], Html::escape($teamLabel));
             }
 
+            $teamList = match (true) {
+                $team !== [] => $this->list($team, $children, $seen, $level + 1, [
+                    'class' => 'caelrik-orgchart-team',
+                    'id' => $listId,
+                ]),
+                $later => Html::tag('ul', [
+                    'class' => 'caelrik-orgchart-team',
+                    'id' => $listId,
+                    'hidden' => true,
+                    'data-caelrik-orgchart-later' => true,
+                ], ''),
+                default => '',
+            };
             $items .= Html::tag('li', [
                 'class' => 'caelrik-orgchart-item',
                 'data-level' => (string) $level,
-            ], Html::tag('div', ['class' => 'caelrik-orgchart-node'], $card)
-                . ($team === []
-                    ? ''
-                    : $this->list($team, $children, $seen, $level + 1, [
-                    'class' => 'caelrik-orgchart-team',
-                    'id' => $listId,
-                ])));
+                'data-person' => $id,
+            ], Html::tag('div', ['class' => 'caelrik-orgchart-node'], $card) . $teamList);
         }
 
         return Html::tag('ul', $attributes, $items);
     }
 
     /**
-     * Everyone under a person, at every level.
+     * Everyone under a person, at every level: the people in the page, and the size of the
+     * teams that are not in it yet.
      *
      * @param array<string, list<string>> $children
      */
     private function count(string $id, array $children): int
     {
+        if (!isset($children[$id])) {
+            return $this->teamUrl === null ? 0 : ($this->nodes[$id]['teamSize'] ?? 0);
+        }
         $count = 0;
-        foreach ($children[$id] ?? [] as $child) {
+        foreach ($children[$id] as $child) {
             $count += 1 + $this->count($child, $children);
         }
 
