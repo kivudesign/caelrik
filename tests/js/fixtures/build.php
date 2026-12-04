@@ -530,6 +530,19 @@ $fixtures = [
         ->node('alan', 'Alan Turing', 'Engineer', parent: 'ada')
         ->node('barbara', 'Barbara Liskov', 'Engineer', parent: 'alan')
         ->node('katherine', 'Katherine <Johnson>', 'CFO', parent: 'grace'),
+    // Search, controls, selection, and a team loaded from an endpoint.
+    'orgchart-interactive' => OrgChart::make('company')->label('Company')
+        ->search()->controls()->selectable()->teamUrl('/people/{id}/team')
+        ->node('grace', 'Grace Hopper', 'Chief executive')
+        ->node('ada', 'Ada Lovelace', 'CTO', parent: 'grace', url: '/people/ada')
+        ->node('alan', 'Alan Turing', 'Engineer', parent: 'ada')
+        ->node('barbara', 'Barbara Liskov', 'Engineer', parent: 'alan')
+        ->node('katherine', 'Katherine Johnson', 'CFO', parent: 'grace')
+        ->node('dorothy', 'Dorothy Vaughan', 'Accountant', parent: 'katherine', teamSize: 2),
+    // What the endpoint answers for Dorothy's team.
+    'orgchart-team' => OrgChart::make('company')->label("Dorothy Vaughan's team")->team('dorothy')
+        ->node('mary', 'Mary Jackson', 'Engineer', parent: 'dorothy')
+        ->node('miriam', 'Miriam Mann', 'Mathematician', parent: 'dorothy'),
 
     'map' => Map::make('offices')->label('Our offices')
         ->tiles('/tiles/{z}/{x}/{y}.svg', 'Test tiles', '/tiles/licence')

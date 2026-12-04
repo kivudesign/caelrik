@@ -2684,8 +2684,10 @@ html:not(.caelrik-js) .caelrik-map-show {
   font-size: 0.8125rem;
 }
 
-// A 24px target (WCAG 2.5.8), with the team's size and a chevron that turns.
-.caelrik-orgchart-toggle {
+// A 24px target (WCAG 2.5.8), with the team's size and a chevron that turns; the button that
+// shows only the team looks the same.
+.caelrik-orgchart-toggle,
+.caelrik-orgchart-focus {
   display: inline-flex;
   flex: 0 0 auto;
   align-items: center;
@@ -2722,8 +2724,196 @@ html:not(.caelrik-js) .caelrik-map-show {
   }
 }
 
-html:not(.caelrik-js) .caelrik-orgchart-toggle {
+html:not(.caelrik-js) :is(.caelrik-orgchart-toggle, .caelrik-orgchart-focus, .caelrik-orgchart-tools) {
   display: none;
+}
+
+.caelrik-orgchart-focus[aria-pressed='true'] {
+  border-color: var(--bs-primary);
+  background-color: var(--bs-primary);
+  color: var(--bs-white);
+}
+
+// Without JavaScript, a team that is not in the page is a link to it, under the person.
+.caelrik-orgchart-node:has(.caelrik-orgchart-more) {
+  flex-wrap: wrap;
+}
+
+.caelrik-orgchart-more {
+  flex: 1 0 100%;
+  font-size: 0.8125rem;
+}
+
+.caelrik-js .caelrik-orgchart-more {
+  display: none;
+}
+
+// A selectable person: their name is a button, and their card can be clicked.
+.caelrik-orgchart-select {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  text-decoration: underline dotted;
+  text-underline-offset: 0.2em;
+
+  &:hover {
+    text-decoration-style: solid;
+  }
+
+  &:focus-visible {
+    border-radius: 0.125rem;
+    outline: 2px solid var(--bs-focus-ring-color, var(--bs-primary));
+    outline-offset: 2px;
+  }
+}
+
+.caelrik-orgchart.is-selectable .caelrik-orgchart-node {
+  cursor: pointer;
+}
+
+// The search field and the buttons for every team, over the chart.
+.caelrik-orgchart-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.5rem 1rem;
+  margin-bottom: 0.75rem;
+}
+
+.caelrik-orgchart-find {
+  flex: 0 1 18rem;
+
+  .form-label {
+    margin-bottom: 0.25rem;
+    font-size: 0.875rem;
+  }
+}
+
+// Bootstrap's outline-secondary text is 3.3:1 on its dark background: the body color and the
+// field border (3:1) keep these buttons readable in both modes.
+.caelrik-orgchart-all {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+
+  .btn-outline-secondary {
+    --bs-btn-color: var(--bs-body-color);
+    --bs-btn-border-color: var(--caelrik-input-border);
+  }
+
+  .caelrik-icon {
+    margin-inline-end: 0.375rem;
+  }
+}
+
+// The path back up from a team shown alone: Everyone / Grace Hopper / Ada Lovelace.
+.caelrik-orgchart-path {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem;
+  margin-bottom: 0.5rem;
+  font-size: 0.875rem;
+
+  &[hidden] {
+    display: none;
+  }
+
+  .caelrik-orgchart-path-separator {
+    color: var(--bs-secondary-color);
+  }
+
+  .btn {
+    min-height: 1.5rem;
+    padding: 0 0.25rem;
+    font-size: inherit;
+  }
+
+  [aria-current] {
+    font-weight: 600;
+  }
+}
+
+// A team shown alone: its manager and the people under them.
+.caelrik-orgchart.is-focused {
+  .caelrik-orgchart-item:not(.is-focus, .is-focus-up, .is-focus .caelrik-orgchart-item) {
+    display: none;
+  }
+
+  .is-focus-up {
+    padding: 0;
+
+    &::before,
+    &::after {
+      display: none;
+    }
+
+    > .caelrik-orgchart-node {
+      display: none;
+    }
+
+    > .caelrik-orgchart-team {
+      padding-top: 0;
+      border: 0;
+      margin: 0;
+
+      &::before {
+        display: none;
+      }
+    }
+  }
+
+  .is-focus {
+    padding-top: 0;
+
+    &::before,
+    &::after {
+      display: none;
+    }
+  }
+}
+
+// Highlight (a person, their managers and their team), search matches and the chosen person
+// are shapes as well as colors: thicker borders, a dashed line, an outline.
+.caelrik-orgchart-node {
+  transition: border-color 0.15s, box-shadow 0.15s;
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+.is-chain > .caelrik-orgchart-node,
+.is-report > .caelrik-orgchart-node {
+  border-color: var(--bs-primary);
+}
+
+.is-report > .caelrik-orgchart-node {
+  border-style: dashed;
+}
+
+.is-active > .caelrik-orgchart-node {
+  border-color: var(--bs-primary);
+  box-shadow: 0 0 0 1px var(--bs-primary), var(--bs-box-shadow-sm);
+}
+
+.is-match > .caelrik-orgchart-node {
+  border-color: var(--bs-warning-text-emphasis);
+  box-shadow: 0 0 0 1px var(--bs-warning-text-emphasis);
+  background-color: var(--bs-warning-bg-subtle);
+}
+
+.is-current-match > .caelrik-orgchart-node {
+  outline: 2px dashed var(--bs-body-color);
+  outline-offset: 3px;
+}
+
+.is-selected > .caelrik-orgchart-node {
+  outline: 3px solid var(--bs-primary);
+  outline-offset: 2px;
 }
 
 // A narrow container: an indented list, each team along a line under its manager.

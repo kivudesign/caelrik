@@ -492,7 +492,8 @@ if ($path === '/diagram/returns.html') {
     exit;
 }
 
-if ($path === '/orgchart') {
+if ($path === '/orgchart' || preg_match('~^/orgchart/team/([a-z]+)$~', $path, $orgchartTeam) === 1) {
+    $orgchartTeam = $orgchartTeam[1] ?? null;
     require __DIR__ . '/orgchart-page.php';
     exit;
 }
