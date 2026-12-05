@@ -11,15 +11,31 @@
 // - options.selectable: choosing a person fires caelrik:select with { id, name, title }.
 // - options.teamUrl: a team not in the page is loaded the first time it is opened; the
 //   endpoint answers the team as an org chart with the same id.
-// Without JavaScript the buttons and the tools are hidden and everyone loaded is shown.
+// - Editing (createUrl(), updateUrl(), deleteUrl()): the forms are sent in the page (a Remove
+//   after a confirmation), the server answers with the chart rendered again (or redirects to its
+//   page), and the result is said. The teams open, shown alone, searched or chosen stay so.
+//   The manager lists are made again when a form opens, from the people in the page.
+// Without JavaScript the team buttons and the search are hidden, everyone loaded is shown, and
+// the forms open as popovers and are sent as pages.
+import { confirmAction } from './action.js';
 
 const normalize = (text) => text.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
 const fill = (template, values) => String(template ?? '').replace(/\{(\w+)\}/g, (match, key) => (
   key in values ? String(values[key]) : match
 ));
 
+// Popovers open and close natively; where the browser lacks them, the form stays where it is.
+const hide = (popover) => {
+  try {
+    popover?.hidePopover?.();
+  } catch {
+    // Already closed.
+  }
+};
+
 export function initOrgChart(element, options = {}, deps = {}) {
   const send = deps.fetch ?? ((...args) => window.fetch(...args));
+  const ask = deps.confirm ?? confirmAction;
   const labels = options.labels ?? {};
   const doc = element.ownerDocument;
   const status = element.querySelector('[data-caelrik-orgchart-status]');
@@ -70,6 +86,7 @@ export function initOrgChart(element, options = {}, deps = {}) {
     team.setAttribute('aria-busy', 'true');
     say(fill(labels.loading, { name }));
     let people = null;
+    let answerForms = [];
     try {
       const response = await send(options.teamUrl.replace('{id}', encodeURIComponent(item.dataset.person)), {
         headers: { Accept: 'text/html', 'X-Requested-With': 'XMLHttpRequest' },
@@ -79,6 +96,8 @@ export function initOrgChart(element, options = {}, deps = {}) {
         const answer = new DOMParser().parseFromString(await response.text(), 'text/html');
         const chart = answer.getElementById(element.id) ?? answer.querySelector('.caelrik-orgchart');
         people = chart?.querySelector('.caelrik-orgchart-tree')?.children ?? null;
+        answerForms = [...(chart?.querySelectorAll('.caelrik-orgchart-forms > [popover]') ?? [])]
+          .filter((popover) => !popover.id.endsWith('-add'));
       }
     } catch {
       people = null;
@@ -98,6 +117,13 @@ export function initOrgChart(element, options = {}, deps = {}) {
     }
     team.replaceChildren(...imported);
     delete team.dataset.caelrikOrgchartLater;
+    // The Change forms of the people loaded, if the chart is editable.
+    const forms = element.querySelector('.caelrik-orgchart-forms');
+    for (const popover of answerForms) {
+      if (forms && !doc.getElementById(popover.id)) {
+        forms.append(doc.importNode(popover, true));
+      }
+    }
     nodeOf(item).querySelector(':scope > .caelrik-orgchart-more')?.remove();
     say('');
     if (field?.value.trim()) {
@@ -105,22 +131,21 @@ export function initOrgChart(element, options = {}, deps = {}) {
     }
   };
 
-  // Opens or closes a team; a team not in the page yet is loaded when it opens.
+  // Opens or closes a team; a team not in the page yet is loaded when it opens (the promise
+  // says when it is there).
   function set(button, expanded, { fetchTeam = true } = {}) {
     const team = teamOf(button);
     if (!team) {
-      return;
+      return Promise.resolve();
     }
     const later = team.dataset.caelrikOrgchartLater !== undefined;
     if (expanded && later && (!fetchTeam || !options.teamUrl)) {
-      return;
+      return Promise.resolve();
     }
     button.setAttribute('aria-expanded', String(expanded));
     team.hidden = !expanded;
     button.closest('.caelrik-orgchart-item')?.classList.toggle('is-collapsed', !expanded);
-    if (expanded && later) {
-      load(button);
-    }
+    return expanded && later ? load(button) : Promise.resolve();
   }
 
   const toggles = () => [...element.querySelectorAll('.caelrik-orgchart-toggle')];
@@ -370,6 +395,199 @@ export function initOrgChart(element, options = {}, deps = {}) {
     });
   }
 
+  // Editing.
+  const formFor = (id) => [...element.querySelectorAll('.caelrik-orgchart-change-form')]
+    .find((form) => form.dataset.person === String(id)) ?? null;
+
+  // A form's managers: everyone in the page but the person and the people under them.
+  const listManagers = (form) => {
+    const select = form?.querySelector('[data-caelrik-orgchart-managers]');
+    if (!select) {
+      return;
+    }
+    const self = form.dataset.person === undefined ? null : itemOf(form.dataset.person);
+    const chosen = select.value;
+    const known = new Map([...select.options].map((option) => [option.value, option.textContent]));
+    const people = items().filter((item) => !self || (item !== self && !self.contains(item)));
+    const options = [['', labels.nobody ?? known.get('') ?? '']];
+    for (const item of people) {
+      options.push([item.dataset.person, nameOf(item)]);
+    }
+    // A manager not in the page (a team loaded from its own page) stays a choice.
+    if (chosen !== '' && !options.some(([value]) => value === chosen)) {
+      options.splice(1, 0, [chosen, known.get(chosen) ?? chosen]);
+    }
+    select.replaceChildren(...options.map(([value, text]) => {
+      const option = doc.createElement('option');
+      option.value = value;
+      option.textContent = text;
+      option.selected = value === chosen;
+      return option;
+    }));
+  };
+
+  // What the person sees, kept when the chart is drawn again.
+  const remember = () => ({
+    closed: toggles().filter((button) => button.getAttribute('aria-expanded') === 'false')
+      .map((button) => button.closest('.caelrik-orgchart-item')?.dataset.person),
+    opened: toggles().filter((button) => button.getAttribute('aria-expanded') === 'true')
+      .map((button) => button.closest('.caelrik-orgchart-item')?.dataset.person),
+    focused: focused?.dataset.person ?? null,
+    selected: element.querySelector('.caelrik-orgchart-item.is-selected')?.dataset.person ?? null,
+  });
+  const restore = async (view) => {
+    const loading = [];
+    for (const button of toggles()) {
+      const person = button.closest('.caelrik-orgchart-item')?.dataset.person;
+      if (view.closed.includes(person)) {
+        set(button, false);
+      } else if (view.opened.includes(person)) {
+        loading.push(set(button, true));
+      }
+    }
+    await Promise.all(loading);
+    const chosen = view.selected === null ? null : itemOf(view.selected);
+    if (chosen) {
+      chosen.classList.add('is-selected');
+      nodeOf(chosen).setAttribute('aria-current', 'true');
+    }
+    focused = null;
+    focusTeam(view.focused === null ? null : itemOf(view.focused), { quiet: true });
+    if (field?.value.trim()) {
+      find(field.value);
+    }
+  };
+
+  // A person's manager and their managers open, loading the teams not in the page, so that the
+  // person (added or moved there) is shown.
+  const reveal = async (managerId) => {
+    const chain = [];
+    for (let manager = managerId ? itemOf(managerId) : null; manager; manager = managers(manager)[0] ?? null) {
+      chain.unshift(manager);
+    }
+    for (const manager of chain) {
+      const toggle = toggleOf(manager);
+      if (toggle && toggle.getAttribute('aria-expanded') !== 'true') {
+        await set(toggle, true);
+      }
+    }
+  };
+
+  // The chart rendered again by PHP (alone, or in its page): its people and its forms.
+  const replace = async (html) => {
+    const answer = new DOMParser().parseFromString(html, 'text/html');
+    const chart = answer.getElementById(element.id);
+    if (!chart) {
+      return false;
+    }
+    const view = remember();
+    clear();
+    element.querySelectorAll('[popover]').forEach(hide);
+    for (const selector of ['.caelrik-orgchart-scroll', '.caelrik-orgchart-forms']) {
+      const fresh = chart.querySelector(selector);
+      const old = element.querySelector(selector);
+      if (fresh && old) {
+        old.replaceWith(doc.importNode(fresh, true));
+      }
+    }
+    await restore(view);
+    return true;
+  };
+
+  // A form sent in the page; a refused one keeps its form open and says why.
+  const post = async (form) => {
+    const headers = { Accept: 'text/html, application/json', 'X-Requested-With': 'XMLHttpRequest' };
+    if (options.csrf) {
+      headers[options.csrf.header] = options.csrf.token;
+    }
+    try {
+      const response = await send(form.action, {
+        method: 'POST', headers, body: new FormData(form), credentials: 'same-origin',
+      });
+      const type = response.headers?.get('Content-Type') ?? '';
+      if (!response.ok) {
+        const answer = type.includes('json') ? await response.json().catch(() => null) : null;
+        return { ok: false, message: typeof answer?.message === 'string' ? answer.message : null };
+      }
+      return { ok: true, html: type.includes('html') ? await response.text() : '' };
+    } catch {
+      return { ok: false, message: null };
+    }
+  };
+
+  const submit = async (form) => {
+    const popover = form.closest('[popover]');
+    const remove = form.matches('.caelrik-orgchart-remove');
+    const added = form.matches('[data-caelrik-orgchart-add]');
+    const person = form.dataset.person ?? null;
+    const manager = remove ? null : (form.elements.parent?.value || null);
+    const before = person === null ? null : itemOf(person);
+    const name = remove || !form.elements.name?.value.trim()
+      ? (before ? nameOf(before) : '')
+      : form.elements.name.value.trim();
+    // After a removal, focus goes to their manager.
+    const above = before ? managers(before)[0]?.dataset.person ?? null : null;
+    if (remove) {
+      hide(popover);
+      const confirmed = await ask({
+        question: fill(labels.confirmRemove ?? 'Remove {name}?', { name }),
+        confirmLabel: labels.remove ?? 'Remove',
+        cancelLabel: labels.cancel ?? 'Cancel',
+        danger: true,
+      });
+      if (!confirmed) {
+        (before ? nodeOf(before).querySelector('.caelrik-orgchart-change') : null)?.focus();
+        return;
+      }
+    }
+    element.setAttribute('aria-busy', 'true');
+    const answer = await post(form);
+    element.removeAttribute('aria-busy');
+    if (!answer.ok) {
+      const failed = labels.failed ?? 'The org chart could not be changed.';
+      say(answer.message ? `${answer.message} ${failed}` : failed);
+      return;
+    }
+    hide(popover);
+    if (!(await replace(answer.html))) {
+      window.location.reload();
+      return;
+    }
+    await reveal(manager);
+    if (added) {
+      form.reset?.();
+    }
+    say(fill(added ? labels.added : (remove ? labels.removed : labels.changed), { name }));
+    const back = remove ? above : person;
+    const again = back === null || added ? null : itemOf(back);
+    const target = (again ? nodeOf(again).querySelector('.caelrik-orgchart-change') : null)
+      ?? element.querySelector('.caelrik-orgchart-add')
+      ?? element.querySelector('.caelrik-orgchart-scroll');
+    target?.focus();
+    element.dispatchEvent(new CustomEvent('caelrik:orgchartchange', {
+      bubbles: true,
+      detail: { action: added ? 'add' : (remove ? 'remove' : 'change'), id: added ? null : person, name },
+    }));
+  };
+
+  if (options.editable) {
+    element.addEventListener('submit', (event) => {
+      const form = event.target.closest('.caelrik-orgchart-change-form, .caelrik-orgchart-remove, [data-caelrik-orgchart-add]');
+      if (form) {
+        event.preventDefault();
+        submit(form);
+      }
+    });
+    // The managers are listed again as a form opens: people may have been added, moved or loaded.
+    element.addEventListener('click', (event) => {
+      const opener = event.target instanceof Element ? event.target.closest('[popovertarget]') : null;
+      const popover = opener ? doc.getElementById(opener.getAttribute('popovertarget')) : null;
+      if (popover && element.contains(popover)) {
+        listManagers(popover.querySelector('form'));
+      }
+    }, true);
+  }
+
   const levels = Number(options.expandLevels) || 0;
   if (levels > 0) {
     for (const button of toggles()) {
@@ -388,5 +606,9 @@ export function initOrgChart(element, options = {}, deps = {}) {
     focusTeam: (id) => focusTeam(id === null || id === undefined ? null : itemOf(id)),
     highlight: (id) => highlight(itemOf(id)),
     clear,
+    submit,
+    listManagers: (id) => listManagers(id === null || id === undefined
+      ? element.querySelector('[data-caelrik-orgchart-add]')
+      : formFor(id)),
   };
 }

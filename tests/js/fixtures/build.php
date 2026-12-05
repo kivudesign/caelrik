@@ -77,6 +77,11 @@ $views = static fn (): Gantt => Gantt::make('views')->label('Views')->today('202
     ->task('build', 'Build', '2026-11-16', '2026-12-04', depends: ['design'], color: 'success', parent: 'p1', resources: ['Ada'])
     ->milestone('release', 'Release', '2026-12-07', depends: ['p1'], color: 'danger');
 
+// An editable org chart, as the "orgchart-edit" fixtures draw it.
+$editableOrgChart = static fn (): OrgChart => OrgChart::make('company')->label('Company')
+    ->search()->controls()->selectable()
+    ->createUrl('/people')->updateUrl('/people/{id}')->deleteUrl('/people/{id}')->csrf('t0k3n');
+
 $fixtures = [
     'scheduler' => Scheduler::make('team-calendar')
         ->title('Team calendar')
@@ -539,6 +544,21 @@ $fixtures = [
         ->node('barbara', 'Barbara Liskov', 'Engineer', parent: 'alan')
         ->node('katherine', 'Katherine Johnson', 'CFO', parent: 'grace')
         ->node('dorothy', 'Dorothy Vaughan', 'Accountant', parent: 'katherine', teamSize: 2),
+    // Editable: the chart, then as the server draws it after a change (Alan moved under Grace,
+    // renamed) and after a removal (Barbara).
+    'orgchart-edit' => $editableOrgChart()
+        ->node('grace', 'Grace Hopper', 'Chief executive')
+        ->node('ada', 'Ada Lovelace', 'CTO', parent: 'grace')
+        ->node('alan', 'Alan Turing', 'Engineer', parent: 'ada')
+        ->node('barbara', 'Barbara Liskov', 'Engineer', parent: 'alan')
+        ->node('katherine', 'Katherine Johnson', 'CFO', parent: 'grace')
+        ->node('dorothy', 'Dorothy Vaughan', 'Accountant', parent: 'katherine'),
+    'orgchart-edit-after' => $editableOrgChart()
+        ->node('grace', 'Grace Hopper', 'Chief executive')
+        ->node('ada', 'Ada Lovelace', 'CTO', parent: 'grace')
+        ->node('alan', 'Alan M. Turing', 'Engineer', parent: 'grace')
+        ->node('katherine', 'Katherine Johnson', 'CFO', parent: 'grace')
+        ->node('dorothy', 'Dorothy Vaughan', 'Accountant', parent: 'katherine'),
     // What the endpoint answers for Dorothy's team.
     'orgchart-team' => OrgChart::make('company')->label("Dorothy Vaughan's team")->team('dorothy')
         ->node('mary', 'Mary Jackson', 'Engineer', parent: 'dorothy')

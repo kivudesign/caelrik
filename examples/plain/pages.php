@@ -85,9 +85,8 @@ return [
         'title' => 'Diagram', 'icon' => 'bezier2', 'group' => 'Charts', 'page' => 'diagram', 'docs' => 'diagram',
     ],
     '/org-chart' => [
-        'title' => 'Org chart', 'icon' => 'diagram-3', 'group' => 'Charts', 'demos' => ['orgchart'],
+        'title' => 'Org chart', 'icon' => 'diagram-3', 'group' => 'Charts', 'page' => 'orgchart',
         'docs' => 'orgchart',
-        'lead' => 'People and who they report to, with branches that open and close.',
     ],
     '/map' => [
         'title' => 'Map', 'icon' => 'geo-alt', 'group' => 'Charts', 'demos' => ['map'], 'docs' => 'map',

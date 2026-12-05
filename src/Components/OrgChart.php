@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace Caelrik\Ui\Components;
 
 use Caelrik\Ui\Component;
+use Caelrik\Ui\Data\InvalidPersonChange;
+use Caelrik\Ui\Data\NewPerson;
+use Caelrik\Ui\Data\PersonChange;
 use Caelrik\Ui\Support\Html;
 use Caelrik\Ui\Support\Icon;
 use Caelrik\Ui\Support\Url;
@@ -24,6 +27,9 @@ use LogicException;
  * - selectable(): choosing a person sends caelrik:select. Hovering or focusing a person
  *   highlights them, their managers up to the top, and their team.
  * - teamUrl(): teams loaded from an endpoint the first time they are opened.
+ * - createUrl(), updateUrl(), deleteUrl(): people are added, changed, moved to another manager
+ *   and removed with forms, checked by personChange() and newPerson(); the server answers with
+ *   the chart rendered again, or redirects back to its page. The forms work without JavaScript.
  *
  *     OrgChart::make('team')->label('Engineering')
  *         ->node('ada', 'Ada Lovelace', 'CTO')
@@ -47,6 +53,23 @@ final class OrgChart extends Component
         'path' => 'Team shown',
         'loading' => "Loading {name}'s team…",
         'loadFailed' => "{name}'s team could not be loaded.",
+        'add' => 'Add a person',
+        'change' => 'Change {name}',
+        'personName' => 'Name',
+        'jobTitle' => 'Job title',
+        'manager' => 'Reports to',
+        'nobody' => 'Nobody (at the top)',
+        'save' => 'Save',
+        'remove' => 'Remove',
+        'removePerson' => 'Remove {name}',
+        'confirmRemove' => 'Remove {name}? The people who report to them stay, under their manager.',
+        'cancel' => 'Cancel',
+        'added' => '{name} added.',
+        'changed' => '{name} changed.',
+        'removed' => '{name} removed.',
+        'failed' => 'The org chart could not be changed.',
+        'invalid' => 'Write a name, and a job title of 200 characters at most, and choose a manager of '
+            . 'this chart who is not under this person.',
     ];
 
     private string $label = '';
@@ -57,6 +80,15 @@ final class OrgChart extends Component
     private bool $selectable = false;
     private ?string $teamUrl = null;
     private ?string $team = null;
+    private ?string $teamManager = null;
+    private ?string $createUrl = null;
+    private ?string $updateUrl = null;
+    private string $updateMethod = 'PATCH';
+    private ?string $deleteUrl = null;
+    private string $deleteMethod = 'DELETE';
+    private ?string $csrfToken = null;
+    private string $csrfField = '_token';
+    private string $csrfHeader = 'X-CSRF-TOKEN';
 
     /**
      * @var array<string, array{
@@ -230,13 +262,160 @@ final class OrgChart extends Component
 
     /**
      * This chart is the team of one person, as teamUrl()'s endpoint answers it: the people who
-     * report to them are at the top.
+     * report to them are at the top. Their name is the manager the Change forms show.
      */
-    public function team(?string $managerId): self
+    public function team(?string $managerId, ?string $managerName = null): self
     {
         $this->team = $managerId;
+        $this->teamManager = $managerName;
 
         return $this;
+    }
+
+    /**
+     * Adds an "Add a person" button, whose form is sent to this URL: a form-encoded POST with
+     * `name`, `title` and `parent` (the manager's id, empty for the top), and the CSRF token.
+     * Read it with newPerson() and give the person an id.
+     */
+    public function createUrl(?string $url): self
+    {
+        $this->createUrl = $url;
+
+        return $this;
+    }
+
+    /**
+     * Makes people changeable, and where a change is sent, e.g. '/people/{id}' ({id} is the
+     * person's id): a form-encoded POST with `name`, `title`, `parent`, `_method` and the CSRF
+     * token. Read it with personChange(); a new parent moves the person, with their team. Each
+     * person gets a Change button (a pencil) and its form.
+     */
+    public function updateUrl(?string $url, string $method = 'PATCH'): self
+    {
+        $method = strtoupper($method);
+        if (!in_array($method, ['POST', 'PUT', 'PATCH'], true)) {
+            throw new InvalidArgumentException(sprintf('Changes are sent with POST, PUT or PATCH, not %s.', $method));
+        }
+        $this->updateUrl = $url;
+        $this->updateMethod = $method;
+
+        return $this;
+    }
+
+    /**
+     * Adds a Remove button to each person's Change form, sent to this URL ({id} is the person's
+     * id) after a confirmation, with `_method` and the CSRF token. Remove the person; the people
+     * who reported to them report to their manager. Needs updateUrl().
+     */
+    public function deleteUrl(?string $url, string $method = 'DELETE'): self
+    {
+        $method = strtoupper($method);
+        if (!in_array($method, ['POST', 'DELETE'], true)) {
+            throw new InvalidArgumentException(sprintf('Removals are sent with POST or DELETE, not %s.', $method));
+        }
+        $this->deleteUrl = $url;
+        $this->deleteMethod = $method;
+
+        return $this;
+    }
+
+    /**
+     * The CSRF token: a hidden field of every form, and a header of the requests the script sends.
+     */
+    public function csrf(string $token, string $field = '_token', string $header = 'X-CSRF-TOKEN'): self
+    {
+        $this->csrfToken = $token;
+        $this->csrfField = $field;
+        $this->csrfHeader = $header;
+
+        return $this;
+    }
+
+    /**
+     * Reads and checks a Change form ($_POST, $request->all()...) against this chart's people:
+     * a name, a job title of 200 characters at most, and a manager of this chart who is neither
+     * the person ($id) nor someone under them.
+     *
+     * @param array<mixed> $input
+     *
+     * @throws InvalidPersonChange
+     */
+    public function personChange(array $input, string $id): PersonChange
+    {
+        [$name, $title, $parent] = $this->readPerson($input);
+        if ($parent !== null && ($parent === $id || in_array($id, $this->managersOf($parent), true))) {
+            throw new InvalidPersonChange($this->labels['invalid']);
+        }
+
+        return new PersonChange($name, $title, $parent);
+    }
+
+    /**
+     * Reads and checks an Add a person form against this chart's people.
+     *
+     * @param array<mixed> $input
+     *
+     * @throws InvalidPersonChange
+     */
+    public function newPerson(array $input): NewPerson
+    {
+        [$name, $title, $parent] = $this->readPerson($input);
+
+        return new NewPerson($name, $title, $parent);
+    }
+
+    /**
+     * @param array<mixed> $input
+     *
+     * @return array{string, ?string, ?string}
+     */
+    private function readPerson(array $input): array
+    {
+        $name = is_string($input['name'] ?? null) ? trim($input['name']) : '';
+        $title = $input['title'] ?? '';
+        $parent = $input['parent'] ?? '';
+        if (
+            $name === '' || mb_strlen($name) > 200
+            || !is_string($title) || mb_strlen(trim($title)) > 200
+            || !is_string($parent) || ($parent !== '' && !$this->knows($parent))
+        ) {
+            throw new InvalidPersonChange($this->labels['invalid']);
+        }
+
+        return [$name, trim($title) === '' ? null : trim($title), $parent === '' ? null : $parent];
+    }
+
+    // A chart built without people (only to read a request) takes any id; a team's chart takes
+    // its manager.
+    private function knows(string $id): bool
+    {
+        if ($this->nodes === []) {
+            return strlen($id) <= 200;
+        }
+
+        return isset($this->nodes[$id]) || ($this->team !== null && $id === $this->team);
+    }
+
+    /**
+     * Someone's managers, the nearest first (the ones in this chart).
+     *
+     * @return list<string>
+     */
+    private function managersOf(string $id): array
+    {
+        $managers = [];
+        $parent = $this->nodes[$id]['parent'] ?? null;
+        while ($parent !== null && !in_array($parent, $managers, true)) {
+            $managers[] = $parent;
+            $parent = $this->nodes[$parent]['parent'] ?? null;
+        }
+
+        return $managers;
+    }
+
+    private function editable(): bool
+    {
+        return $this->createUrl !== null || $this->updateUrl !== null;
     }
 
     /**
@@ -260,6 +439,16 @@ final class OrgChart extends Component
         if ($this->selectable) {
             $options['selectable'] = true;
         }
+        if ($this->editable()) {
+            $options['editable'] = true;
+            if ($this->csrfToken !== null) {
+                $options['csrf'] = [
+                    'field' => $this->csrfField,
+                    'token' => $this->csrfToken,
+                    'header' => $this->csrfHeader,
+                ];
+            }
+        }
         if ($this->teamUrl !== null) {
             $options['teamUrl'] = $this->teamUrl;
         }
@@ -267,6 +456,9 @@ final class OrgChart extends Component
             $options['labels'] = array_intersect_key($this->labels, array_flip([
                 'team', 'teamOne', 'found', 'foundOne', 'foundNone', 'match', 'focus', 'focused',
                 'everyone', 'loading', 'loadFailed',
+                ...($this->editable() ? [
+                    'nobody', 'remove', 'cancel', 'confirmRemove', 'added', 'changed', 'removed', 'failed',
+                ] : []),
             ]));
         }
 
@@ -278,8 +470,14 @@ final class OrgChart extends Component
         if (trim($this->label) === '') {
             throw new LogicException(sprintf('Org chart "%s" needs a label.', $this->id));
         }
-        if ($this->nodes === []) {
+        if ($this->nodes === [] && $this->createUrl === null) {
             throw new LogicException(sprintf('Org chart "%s" has nobody.', $this->id));
+        }
+        if ($this->deleteUrl !== null && $this->updateUrl === null) {
+            throw new LogicException(sprintf(
+                'Org chart "%s" removes people from their Change forms: it needs updateUrl().',
+                $this->id,
+            ));
         }
         $children = [];
         $roots = [];
@@ -323,6 +521,7 @@ final class OrgChart extends Component
                 'aria-labelledby' => $labelId,
                 'tabindex' => '0',
             ], $tree)
+            . $this->forms()
             . ($this->interactive()
                 ? Html::tag('p', [
                     'class' => 'visually-hidden',
@@ -334,7 +533,7 @@ final class OrgChart extends Component
 
     private function interactive(): bool
     {
-        return $this->search || $this->controls || $this->selectable || $this->teamUrl !== null;
+        return $this->search || $this->controls || $this->selectable || $this->teamUrl !== null || $this->editable();
     }
 
     /**
@@ -342,10 +541,17 @@ final class OrgChart extends Component
      */
     private function tools(): string
     {
-        if (!$this->search && !$this->controls) {
+        if (!$this->search && !$this->controls && $this->createUrl === null) {
             return '';
         }
         $tools = '';
+        if ($this->createUrl !== null) {
+            $tools .= Html::tag('div', ['class' => 'caelrik-orgchart-edit'], Html::tag('button', [
+                'type' => 'button',
+                'class' => 'btn btn-sm btn-outline-secondary caelrik-action-button caelrik-orgchart-add',
+                'popovertarget' => $this->id . '-add',
+            ], Icon::beside(Icon::make('person-plus'), Html::escape($this->labels['add']))));
+        }
         if ($this->search) {
             $fieldId = $this->id . '-find';
             $tools .= Html::tag(
@@ -432,6 +638,14 @@ final class OrgChart extends Component
                     ], Icon::make('zoom-in')->render());
                 }
             }
+            if ($this->updateUrl !== null) {
+                $card .= Html::tag('button', [
+                    'type' => 'button',
+                    'class' => 'caelrik-orgchart-change',
+                    'popovertarget' => $this->formId($id),
+                    'aria-label' => strtr($this->labels['change'], ['{name}' => $node['name']]),
+                ], Icon::make('pencil')->render());
+            }
             // Without JavaScript, a team that is not in the page is a link to it.
             if ($later) {
                 $card .= Html::tag('a', [
@@ -461,6 +675,172 @@ final class OrgChart extends Component
         }
 
         return Html::tag('ul', $attributes, $items);
+    }
+
+    /**
+     * The Add a person form and each person's Change form, in popovers: they work without
+     * JavaScript. The script lists the managers again when a form opens.
+     */
+    private function forms(): string
+    {
+        if (!$this->editable()) {
+            return '';
+        }
+        $forms = '';
+        if ($this->createUrl !== null) {
+            $popover = $this->id . '-add';
+            $forms .= $this->popover($popover, $this->labels['add'], Html::tag('form', [
+                'action' => $this->createUrl,
+                'method' => 'post',
+                'data-caelrik-orgchart-add' => true,
+            ], $this->hidden('POST')
+                . $this->personFields($popover, null, '', null, $this->team ?? '')
+                . $this->submit($this->labels['add'])));
+        }
+        if ($this->updateUrl !== null) {
+            foreach ($this->nodes as $id => $node) {
+                $forms .= $this->changeForm((string) $id, $node);
+            }
+        }
+
+        return Html::tag('div', ['class' => 'caelrik-orgchart-forms'], $forms);
+    }
+
+    /**
+     * @param array{name: string, title: ?string, parent: ?string} $node
+     */
+    private function changeForm(string $id, array $node): string
+    {
+        $popover = $this->formId($id);
+        $form = Html::tag('form', [
+            'class' => 'caelrik-orgchart-change-form',
+            'action' => str_replace('{id}', rawurlencode($id), (string) $this->updateUrl),
+            'method' => 'post',
+            'data-person' => $id,
+        ], $this->hidden($this->updateMethod)
+            . $this->personFields($popover, $id, $node['name'], $node['title'], $node['parent'] ?? '')
+            . $this->submit($this->labels['save']));
+        $remove = $this->deleteUrl === null ? '' : Html::tag('form', [
+            'class' => 'caelrik-orgchart-remove',
+            'action' => str_replace('{id}', rawurlencode($id), $this->deleteUrl),
+            'method' => 'post',
+            'data-person' => $id,
+        ], $this->hidden($this->deleteMethod) . Html::tag(
+            'button',
+            ['type' => 'submit', 'class' => 'btn btn-outline-danger btn-sm caelrik-action-button'],
+            Icon::beside(Icon::make('trash'), Html::escape($this->labels['remove']))
+            . Html::tag('span', ['class' => 'visually-hidden'], Html::escape(
+                ' ' . strtr($this->labels['removePerson'], ['{name}' => $node['name']]),
+            )),
+        ));
+
+        return $this->popover($popover, strtr($this->labels['change'], ['{name}' => $node['name']]), $form . $remove);
+    }
+
+    private function popover(string $id, string $title, string $content): string
+    {
+        return Html::tag('div', [
+            'id' => $id,
+            'class' => 'caelrik-orgchart-form',
+            'popover' => true,
+            'role' => 'dialog',
+            'aria-labelledby' => $id . '-heading',
+        ], Html::tag('p', [
+            'class' => 'caelrik-orgchart-form-title',
+            'id' => $id . '-heading',
+        ], Html::escape($title)) . $content);
+    }
+
+    /**
+     * Name, job title and manager: everyone but the person and the people under them.
+     */
+    private function personFields(string $form, ?string $id, string $name, ?string $title, string $parent): string
+    {
+        $managers = ['' => $this->labels['nobody']];
+        if ($this->team !== null) {
+            $managers[$this->team] = $this->teamManager ?? $this->team;
+        }
+        foreach ($this->nodes as $other => $node) {
+            $other = (string) $other;
+            if ($id !== null && ($other === $id || in_array($id, $this->managersOf($other), true))) {
+                continue;
+            }
+            $managers[$other] = $node['name'];
+        }
+        $options = '';
+        foreach ($managers as $value => $text) {
+            $options .= Html::tag('option', [
+                'value' => (string) $value,
+                'selected' => (string) $value === $parent,
+            ], Html::escape($text));
+        }
+
+        return $this->input($form, 'name', $this->labels['personName'], $name, [
+            'required' => true,
+            'maxlength' => '200',
+            'autocomplete' => 'off',
+        ]) . $this->input($form, 'title', $this->labels['jobTitle'], $title ?? '', [
+            'maxlength' => '200',
+            'autocomplete' => 'off',
+        ]) . Html::tag('div', ['class' => 'mb-3'], Html::tag(
+            'label',
+            ['class' => 'form-label small mb-1', 'for' => $form . '-parent'],
+            Html::escape($this->labels['manager']),
+        ) . Html::tag('select', [
+            'class' => 'form-select form-select-sm',
+            'id' => $form . '-parent',
+            'name' => 'parent',
+            'data-caelrik-orgchart-managers' => true,
+        ], $options));
+    }
+
+    /**
+     * @param array<string, mixed> $extra
+     */
+    private function input(string $form, string $name, string $label, string $value, array $extra = []): string
+    {
+        return Html::tag('div', ['class' => 'mb-2'], Html::tag(
+            'label',
+            ['class' => 'form-label small mb-1', 'for' => $form . '-' . $name],
+            Html::escape($label),
+        ) . Html::tag('input', array_merge([
+            'type' => 'text',
+            'class' => 'form-control form-control-sm',
+            'id' => $form . '-' . $name,
+            'name' => $name,
+            'value' => $value,
+        ], $extra)));
+    }
+
+    private function submit(string $label): string
+    {
+        return Html::tag('button', ['type' => 'submit', 'class' => 'btn btn-primary btn-sm'], Html::escape($label));
+    }
+
+    /**
+     * A form's hidden method (other than POST) and CSRF token.
+     */
+    private function hidden(string $method): string
+    {
+        $fields = $method === 'POST' ? '' : Html::tag('input', [
+            'type' => 'hidden',
+            'name' => '_method',
+            'value' => $method,
+        ]);
+        if ($this->csrfToken !== null) {
+            $fields .= Html::tag('input', [
+                'type' => 'hidden',
+                'name' => $this->csrfField,
+                'value' => $this->csrfToken,
+            ]);
+        }
+
+        return $fields;
+    }
+
+    private function formId(string $id): string
+    {
+        return $this->id . '-change-' . self::slug($id);
     }
 
     /**
