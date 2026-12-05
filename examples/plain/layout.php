@@ -102,9 +102,11 @@ $pageTitle = $pageEntry['title'];
 // Under the title: what the page shows, its documentation, and where its code is.
 $pageLead = Html::escape($page['lead']);
 if (isset($pageEntry['docs'])) {
-    $pageSource = isset($pageEntry['demos'])
-        ? 'site/demos/' . implode('.php, site/demos/', $pageEntry['demos']) . '.php'
-        : 'examples/plain/pages/' . $pageEntry['page'] . '.php';
+    // A page of its own shows its file; its demos (pages.php) are those it stands for in the
+    // documentation.
+    $pageSource = isset($pageEntry['page'])
+        ? 'examples/plain/pages/' . $pageEntry['page'] . '.php'
+        : 'site/demos/' . implode('.php, site/demos/', $pageEntry['demos'] ?? []) . '.php';
     $pageLead .= Html::tag(
         'span',
         ['class' => 'example-lead-links'],

@@ -90,6 +90,15 @@ header('Content-Type: application/json');
 echo json_encode(['message' => "{$member->name} was deleted."]);
 ```
 
+An operation that goes on after the answer (an export, an import) names the [progress](./display#following-an-operation-on-the-server) that follows it; the progress then asks its URL until the operation is done:
+
+```php
+// POST /exports: the operation is queued.
+http_response_code(202);
+header('Content-Type: application/json');
+echo json_encode(['message' => 'The export started.', 'progress' => ['id' => 'export', 'url' => "/jobs/{$job->id}"]]);
+```
+
 After every request, the form fires `caelrik:action`, with `{name, method, ok, status, data}` in `event.detail`:
 
 ```js

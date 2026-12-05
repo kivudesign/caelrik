@@ -126,7 +126,8 @@ final class DisplayElementsTest extends TestCase
     public function testAProgressBarIsANativeProgress(): void
     {
         self::assertSame(
-            '<div class="caelrik-progress caelrik-progress-success caelrik-progress-lg" id="up">'
+            '<div class="caelrik-progress caelrik-progress-success caelrik-progress-lg" id="up" data-caelrik="progress" '
+            . 'data-caelrik-options="{&quot;max&quot;:8.0}">'
             . '<div class="caelrik-progress-text"><span class="caelrik-progress-label" id="up-label">Upload</span>'
             . '<span class="caelrik-progress-value" aria-hidden="true">25%</span></div>'
             . '<progress class="caelrik-progress-bar" id="up-bar" max="8" value="2" aria-labelledby="up-label">25%</progress>'
@@ -156,6 +157,60 @@ final class DisplayElementsTest extends TestCase
         $spinning = Progress::make('q')->label('Working')->circle()->render();
         self::assertStringContainsString('is-indeterminate', $spinning);
         self::assertStringNotContainsString('aria-valuenow', $spinning);
+    }
+
+    public function testAProgressFollowsAnOperationAndSaysItsStatus(): void
+    {
+        $polled = Progress::make('export')->label('Exporting')->value(0)->showValue()->url('/jobs/42')->refresh(0.5)
+            ->status('Waiting for a worker')->labels(['done' => 'Ready']);
+        self::assertSame(
+            ['max' => 100.0, 'url' => '/jobs/42', 'refresh' => 0.5, 'labels' => [
+                'done' => 'Ready', 'failed' => 'Failed', 'lost' => 'The progress could not be loaded.',
+            ]],
+            $polled->toArray(),
+        );
+        $html = $polled->render();
+        self::assertStringContainsString('aria-labelledby="export-label" aria-describedby="export-status">0%</progress>', $html);
+        self::assertStringEndsWith(
+            '<div class="caelrik-progress-status" id="export-status" role="status">Waiting for a worker</div></div>',
+            $html,
+        );
+        self::assertSame(['max' => 100.0, 'url' => '/p', 'refresh' => 1.0], Progress::make()->url('/p')->toArray());
+
+        // A stream, on a circle: the status region is there, empty, for the first status to be said.
+        $streamed = Progress::make('c')->label('Importing')->circle()->showValue()->stream('/jobs/7/events');
+        self::assertSame(['max' => 100.0, 'stream' => '/jobs/7/events'], $streamed->toArray());
+        self::assertStringContainsString('<span class="caelrik-progress-value" aria-hidden="true"></span>', $streamed->render());
+        self::assertStringEndsWith('<div class="caelrik-progress-status" id="c-status" role="status"></div></div>', $streamed->render());
+
+        // Without anything to follow, no status region.
+        self::assertStringNotContainsString('role="status"', Progress::make()->label('Static')->value(3)->render());
+    }
+
+    public function testAProgressFollowsOneSourceAtAGoodPace(): void
+    {
+        foreach ([0.1, 61] as $seconds) {
+            try {
+                Progress::make()->refresh($seconds);
+                self::fail('A refresh of ' . $seconds . ' seconds is refused.');
+            } catch (InvalidArgumentException) {
+                self::addToAssertionCount(1);
+            }
+        }
+        $this->expectException(InvalidArgumentException::class);
+        Progress::make()->labels(['finished' => 'Over']);
+    }
+
+    public function testAProgressRefreshNeedsItsUrl(): void
+    {
+        $this->expectException(LogicException::class);
+        Progress::make('p')->label('Export')->refresh(2)->render();
+    }
+
+    public function testAProgressHasOneSource(): void
+    {
+        $this->expectException(LogicException::class);
+        Progress::make('p')->label('Export')->url('/a')->stream('/b')->render();
     }
 
     public function testLoaderAndSkeletonAreNamedStatuses(): void

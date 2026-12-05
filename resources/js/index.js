@@ -43,6 +43,7 @@ register('toolbar', async (element) => (await import('./menu.js')).initToolbar(e
 register('contextmenu', async (element, options) => (await import('./menu.js')).initContextMenu(element, options));
 register('chart', async (element, options) => (await import('./chart.js')).initChart(element, options));
 register('diagram', async (element, options) => (await import('./diagram.js')).initDiagram(element, options));
+register('progress', async (element, options) => (await import('./progress.js')).initProgress(element, options));
 register('gauge', async (element, options) => (await import('./gauge.js')).initGauge(element, options));
 register('sparkline', async (element, options) => (await import('./sparkline.js')).initSparkline(element, options));
 register('form', async (element, options) => (await import('./form.js')).initForm(element, options));
@@ -86,6 +87,18 @@ function updateChart(target, data) {
   element?.dispatchEvent(new CustomEvent('caelrik:data', { detail: data }));
 }
 
+// Moves a progress, e.g. from a WebSocket: Caelrik.updateProgress('export', {value: 40, status:
+// 'Page 40 of 120'}), or {state: 'done'}. Caelrik.trackProgress('export', '/jobs/42') follows an
+// operation the page started: its URL is asked until the operation is done ({stream: true}:
+// Server-Sent Events).
+function updateProgress(target, data) {
+  updateChart(target, data);
+}
+
+async function trackProgress(target, url, options) {
+  return (await import('./progress.js')).trackProgress(target, url, options);
+}
+
 // Gives a diagram its state: Caelrik.updateDiagram('signup', {current: 'valid', done: ['form']}).
 function updateDiagram(target, state) {
   updateChart(target, state);
@@ -94,7 +107,7 @@ function updateDiagram(target, state) {
 // Registers an ECharts theme for Chart::theme('name'), before or after charts load:
 // Caelrik.registerChartTheme('brand', {color: ['#0b5', '#e60']}).
 const Caelrik = {
-  register, init, notify, registerChartTheme, updateChart, updateDiagram,
+  register, init, notify, registerChartTheme, updateChart, updateDiagram, updateProgress, trackProgress,
 };
 window.Caelrik = Caelrik;
 

@@ -202,7 +202,8 @@ const pending = new WeakSet();
 // the one pressed, and carries the action's URL, method, confirmation and labels. The form's
 // `caelrikSelection()` (set by the grid) gives the selected rows, sent as `name[]`, and
 // `{count}` in the confirmation is their number.
-// options: { submitter, fetch, notify, confirm } (the last three for tests and custom UIs).
+// options: { submitter, fetch, notify, confirm, trackProgress } (all but the first for tests
+// and custom UIs).
 // Resolves with the event's detail, or null when cancelled or already running.
 export async function submitAction(form, options = {}) {
   const submitter = options.submitter?.dataset?.caelrikAction ? options.submitter : null;
@@ -262,6 +263,16 @@ export async function submitAction(form, options = {}) {
     if (response.ok) {
       if (message) {
         await notify('success', message);
+      }
+      // An operation that goes on on the server: {"progress": {"id": "export", "url": "/jobs/42"}}
+      // makes that progress (Components\Progress) follow it.
+      const progress = data?.progress;
+      if (typeof progress?.id === 'string' && typeof progress.url === 'string') {
+        (options.trackProgress ?? (async (...args) => (await import('./progress.js')).trackProgress(...args)))(
+          progress.id,
+          progress.url,
+          { stream: progress.stream === true },
+        );
       }
     } else {
       await notify('error', message ?? labels.failed);

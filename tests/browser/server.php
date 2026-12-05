@@ -582,6 +582,39 @@ if (preg_match('#^/gantt/tasks(?:/([a-z0-9-]+))?$#', $path, $match) === 1 && ($_
     exit;
 }
 
+// An operation the progress page follows (progress-page.php): POST starts one of its own (the
+// tests run side by side), each GET moves it on a quarter, the fourth says it is done.
+// /progress/broken always fails.
+if (str_starts_with($path, '/progress/')) {
+    header('Content-Type: application/json');
+    header('Cache-Control: no-store');
+    if ($path === '/progress/jobs') {
+        $job = bin2hex(random_bytes(6));
+        file_put_contents(sys_get_temp_dir() . '/caelrik-progress-' . $job, '0');
+        http_response_code(202);
+        echo json_encode(['message' => 'The export started.', 'progress' => ['id' => 'job', 'url' => '/progress/job/' . $job]]);
+    } elseif (preg_match('~^/progress/job/([0-9a-f]{12})$~', $path, $progressJob) === 1) {
+        $file = sys_get_temp_dir() . '/caelrik-progress-' . $progressJob[1];
+        $step = (int) @file_get_contents($file) + 1;
+        file_put_contents($file, (string) $step);
+        echo json_encode($step >= 4
+            ? ['state' => 'done', 'status' => 'The report is ready.']
+            : ['value' => $step * 25, 'status' => "Step $step of 4"]);
+        if ($step >= 4) {
+            @unlink($file);
+        }
+    } else {
+        http_response_code(503);
+        echo '{}';
+    }
+    exit;
+}
+
+if ($path === '/progress') {
+    require __DIR__ . '/progress-page.php';
+    exit;
+}
+
 // A value that changes at each call (live-chart-page.php): 20, 30, ... 90, then 20 again.
 if ($path === '/live-chart/cpu') {
     $file = sys_get_temp_dir() . '/caelrik-live-chart-' . getmypid();
