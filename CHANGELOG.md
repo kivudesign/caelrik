@@ -6,6 +6,8 @@ The same version is published on Packagist (`caelrik/ui`) and npm (`@caelrik/ui`
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-05
+
 Charts are now drawn by **Apache ECharts** instead of Chart.js: more chart types and options, and ECharts themes. The PHP methods and the endpoint's answer are the same; Chart.js options given to `options()` or `dataset()` must be rewritten (see the table under **Changed**).
 
 ### Added
@@ -30,6 +32,7 @@ Charts are now drawn by **Apache ECharts** instead of Chart.js: more chart types
 - **Chart**: `renderer('canvas')` for charts with many thousands of points; SVG is the default.
 - **Icons**: components take [Bootstrap Icons](https://icons.getbootstrap.com) (MIT) by name, written inline as SVG: no font or stylesheet to load, the text's color and size, a strict CSP. `Action::icon($icon, $position)` and `iconOnly()` (in toolbars, menus and Grid and ListView rows too), `MenuButton::icon()`, an `icon:` argument on menu, context menu, user menu, navigation, breadcrumb and tab items, `Badge::icon()` and `Stat::icon()`. `Icon::make('check-circle-fill', 'Paid')` writes one anywhere; `Icon::register()` adds another icon set by prefix (`fa:pen`). New Composer dependency: `twbs/bootstrap-icons`.
 - **AdminLayout**: `brand($name, $url, logo: '/logo.svg')` shows the application's logo before its name in the app bar, 2rem high (`.caelrik-appbar-logo`).
+- **Grid**: new rows, with the inline editors. `addRows($url)` adds an Add row button above the table, which opens a row at the top with the editor of each editable column, and Save and Cancel buttons. The values are checked in the browser, then by `Grid::newRow()`; answer with `NewRow::answer()`, or a 422 with `InvalidNewRow::toArray()` and a message per field. A client-side grid adds the saved row, and a server-side grid reloads its page. It needs `inlineEdit()`. See [Adding rows](https://kivudesign.github.io/caelrik/components/grid#adding-rows).
 
 ### Changed
 
@@ -52,10 +55,6 @@ Charts are now drawn by **Apache ECharts** instead of Chart.js: more chart types
 - **Gantt**: the Change form's Depends on list was empty to the eye: its tasks were squeezed to no width beside the legend (Bootstrap floats a legend and clears only the element after it, here a hidden field). The list now follows the legend and clears it.
 - **Modal**: the body of a `scrollable()` modal is in the Tab order (`tabindex="0"`), so the arrow keys scroll it without a mouse (WCAG 2.1.1).
 - **Chart**: a chart without a fixed height no longer overflows a narrow column (it was at least twice as wide as its minimum height).
-
-### Added
-
-- **Grid**: new rows, with the inline editors. `addRows($url)` adds an Add row button above the table, which opens a row at the top with the editor of each editable column, and Save and Cancel buttons. The values are checked in the browser, then by `Grid::newRow()`; answer with `NewRow::answer()`, or a 422 with `InvalidNewRow::toArray()` and a message per field. A client-side grid adds the saved row, and a server-side grid reloads its page. It needs `inlineEdit()`. See [Adding rows](https://kivudesign.github.io/caelrik/components/grid#adding-rows).
 
 ### Development
 
@@ -388,7 +387,8 @@ The Phase 1 MVP ([#11](https://github.com/kivudesign/caelrik/pull/11)).
 - Bootstrap SCSS theme and JS wrappers.
 - Examples for plain PHP, Laravel and Symfony.
 
-[Unreleased]: https://github.com/kivudesign/caelrik/compare/v0.7.4...HEAD
+[Unreleased]: https://github.com/kivudesign/caelrik/compare/v0.8.0...HEAD
+[0.8.0]: https://github.com/kivudesign/caelrik/compare/v0.7.4...v0.8.0
 [0.7.4]: https://github.com/kivudesign/caelrik/compare/v0.7.1...v0.7.4
 [0.7.1]: https://github.com/kivudesign/caelrik/compare/v0.7.0...v0.7.1
 [0.7.0]: https://github.com/kivudesign/caelrik/compare/v0.6.0...v0.7.0
