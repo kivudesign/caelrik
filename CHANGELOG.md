@@ -6,7 +6,11 @@ The same version is published on Packagist (`caelrik/ui`) and npm (`@caelrik/ui`
 
 ## [Unreleased]
 
-Charts are now drawn by **Apache ECharts** instead of Chart.js: more chart types and options, and ECharts themes. The PHP methods and the endpoint's answer are the same; Chart.js options given to `options()` or `dataset()` must be rewritten (see the table under **Changed**).
+## [0.8.0] - 2026-12-05
+
+Components you can edit in place, and data that moves as the server works. Gantt, Diagram, OrgChart, TaskBoard and Grid change from the page (dragging, forms, new items), each with a form class that checks the change on the server, and every form also works without JavaScript. Charts, gauges and sparklines are drawn by **Apache ECharts** and follow live data, as do Diagram and the new live Progress. Tabs have new looks, components take Bootstrap Icons, and the documentation's example app is the plain PHP example.
+
+**Before upgrading**: Chart.js options given to `options()` or `dataset()` must be rewritten for ECharts (see the table under **Changed**); the gauge, sparkline and stat SVG classes are gone, and `Sparkline::points()` is removed. Bootstrap Icons is a new Composer dependency (`twbs/bootstrap-icons`).
 
 ### Added
 
@@ -30,6 +34,7 @@ Charts are now drawn by **Apache ECharts** instead of Chart.js: more chart types
 - **Chart**: `renderer('canvas')` for charts with many thousands of points; SVG is the default.
 - **Icons**: components take [Bootstrap Icons](https://icons.getbootstrap.com) (MIT) by name, written inline as SVG: no font or stylesheet to load, the text's color and size, a strict CSP. `Action::icon($icon, $position)` and `iconOnly()` (in toolbars, menus and Grid and ListView rows too), `MenuButton::icon()`, an `icon:` argument on menu, context menu, user menu, navigation, breadcrumb and tab items, `Badge::icon()` and `Stat::icon()`. `Icon::make('check-circle-fill', 'Paid')` writes one anywhere; `Icon::register()` adds another icon set by prefix (`fa:pen`). New Composer dependency: `twbs/bootstrap-icons`.
 - **AdminLayout**: `brand($name, $url, logo: '/logo.svg')` shows the application's logo before its name in the app bar, 2rem high (`.caelrik-appbar-logo`).
+- **Grid**: new rows, with the inline editors. `addRows($url)` adds an Add row button above the table, which opens a row at the top with the editor of each editable column, and Save and Cancel buttons. The values are checked in the browser, then by `Grid::newRow()`; answer with `NewRow::answer()`, or a 422 with `InvalidNewRow::toArray()` and a message per field. A client-side grid adds the saved row, and a server-side grid reloads its page. It needs `inlineEdit()`. See [Adding rows](https://kivudesign.github.io/caelrik/components/grid#adding-rows).
 
 ### Changed
 
@@ -53,9 +58,9 @@ Charts are now drawn by **Apache ECharts** instead of Chart.js: more chart types
 - **Modal**: the body of a `scrollable()` modal is in the Tab order (`tabindex="0"`), so the arrow keys scroll it without a mouse (WCAG 2.1.1).
 - **Chart**: a chart without a fixed height no longer overflows a narrow column (it was at least twice as wide as its minimum height).
 
-### Added
+### Security
 
-- **Grid**: new rows, with the inline editors. `addRows($url)` adds an Add row button above the table, which opens a row at the top with the editor of each editable column, and Save and Cancel buttons. The values are checked in the browser, then by `Grid::newRow()`; answer with `NewRow::answer()`, or a 422 with `InvalidNewRow::toArray()` and a message per field. A client-side grid adds the saved row, and a server-side grid reloads its page. It needs `inlineEdit()`. See [Adding rows](https://kivudesign.github.io/caelrik/components/grid#adding-rows).
+- Dependencies with security fixes: DOMPurify 3.5.1 (bundled by Markdown fields), symfony/html-sanitizer 7.4.25 (used by `EditorHtml::sanitize()`), twig/twig 3.31.1, and, for development, cross-spawn 7.1.2 and babel-plugin-istanbul 8.0.2. `composer audit` finds nothing left.
 
 ### Development
 
@@ -67,6 +72,10 @@ Charts are now drawn by **Apache ECharts** instead of Chart.js: more chart types
 - The plain PHP example (`examples/plain`) is an admin application instead of one long page: an AdminLayout with a sidebar menu (icons, groups), a light and dark switch and a user menu; a dashboard with stats, a chart and an agenda; and a page for every component and its options (every chart type, every kind of field…), grouped by kind in the menu (Data, Charts, Planning, Forms, Editors, Documents, Layout, Feedback). Each page has its breadcrumb, a sentence on what it shows, and links to its documentation and its code; most show the documentation's demos, the same code as on the site. Its look is its own stylesheet (`example.css`), on Bootstrap's variables.
 - The Admin layout's documentation page no longer grows forever: its demo was taller than its frame (the layout fills the window, plus the demo page's padding), so the frame kept growing and the rest of the page could not be reached. A layout demo is now the whole page, without a second `<main>` around it, and a demo frame stops growing when its page grows with it.
 - Commit messages and pull request titles start with a tag instead of a Conventional Commits type: `[NEW] grid: column filters`, `[FIX] a11y: focus ring on tabs`. [CONTRIBUTING.md](CONTRIBUTING.md) lists the tags; the pull request labels, the release notes (with new **Enhancements** and **Security** sections), Dependabot and the release commit follow them, and the **Commit tags** check fails a pull request whose title or commits do not start with a tag.
+- The Icons guide lists every Bootstrap Icon installed with Caelrik, searchable by name, tag or category; choosing one copies its name and shows how to use it (`npm run docs:icons`, part of `docs:generate`).
+- The Grid page compares rows given at once with rows loaded by Ajax, and its Loading rows by Ajax section has a complete controller and routes for Laravel, Symfony and plain PHP.
+- The plain PHP example's Org chart page shows the same company four ways, each with its code: a simple chart, with a search and controls, with teams loaded when opened, and editable.
+- The roadmap plans integration testing of every component before 1.0.
 
 ## [0.7.4] - 2026-11-28
 
@@ -388,7 +397,8 @@ The Phase 1 MVP ([#11](https://github.com/kivudesign/caelrik/pull/11)).
 - Bootstrap SCSS theme and JS wrappers.
 - Examples for plain PHP, Laravel and Symfony.
 
-[Unreleased]: https://github.com/kivudesign/caelrik/compare/v0.7.4...HEAD
+[Unreleased]: https://github.com/kivudesign/caelrik/compare/v0.8.0...HEAD
+[0.8.0]: https://github.com/kivudesign/caelrik/compare/v0.7.4...v0.8.0
 [0.7.4]: https://github.com/kivudesign/caelrik/compare/v0.7.1...v0.7.4
 [0.7.1]: https://github.com/kivudesign/caelrik/compare/v0.7.0...v0.7.1
 [0.7.0]: https://github.com/kivudesign/caelrik/compare/v0.6.0...v0.7.0
