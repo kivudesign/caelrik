@@ -17,7 +17,10 @@ $pageReset = Html::tag(
     'form',
     ['method' => 'post', 'action' => '/workflow/reset', 'class' => 'mt-3'],
     Html::tag('input', ['type' => 'hidden', 'name' => '_token', 'value' => $_SESSION['csrf']])
-        . Html::tag('button', ['type' => 'submit', 'class' => 'btn btn-sm btn-outline-secondary'], 'Start again'),
+        . Html::tag('button', [
+            'type' => 'submit',
+            'class' => 'btn btn-sm btn-outline-secondary caelrik-action-button',
+        ], 'Start again'),
 );
 
 $pageHow = '<ul class="small mb-3">'

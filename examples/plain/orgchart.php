@@ -1,11 +1,13 @@
 <?php
 
 /**
- * The editable OrgChart, included by index.php after session_start(). The people are kept in the
- * session as rows, as a database table would hold them: id, name, title and parent_id. The page
- * shows the first two levels; deeper teams are loaded when they are opened. Endpoints:
+ * The org charts of the Org chart page, included by index.php after session_start(). The people
+ * are kept in the session as rows, as a database table would hold them: id, name, title and
+ * parent_id. The page shows them four ways (pages/orgchart.php): a simple chart, a chart with a
+ * search and controls, a chart whose deeper teams are loaded when opened, and an editable chart.
+ * Endpoints:
  *
- *   GET  /people/{id}/team    the people who report to {id}, as the same chart (team())
+ *   GET  /people/{id}/team    the people who report to {id}, as the "loaded when opened" chart
  *   POST /people              a new person (OrgChart::newPerson())
  *   POST /people/{id}         _method PATCH: a changed or moved person (OrgChart::personChange())
  *                             _method DELETE: the person is removed; their team goes to their manager
@@ -63,23 +65,38 @@ $peopleRows = static function (callable $where): array {
     return $rows;
 };
 
-// The chart, its endpoints and its tools: the same for the page and for a team.
-$peopleChart = static fn (): OrgChart => OrgChart::make('company')
-    ->label('Company')
-    ->search()->controls()->selectable()
-    ->teamUrl('/people/{id}/team')
-    ->createUrl('/people')
-    ->updateUrl('/people/{id}')
-    ->deleteUrl('/people/{id}')
-    ->csrf($_SESSION['csrf']);
+$everyone = static fn (): bool => true;
 
-// The page: the people at the top and the people who report to them. Their own teams are
-// loaded when opened (team_size counts a team that is not in the page).
-$company = $peopleChart()->fromRows(
+// 1. Simple: everyone, as nested lists drawn as a tree. No option, no JavaScript needed.
+$companySimple = OrgChart::make('company-simple')->label('Company')
+    ->fromRows($peopleRows($everyone));
+
+// 2. Search and controls: find a person, show or hide every team, show one team alone, and
+// choose a person (caelrik:select).
+$companySearch = OrgChart::make('company-search')->label('Company, with a search')
+    ->fromRows($peopleRows($everyone))
+    ->search()->controls()->selectable();
+
+// 3. Teams loaded when opened, for a large organization: the page holds the people at the top
+// and the people who report to them; team_size counts the teams that are not in the page. The
+// endpoint answers a team as the same chart (same id, same teamUrl), with team($id).
+$largeChart = static fn (): OrgChart => OrgChart::make('company-large')->label('Company, team by team')
+    ->collapsible()
+    ->teamUrl('/people/{id}/team');
+$companyLarge = $largeChart()->fromRows(
     $peopleRows(static fn (int $id, array $person): bool => $person['parent_id'] === null
         || $_SESSION['people'][$person['parent_id']]['parent_id'] === null),
     teamSize: 'team_size',
 );
+
+// 4. Editable: Add a person, a pencil on each person to change or move them, and Remove.
+$editableChart = static fn (): OrgChart => OrgChart::make('company')->label('Company, editable')
+    ->collapsible()
+    ->createUrl('/people')
+    ->updateUrl('/people/{id}')
+    ->deleteUrl('/people/{id}')
+    ->csrf($_SESSION['csrf']);
+$company = $editableChart()->fromRows($peopleRows($everyone));
 
 if (preg_match('~^/people/(\d+)/team$~', $path, $team) === 1) {
     $managerId = (int) $team[1];
@@ -88,9 +105,9 @@ if (preg_match('~^/people/(\d+)/team$~', $path, $team) === 1) {
         exit('Unknown person.');
     }
     header('Content-Type: text/html; charset=utf-8');
-    echo $peopleChart()
+    echo $largeChart()
         ->label($_SESSION['people'][$managerId]['name'] . "'s team")
-        ->team((string) $managerId, $_SESSION['people'][$managerId]['name'])
+        ->team((string) $managerId)
         ->fromRows(
             $peopleRows(static fn (int $id, array $person): bool => $person['parent_id'] === $managerId),
             teamSize: 'team_size',
@@ -105,15 +122,15 @@ if (preg_match('~^/people(?:/(\d+|reset))?$~', $path, $route) === 1) {
         exit('Invalid CSRF token.');
     }
     $target = $route[1] ?? null;
-    // A change is checked against everyone, not only the people of the page.
-    $everyone = $peopleChart()->fromRows($peopleRows(static fn (): bool => true));
+    // A change is checked against everyone.
+    $checked = $editableChart()->fromRows($peopleRows($everyone));
 
     try {
         if ($target === 'reset') {
             $_SESSION['people'] = PEOPLE_SAMPLE;
             $_SESSION['people_next_id'] = 10;
         } elseif ($target === null) {
-            $new = $everyone->newPerson($_POST);
+            $new = $checked->newPerson($_POST);
             $_SESSION['people'][$_SESSION['people_next_id']++] = [
                 'name' => $new->name,
                 'title' => $new->title,
@@ -135,7 +152,7 @@ if (preg_match('~^/people(?:/(\d+|reset))?$~', $path, $route) === 1) {
             unset($person);
         } else {
             // A new manager moves the person, with everyone under them.
-            $change = $everyone->personChange($_POST, $target);
+            $change = $checked->personChange($_POST, $target);
             $_SESSION['people'][(int) $target] = [
                 'name' => $change->name,
                 'title' => $change->title,
