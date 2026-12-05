@@ -79,7 +79,57 @@ Progress::make()->label('Profile complete')->value(3)->max(4)->circle()->showVal
 - **The bar is a native `<progress>`**: screen readers announce its value, and it needs no inline style. The circle is an SVG `progressbar` with `aria-valuenow` and `aria-valuetext`.
 - **Without a value it is indeterminate**: the bar's segment slides and the circle turns. Both stop for reduced motion.
 - **Colors** keep 3:1 against the track (info and warning use darker shades). Sizes: `sm`, `md`, `lg`.
-- **To move it** from your script, set the bar's `value`, or the circle's `aria-valuenow`, `aria-valuetext` and its arc's `stroke-dasharray` ("40 100" for 40%).
+
+### Following an operation on the server
+
+A progress follows an operation as it runs (an export, an import, a build) by asking the server where it is. Press the button: the request starts the operation, and its answer names the progress that follows it.
+
+<Demo name="progress-live" :min-height="150" />
+
+```php
+// Asks /jobs/42 every second (refresh(): 0.25 to 60 seconds) until it is done or has failed.
+Progress::make('export')->label('Members report')->value(0)->showValue()
+    ->url('/jobs/42')->refresh(1)->status('Waiting for a worker.');
+
+// Or listens to Server-Sent Events: each message's data is the same JSON.
+Progress::make('import')->label('Contacts')->circle()->stream('/jobs/43/events');
+```
+
+Each answer is JSON, every key optional:
+
+```json
+{"value": 3, "max": 12, "status": "Writing page 4 of 12", "state": "running"}
+```
+
+- **`state`** is `running`, `done` or `failed`. Done fills it and stops asking; failed turns it red and stops. A `value` of `null` makes it indeterminate.
+- **The status line** under it is a status region: screen readers say each new status, not each new value. `status()` gives the first one. When the server gives none, done and failed say `labels(['done' => …, 'failed' => …])`, "Done" and "Failed" by default.
+- **A lost endpoint**: after three failed requests in a row, the progress fails with `labels(['lost' => …])`.
+- **Started by an action**: the answer of a request action (`Action::request()`) that has `{"progress": {"id": "export", "url": "/jobs/42"}}` makes that progress follow the operation. Add `"stream": true` for events.
+- **From your script**, e.g. from a WebSocket: `Caelrik.updateProgress('export', {value: 40, status: 'Page 40 of 120'})`, or `Caelrik.trackProgress('export', '/jobs/42')` to follow an operation the page started (`{stream: true}` for events).
+- **Each change** fires `caelrik:progress` on the progress, with `{value, max, percent, status, state}`: show the report's link once it is done.
+
+An endpoint with plain PHP: the worker that does the operation writes where it is (a table, a cache), and the endpoint reads it.
+
+```php
+// GET /jobs/{id}: where the operation is.
+$job = $jobs->find($id);
+header('Content-Type: application/json');
+header('Cache-Control: no-store');
+echo json_encode(['value' => $job->pagesWritten, 'max' => $job->pages, 'status' => $job->status, 'state' => $job->state]);
+
+// GET /jobs/{id}/events: the same, as Server-Sent Events, until the operation ends.
+header('Content-Type: text/event-stream');
+header('Cache-Control: no-store');
+do {
+    $job = $jobs->find($id);
+    echo 'data: ' . json_encode(['value' => $job->pagesWritten, 'max' => $job->pages, 'status' => $job->status,
+        'state' => $job->state]) . "\n\n";
+    flush();
+    sleep(1);
+} while ($job->state === 'running' && !connection_aborted());
+```
+
+PHP's built-in server (`php -S`) answers one request at a time: an event stream holds it until it ends. Use `url()` there, and `stream()` behind PHP-FPM or a server that answers several requests at once.
 
 ## Loader and skeleton
 

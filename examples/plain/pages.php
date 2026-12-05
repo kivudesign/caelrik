@@ -8,6 +8,8 @@
  *   'demos' => ['form-dates']  one or more demos of the documentation (site/demos/*.php), the
  *                              same code as on the documentation site. Their requests to
  *                              /demo-api/ are answered by index.php, and nothing is saved.
+ * A page of this example may name demos too: the documentation's "Open it in the example app"
+ * link of those demos opens it.
  *
  * 'lead' is the sentence under the title (a page's own file gives its own), 'docs' its page
  * on the documentation site, with the section's anchor when the page shows one of its parts.
@@ -255,6 +257,10 @@ return [
         'title' => 'Badges, tooltips, progress', 'icon' => 'tags', 'group' => 'Feedback', 'demos' => ['display'],
         'docs' => 'display',
         'lead' => 'Badges, avatars, chips, tooltips, a popover, progress bars and circles, a loader and a skeleton.',
+    ],
+    '/progress' => [
+        'title' => 'Live progress', 'icon' => 'hourglass-split', 'group' => 'Feedback', 'page' => 'progress',
+        'demos' => ['progress-live'], 'docs' => 'display#progress',
     ],
 
     '/theme-builder' => [

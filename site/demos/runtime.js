@@ -32,11 +32,61 @@
   });
 }());
 
+// Operations on a server, as timers (examples/plain/jobs.php does the same with the session):
+// a POST starts one, a GET says where it is: {value, max, status, state}. The progress demo's
+// (demo-api/progress/{id}) is the example's export.
+var caelrikJobs = (function () {
+  var JOBS = {
+    export: {
+      max: 12, seconds: 8, failsAt: null, running: 'Writing page {next} of {max}',
+      done: 'The report is ready: members.pdf, 12 pages.',
+    },
+    import: {
+      max: 500, seconds: 6, failsAt: 312, running: '{value} of {max} rows read',
+      failed: 'Row 312: "ada@example" is not an e-mail address. 311 contacts were imported.',
+    },
+  };
+  var started = {};
+  var progress = function (name) {
+    var spec = JOBS[name] || JOBS.export;
+    if (!started[name]) {
+      return null;
+    }
+    var value = Math.min(spec.max, Math.floor((Date.now() - started[name]) / 1000 / spec.seconds * spec.max));
+    if (spec.failsAt !== null && value >= spec.failsAt) {
+      return { value: spec.failsAt, max: spec.max, status: spec.failed, state: 'failed' };
+    }
+    if (value >= spec.max) {
+      return { value: value, max: spec.max, status: spec.done, state: 'done' };
+    }
+    return {
+      value: value, max: spec.max, state: 'running',
+      status: spec.running.replace('{value}', value).replace('{next}', value + 1).replace('{max}', spec.max),
+    };
+  };
+  // A POST starts it and answers which progress follows it; a GET says where it is.
+  return function (method, name, id, url) {
+    if (method !== 'GET' && method !== 'HEAD') {
+      started[name] = Date.now();
+      return {
+        status: 202,
+        body: {
+          message: name === 'import' ? 'The import started.' : 'The export started.',
+          progress: { id: id, url: url },
+        },
+      };
+    }
+    var now = progress(name);
+    return now ? { status: 200, body: now } : { status: 404, body: { message: 'This operation has not started.' } };
+  };
+}());
+
 // The example app (site/public/example/: the plain PHP example, as static pages): its endpoints
 // are at demo-api/example/. What its pages ask for when they open is in answers.json
 // (site/demos/example/build.php): the grid's rows, which are sorted, searched and paged here
-// as the endpoint does, the calendar's events, the org chart's teams and the gauges' values. A
-// change is refused with a message: there is no server to save it.
+// as the endpoint does, the calendar's events, the org chart's teams and the gauges' values. Its
+// operations (/jobs/export, /jobs/import) are timers (caelrikJobs). A change is refused with a
+// message: there is no server to save it.
 var caelrikExample = (function () {
   var script = document.currentScript;
   var NO_SERVER = 'This copy of the example has no server, so nothing is saved: run the example on your computer to try it.';
@@ -115,6 +165,11 @@ var caelrikExample = (function () {
 
   var answer = function (method, url, params) {
     var path = pathOf(url);
+    var job = /^\/jobs\/(export|import)$/.exec(path);
+    if (job) {
+      var done = caelrikJobs(method, job[1], job[1] + '-progress', url.pathname);
+      return Promise.resolve(json(done.status, done.body));
+    }
     if (method !== 'GET' && method !== 'HEAD') {
       return Promise.resolve(json(422, { message: NO_SERVER }));
     }
@@ -177,6 +232,15 @@ var caelrikExample = (function () {
       return caelrikExample.answer(method, url, url.searchParams).then(function (result) {
         return new Response(result.text, { status: result.status, headers: { 'Content-Type': result.type } });
       });
+    }
+    // An operation the progress demo follows (demo-api/progress/{id}): a timer.
+    var operation = /\/demo-api\/progress\/([\w-]+)$/.exec(url.pathname);
+    if (operation) {
+      var verb = ((init && init.method) || 'GET').toUpperCase();
+      var told = caelrikJobs(verb, operation[1], operation[1], url.pathname);
+      return Promise.resolve(new Response(JSON.stringify(told.body), {
+        status: told.status, headers: { 'Content-Type': 'application/json' },
+      }));
     }
     // A live gauge (Gauge::url()->refresh()): {"value": 81}, a value of its own that moves a little.
     if (url.pathname.indexOf('/demo-api/gauge/') !== -1) {
