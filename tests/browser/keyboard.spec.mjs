@@ -50,6 +50,29 @@ test.describe('tabs', () => {
     // Roving tabindex: only the selected tab is in the Tab order.
     expect(await tablist.getByRole('tab').evaluateAll((tabs) => tabs.map((t) => t.tabIndex))).toEqual([0, -1, -1]);
   });
+
+  test('a vertical list says so, and Up and Down move the selection', async ({ page }) => {
+    const tablist = page.getByRole('tablist', { name: 'Help sections' });
+    const tab = (name) => tablist.getByRole('tab', { name });
+    await expect(tablist).toHaveAttribute('aria-orientation', 'vertical');
+
+    await tab('Getting started').focus();
+    await page.keyboard.press('ArrowDown');
+    await expect(tab('Themes')).toBeFocused();
+    await expect(tab('Themes')).toHaveAttribute('aria-selected', 'true');
+    await expect(page.getByRole('tabpanel', { name: 'Themes' })).toBeVisible();
+    await page.keyboard.press('ArrowDown');
+    await expect(tab('Questions')).toBeFocused();
+    await page.keyboard.press('ArrowUp');
+    await expect(tab('Themes')).toBeFocused();
+
+    // The tabs are a column beside their panels.
+    const list = await tablist.boundingBox();
+    const panel = await page.getByRole('tabpanel', { name: 'Themes' }).boundingBox();
+    expect(panel.x).toBeGreaterThan(list.x + list.width - 1);
+    expect(await tab('Getting started').boundingBox().then((box) => box.y))
+      .toBeLessThan(await tab('Themes').boundingBox().then((box) => box.y));
+  });
 });
 
 test.describe('grid', () => {

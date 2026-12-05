@@ -68,6 +68,8 @@ test('selected states use system colors or outlines', async ({ page }) => {
     .evaluate((element, name) => getComputedStyle(element)[name], property);
 
   expect(await style('.caelrik-tabs .nav-link.active', 'borderBottomWidth')).toBe('3px');
+  // A vertical list: the line on the panels' side.
+  expect(await style('.caelrik-tabs-vertical .nav-link.active', 'borderRightWidth')).toBe('3px');
   expect(await style('.caelrik-scheduler .fc-day-today', 'outlineStyle')).toBe('solid');
   expect(await style('.dt-container .page-item.active .page-link', 'forcedColorAdjust')).toBe('none');
   expect(await style('.notyf__toast', 'borderTopStyle')).toBe('solid');

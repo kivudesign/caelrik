@@ -82,7 +82,7 @@ Releases include the built bundle (`public/`), so no Node.js is needed to instal
 | File upload | `Field::file()` + `Upload\UploadHandler` | FilePond 4 | Async or classic uploads; real MIME detection, extension whitelist, random names; falls back to a plain file input |
 | Rich text editor | `Field::editor()` + `Support\EditorHtml` | Quill 2 | Toolbar presets, accessible labelling, server-side sanitizing (`symfony/html-sanitizer`) |
 | Modal | `Components\Modal` | Bootstrap 5 | Labelled dialog, footer buttons that submit a form inside, opens on load after server errors |
-| Tabs | `Components\Tabs` | Bootstrap 5 | WAI-ARIA tabs with arrow keys, tabs/pills/underline styles, selected tab kept in the URL hash |
+| Tabs | `Components\Tabs` | Bootstrap 5 | WAI-ARIA tabs with arrow keys, tabs/pills/underline styles, justified, aligned or vertical, selected tab kept in the URL hash |
 | Notification | `Components\Notification` | Notyf 3 | Toasts from flash messages (`fromFlash()`) or `Caelrik.notify()`; messages are always text; errors stay until dismissed |
 | Scheduler | `Components\Scheduler` | FullCalendar 6 (MIT plugins) | Month, week, day and list views; create, move, resize and delete through your endpoints (also from the keyboard), rolled back if the server refuses |
 | Theme builder | `Components\ThemeBuilder` + `Theme\Theme` | – | Edit theme tokens with a live preview of your components and a contrast report; export CSS or JSON; see [THEMING.md](THEMING.md) |

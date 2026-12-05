@@ -884,6 +884,15 @@ $components = [
         ->tab('security', 'Security', Html::raw('<p>Change your password.</p>'))
         ->tab('billing', 'Billing', 'Invoices and payment methods.'),
 
+    // A vertical list, in the underline look: Up and Down move between its tabs.
+    Tabs::make('sections')
+        ->label('Help sections')
+        ->style('underline')
+        ->vertical()
+        ->tab('start', 'Getting started', 'Install the package, then add the assets.')
+        ->tab('themes', 'Themes', 'Choose a look, or build your own.')
+        ->tab('faq', 'Questions', 'What people ask most.'),
+
     FileManager::make('files')
         ->title('Shared files')
         ->url('/files/connector')
