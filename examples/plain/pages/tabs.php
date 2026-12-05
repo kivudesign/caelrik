@@ -31,7 +31,11 @@ $pageLook = static fn (
     )),
 );
 
-[$justified, $centered, $verticalPills, $verticalTabs] = $pageDemoComponents('tabs-looks');
+// The documentation's demos of each look (site/demos/tabs-*.php).
+[$justified] = $pageDemoComponents('tabs-justified');
+[$centered] = $pageDemoComponents('tabs-centered');
+[$verticalPills] = $pageDemoComponents('tabs-vertical');
+[$verticalTabs] = $pageDemoComponents('tabs-vertical-tabs');
 
 return [
     'lead' => 'Tabs moved through with the arrow keys, Home and End, with text or HTML in each panel: as tabs, '

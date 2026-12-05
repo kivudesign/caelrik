@@ -211,7 +211,7 @@ foreach ($examplePages as $route => $entry) {
         $demoPages[explode('#', $entry['docs'])[0]] ??= $slug($route);
     }
 }
-// Another demo of a documentation page ("tabs-looks" on the Tabs page): that page's.
+// Another demo of a documentation page ("tabs-vertical" on the Tabs page): that page's.
 $named = $demoPages;
 foreach (glob(dirname(__DIR__) . '/*.php') ?: [] as $file) {
     $demo = basename($file, '.php');

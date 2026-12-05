@@ -8,16 +8,39 @@ Bootstrap 5 tabs following the WAI-ARIA tabs pattern.
 
 ## Looks
 
-Tabs, pills or an underline (`style()`), across the width or aligned, or in a column beside their panels:
+`style()` gives tabs (the default), pills or an underline. The tabs can also share the full width, sit in the middle or at the end of their row, or stand in a column beside their panels.
 
-<Demo name="tabs-looks" :min-height="620" />
+### Across the width
 
-<<< @/demos/tabs-looks.php
+`justified()`: every tab as wide as the others. `fill()` shares the width too, each tab as wide as its label needs.
 
-- **`justified()`**: the tabs share the full width, all as wide as each other.
-- **`fill()`**: the tabs share the full width, each as wide as its label needs.
-- **`align('center')`** or **`align('end')`**: where the tabs sit in their row, when they do not take the full width.
-- **`vertical()`**: the tabs in a column beside their panels. Where there is no room beside the column, the panels go under it. Pills keep their look; tabs open towards their panel, and the underline is on the panels' side.
+<Demo name="tabs-justified" :min-height="140" />
+
+<<< @/demos/tabs-justified.php
+
+### Centered or at the end
+
+`align('center')` or `align('end')`, for tabs that do not take the full width.
+
+<Demo name="tabs-centered" :min-height="140" />
+
+<<< @/demos/tabs-centered.php
+
+### Vertical pills
+
+`vertical()`: the tabs in a column beside their panels, and Up and Down move between them. Where there is no room beside the column, the panels go under it.
+
+<Demo name="tabs-vertical" :min-height="200" />
+
+<<< @/demos/tabs-vertical.php
+
+### Vertical tabs
+
+The same column in the tabs look: the selected tab opens towards its panel. With `style('underline')`, the line is on the panels' side.
+
+<Demo name="tabs-vertical-tabs" :min-height="200" />
+
+<<< @/demos/tabs-vertical-tabs.php
 
 ## Options
 
