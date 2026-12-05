@@ -2,7 +2,7 @@
 
 Components take icons from [Bootstrap Icons](https://icons.getbootstrap.com) (MIT, over 2,000 icons), by name: `->icon('pencil')`. They are written inline as SVG on the server, so there is no icon font or stylesheet to load. An icon takes the text's color and size, follows dark mode and forced colors, and works under a [strict CSP](./csp).
 
-Bootstrap Icons come with Caelrik (`twbs/bootstrap-icons` is one of its Composer dependencies). Find a name on [icons.getbootstrap.com](https://icons.getbootstrap.com): `house-door`, `trash3`, `check-circle-fill`. The `bi-` prefix of their classes is accepted too.
+Bootstrap Icons come with Caelrik (`twbs/bootstrap-icons` is one of its Composer dependencies). Every icon and its name is listed under [All icons](#all-icons), at the end of this page: search by name or by what it shows ("delete" finds `trash3`), and choose one to copy its name. The `bi-` prefix of their classes is accepted too.
 
 ## On components
 
@@ -64,3 +64,9 @@ Action::link('edit', 'Edit', '/edit')->icon('fa:pen');
 The HTML is trusted as it is, in a `<span class="caelrik-icon" aria-hidden="true">`.
 
 When Bootstrap Icons are not installed with Composer, give their folder of SVG files: `Icon::directory('/path/to/bootstrap-icons/icons')`. An unknown name is an error, not an empty space.
+
+## All icons
+
+Every icon installed with Caelrik, by name. Search by name, by a word it is tagged with ("delete", "user", "money") or by category; choose an icon to copy its name and see how to use it.
+
+<IconList />
