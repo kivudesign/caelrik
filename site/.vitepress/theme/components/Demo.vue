@@ -4,6 +4,8 @@
 // site's dark mode and grows with its content.
 import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import { useData, withBase } from 'vitepress';
+// The page of the example app that shows each demo (site/demos/example/build.php).
+import examplePages from '../../../.generated/example-pages.json';
 
 const props = defineProps({
   name: { type: String, required: true },
@@ -16,8 +18,8 @@ const frame = ref(null);
 const height = ref(props.minHeight);
 const label = computed(() => props.title || props.name.replace(/-/g, ' ').replace(/^./, (c) => c.toUpperCase()));
 const src = computed(() => withBase(`/demos/${props.name}.html?mode=${isDark.value ? 'dark' : 'light'}`));
-// The same demo in the example app's admin layout (site/demos/example/build.php).
-const app = computed(() => withBase(`/example/${props.name}.html?mode=${isDark.value ? 'dark' : 'light'}`));
+// The demo's page in the example app: the plain PHP example, as static pages.
+const app = computed(() => withBase(`/example/${examplePages[props.name] ?? 'index'}.html?mode=${isDark.value ? 'dark' : 'light'}`));
 
 let observer = null;
 let lastGrowth = 0;

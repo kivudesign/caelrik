@@ -2,7 +2,9 @@ import { readFileSync } from 'node:fs';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { settled } from '../browser/helpers.mjs';
-import { demoNames, sitePages, WCAG_TAGS } from './helpers.mjs';
+import {
+  demoNames, examplePages, sitePages, WCAG_TAGS,
+} from './helpers.mjs';
 
 // The built documentation site: npm run docs:build && npm run test:site.
 const pages = sitePages();
@@ -46,11 +48,11 @@ for (const mode of ['light', 'dark']) {
   });
 }
 
-// Each demo alone (demos/, in the documentation's frames), and in the example app (example/,
-// the admin layout around it, opened from the documentation), with the app's overview.
+// Each demo alone (demos/, in the documentation's frames), and each page of the example app
+// (example/: the plain PHP example as static pages, opened from the documentation).
 const demoPages = [
   ...demos.map((name) => ({ label: `demo ${name}`, path: `demos/${name}.html` })),
-  ...[...demos, 'index'].map((name) => ({ label: `example app ${name}`, path: `example/${name}.html` })),
+  ...examplePages().map((name) => ({ label: `example app ${name}`, path: `example/${name}.html` })),
 ];
 
 for (const { label, path } of demoPages) {
@@ -207,3 +209,37 @@ for (const mode of ['light', 'dark']) {
     expect(await axeViolations(page, (axe) => axe.include('.caelrik-icons'))).toEqual([]);
   });
 }
+
+// The example app: the plain PHP example's pages as static pages. A demo's "Open it in the
+// example app" link opens its page; what the pages load is answered (answers.json), and a
+// change says that nothing is saved.
+test('the example app shows the plain PHP example, without a server', async ({ page }) => {
+  const errors = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+
+  await page.goto('components/taskboard');
+  const open = page.locator('.caelrik-demo__bar a').first();
+  await expect(open).toHaveAttribute('href', /\/example\/task-board\.html\?mode=light$/);
+  await page.goto(await open.getAttribute('href'));
+  await expect(page.getByRole('heading', { name: 'Task board', level: 1 })).toBeVisible();
+  await expect(page.getByRole('note')).toContainText('nothing is saved');
+
+  // A new card is refused, in its form: there is no server.
+  const board = page.locator('#board');
+  await board.getByRole('button', { name: 'Add a card to To do' }).click();
+  const form = page.getByRole('dialog', { name: 'Add a card to To do' });
+  await form.getByLabel('Title').fill('Not saved');
+  await form.getByRole('button', { name: 'Add a card' }).click();
+  await expect(form.locator('[data-caelrik-board-error]')).toContainText('no server, so nothing is saved');
+  await expect(board.locator('.caelrik-board-card').filter({ hasText: 'Not saved' })).toHaveCount(0);
+
+  // The grid's rows come from answers.json, searched and paged as the endpoint does; the
+  // links between pages keep the mode.
+  const grid = page.locator('a[href^="grid.html"]').first();
+  await expect(grid).toHaveAttribute('href', 'grid.html?mode=light');
+  await page.goto(`example/${await grid.getAttribute('href')}`);
+  await expect(page.locator('.dt-info')).toContainText('of 250 entries');
+  await page.getByRole('searchbox').first().fill('Paris');
+  await expect(page.locator('.dt-info')).toContainText('filtered from 250 total entries');
+  expect(errors).toEqual([]);
+});

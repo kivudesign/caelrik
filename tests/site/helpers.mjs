@@ -31,4 +31,12 @@ export function demoNames() {
     .map((name) => name.replace(/\.php$/, ''));
 }
 
+// The pages of the example app: the plain PHP example as static pages, from the built site
+// (site/demos/example/build.php writes one for each page of examples/plain/pages.php).
+export function examplePages() {
+  return readdirSync(join(dist, 'example'))
+    .filter((name) => name.endsWith('.html'))
+    .map((name) => name.replace(/\.html$/, ''));
+}
+
 export const WCAG_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
