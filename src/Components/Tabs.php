@@ -14,11 +14,19 @@ use Stringable;
  * Bootstrap tabs following the WAI-ARIA tabs pattern (tablist, tab, tabpanel). Bootstrap's
  * JS switches panels and handles arrow-key navigation.
  *
+ * Looks: tabs, pills or underline; across the width (fill(), justified()) or aligned
+ * (align()); or vertical(), the tabs in a column beside their panels.
+ *
+ *     Tabs::make('settings')->label('Settings')->style('pills')->vertical()
+ *         ->tab('profile', 'Profile', $profile)->tab('security', 'Security', $security);
+ *
  * Content: a string is escaped text; a Stringable (e.g. a Grid, or Html::raw()) is HTML.
  */
 final class Tabs extends Component
 {
     private const STYLES = ['tabs', 'pills', 'underline'];
+
+    private const ALIGNMENTS = ['start', 'center', 'end'];
 
     /** @var array<string, array{label: string, content: string|Stringable, icon: string|Stringable|null}> */
     private array $tabs = [];
@@ -28,6 +36,12 @@ final class Tabs extends Component
     private string $style = 'tabs';
 
     private bool $fill = false;
+
+    private bool $justified = false;
+
+    private string $align = 'start';
+
+    private bool $vertical = false;
 
     private bool $rememberInHash = false;
 
@@ -90,11 +104,54 @@ final class Tabs extends Component
     }
 
     /**
-     * Tabs share the full width.
+     * Tabs share the full width, each as wide as its label needs.
      */
     public function fill(bool $fill = true): self
     {
         $this->fill = $fill;
+        $this->justified = $this->justified && !$fill;
+
+        return $this;
+    }
+
+    /**
+     * Tabs share the full width, all as wide as each other.
+     */
+    public function justified(bool $justified = true): self
+    {
+        $this->justified = $justified;
+        $this->fill = $this->fill && !$justified;
+
+        return $this;
+    }
+
+    /**
+     * Where the tabs are in their row: "start" (default), "center" or "end". A vertical
+     * list, or tabs across the width, have no alignment.
+     */
+    public function align(string $align): self
+    {
+        if (!in_array($align, self::ALIGNMENTS, true)) {
+            throw new InvalidArgumentException(sprintf(
+                'Unknown tab alignment "%s". Supported: %s.',
+                $align,
+                implode(', ', self::ALIGNMENTS),
+            ));
+        }
+
+        $this->align = $align;
+
+        return $this;
+    }
+
+    /**
+     * The tabs in a column beside their panels (aria-orientation="vertical"): the arrow keys
+     * Up and Down move between them too. Where there is no room beside the column, the
+     * panels go under it.
+     */
+    public function vertical(bool $vertical = true): self
+    {
+        $this->vertical = $vertical;
 
         return $this;
     }
@@ -145,7 +202,11 @@ final class Tabs extends Component
 
             $button = Html::tag('button', [
                 'type' => 'button',
-                'class' => Html::classes(['nav-link', $this->fill ? 'w-100' : null, $isActive ? 'active' : null]),
+                'class' => Html::classes([
+                    'nav-link',
+                    $this->fill || $this->vertical ? 'w-100' : null,
+                    $isActive ? 'active' : null,
+                ]),
                 'id' => $tabId,
                 'data-bs-toggle' => 'tab',
                 'data-bs-target' => '#' . $panelId,
@@ -158,7 +219,7 @@ final class Tabs extends Component
             ], Icon::beside(Icon::from($tab['icon']), Html::escape($tab['label'])));
 
             $buttons .= Html::tag('li', [
-                'class' => Html::classes(['nav-item', $this->fill ? 'flex-fill' : null]),
+                'class' => Html::classes(['nav-item', $this->fill && !$this->vertical ? 'flex-fill' : null]),
                 'role' => 'presentation',
             ], $button);
 
@@ -171,15 +232,23 @@ final class Tabs extends Component
             ], Html::content($tab['content']));
         }
 
+        $across = $this->fill || $this->justified;
         $list = Html::tag('ul', [
-            'class' => Html::classes(['nav', 'nav-' . $this->style, 'mb-3']),
+            'class' => Html::classes([
+                'nav',
+                'nav-' . $this->style,
+                $this->vertical ? 'flex-column' : 'mb-3',
+                $this->justified && !$this->vertical ? 'nav-justified' : null,
+                !$this->vertical && !$across && $this->align !== 'start' ? 'justify-content-' . $this->align : null,
+            ]),
             'role' => 'tablist',
             'aria-label' => $this->label === '' ? null : $this->label,
+            'aria-orientation' => $this->vertical ? 'vertical' : null,
         ], $buttons);
 
         return Html::tag(
             'div',
-            $this->rootAttributes(['caelrik-tabs']),
+            $this->rootAttributes(['caelrik-tabs', $this->vertical ? 'caelrik-tabs-vertical' : null]),
             $list . Html::tag('div', ['class' => 'tab-content'], $panels),
         );
     }

@@ -917,6 +917,73 @@ html:not(.caelrik-js) .caelrik-menu-toggle {
   outline-offset: -2px;
 }
 
+// Tabs (Components\Tabs): vertical() puts the tab list in a column beside the panels; where
+// there is no room beside it, the panels go under it. Tabs and underline keep their look,
+// turned on their side: the selected tab opens towards its panel, or its line is on that side.
+.caelrik-tabs-vertical {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: flex-start;
+
+  // A column of tabs never wraps: a tab overlaps the line by its border (tabs look), which
+  // would otherwise make each one a line taller.
+  > .nav {
+    flex: 0 0 auto;
+    flex-wrap: nowrap;
+    min-width: 10rem;
+    max-width: 100%;
+  }
+
+  > .tab-content {
+    flex: 1 1 12rem;
+    min-width: 0;
+  }
+
+  .nav-link {
+    text-align: start;
+  }
+
+  > .nav-tabs {
+    border-bottom: 0;
+    border-inline-end: var(--bs-border-width) solid var(--bs-border-color);
+
+    .nav-link {
+      margin-bottom: 0;
+      margin-inline-end: calc(-1 * var(--bs-border-width));
+      border-radius: 0;
+      border-start-start-radius: var(--bs-border-radius);
+      border-end-start-radius: var(--bs-border-radius);
+
+      &:hover,
+      &:focus {
+        border-inline-end-color: var(--bs-border-color);
+      }
+
+      &.active {
+        border-color: var(--bs-border-color);
+        border-inline-end-color: var(--bs-nav-tabs-link-active-bg);
+      }
+    }
+  }
+
+  > .nav-underline {
+    gap: 0.25rem;
+
+    .nav-link {
+      padding-inline-end: 0.75rem;
+      border-bottom: 0;
+      border-inline-end: var(--bs-nav-underline-border-width) solid transparent;
+
+      &:hover,
+      &:focus,
+      &.active {
+        border-inline-end-color: currentcolor;
+      }
+    }
+  }
+}
+
 // Card (Components\Card): its actions sit above the title's stretched link.
 .caelrik-card-actions {
   position: relative;
@@ -5414,6 +5481,12 @@ td[aria-busy='true'] .caelrik-grid-editor {
 
   .caelrik-tabs .nav-link.active {
     border-bottom: 3px solid Highlight;
+  }
+
+  // A vertical list: the line on the panels' side.
+  .caelrik-tabs-vertical .nav-link.active {
+    border-bottom: 0;
+    border-inline-end: 3px solid Highlight;
   }
 
   .caelrik-scheduler .fc-day-today {

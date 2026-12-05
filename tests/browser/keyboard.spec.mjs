@@ -50,6 +50,36 @@ test.describe('tabs', () => {
     // Roving tabindex: only the selected tab is in the Tab order.
     expect(await tablist.getByRole('tab').evaluateAll((tabs) => tabs.map((t) => t.tabIndex))).toEqual([0, -1, -1]);
   });
+
+  test('a vertical list says so, and Up and Down move the selection', async ({ page }) => {
+    const tablist = page.getByRole('tablist', { name: 'Help sections' });
+    const tab = (name) => tablist.getByRole('tab', { name });
+    await expect(tablist).toHaveAttribute('aria-orientation', 'vertical');
+
+    await tab('Getting started').focus();
+    await page.keyboard.press('ArrowDown');
+    await expect(tab('Themes')).toBeFocused();
+    await expect(tab('Themes')).toHaveAttribute('aria-selected', 'true');
+    await expect(page.getByRole('tabpanel', { name: 'Themes' })).toBeVisible();
+    await page.keyboard.press('ArrowDown');
+    await expect(tab('Questions')).toBeFocused();
+    await page.keyboard.press('ArrowUp');
+    await expect(tab('Themes')).toBeFocused();
+
+    // The tabs are a column beside their panels, measured at once (the page may still scroll
+    // to the focused tab).
+    const layout = await tablist.evaluate((list) => {
+      const panel = document.getElementById(list.querySelector('[aria-selected="true"]').getAttribute('aria-controls'));
+      return {
+        listEnd: list.getBoundingClientRect().right,
+        panelStart: panel.getBoundingClientRect().left,
+        tops: [...list.querySelectorAll('[role="tab"]')].map((tab) => tab.getBoundingClientRect().top),
+      };
+    });
+    expect(layout.panelStart).toBeGreaterThan(layout.listEnd - 1);
+    expect(layout.tops).toEqual([...layout.tops].sort((a, b) => a - b));
+    expect(new Set(layout.tops).size).toBe(3);
+  });
 });
 
 test.describe('grid', () => {

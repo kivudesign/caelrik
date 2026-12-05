@@ -99,6 +99,60 @@ final class ModalTabsNotificationTest extends TestCase
         self::assertStringContainsString('data-caelrik-options="{&quot;rememberInHash&quot;:true}"', $html);
     }
 
+    public function testTabsAcrossTheWidthJustifiedOrFilled(): void
+    {
+        $tabs = static fn (): Tabs => Tabs::make('t')->tab('a', 'A', 'x')->tab('b', 'Longer label', 'y');
+
+        $justified = $tabs()->justified()->render();
+        self::assertStringContainsString('<ul class="nav nav-tabs mb-3 nav-justified" role="tablist">', $justified);
+        self::assertStringContainsString('<li class="nav-item" role="presentation">', $justified);
+
+        $filled = $tabs()->fill()->render();
+        self::assertStringContainsString('<ul class="nav nav-tabs mb-3" role="tablist">', $filled);
+        self::assertStringContainsString('<li class="nav-item flex-fill" role="presentation">', $filled);
+        self::assertStringContainsString('class="nav-link w-100 active"', $filled);
+
+        // The last one chosen wins.
+        self::assertStringNotContainsString('nav-justified', $tabs()->justified()->fill()->render());
+        self::assertStringNotContainsString('flex-fill', $tabs()->fill()->justified()->render());
+    }
+
+    public function testTabsAligned(): void
+    {
+        $tabs = static fn (): Tabs => Tabs::make('t')->tab('a', 'A', 'x');
+
+        self::assertStringContainsString(
+            '<ul class="nav nav-underline mb-3 justify-content-center" role="tablist">',
+            $tabs()->style('underline')->align('center')->render(),
+        );
+        self::assertStringContainsString('class="nav nav-tabs mb-3 justify-content-end"', $tabs()->align('end')->render());
+        self::assertStringContainsString('<ul class="nav nav-tabs mb-3" role="tablist">', $tabs()->align('start')->render());
+        // Across the width, or in a column, there is nothing to align.
+        self::assertStringNotContainsString('justify-content', $tabs()->align('center')->justified()->render());
+        self::assertStringNotContainsString('justify-content', $tabs()->align('end')->vertical()->render());
+    }
+
+    public function testVerticalTabsAreAColumnBesideThePanels(): void
+    {
+        $html = Tabs::make('settings')
+            ->label('Settings')
+            ->style('pills')
+            ->vertical()
+            ->justified()
+            ->tab('profile', 'Profile', 'Name')
+            ->tab('security', 'Security', 'Password')
+            ->render();
+
+        self::assertStringContainsString('<div id="settings" class="caelrik-tabs caelrik-tabs-vertical" data-caelrik="tabs"', $html);
+        self::assertStringContainsString(
+            '<ul class="nav nav-pills flex-column" role="tablist" aria-label="Settings" aria-orientation="vertical">',
+            $html,
+        );
+        self::assertStringContainsString('class="nav-link w-100 active" id="settings-profile-tab"', $html);
+        self::assertStringContainsString('</ul><div class="tab-content">', $html);
+        self::assertStringNotContainsString('aria-orientation', Tabs::make('t')->tab('a', 'A', 'x')->render());
+    }
+
     /**
      * @return iterable<string, array{callable(): mixed}>
      */
@@ -109,6 +163,7 @@ final class ModalTabsNotificationTest extends TestCase
         yield 'duplicate tab' => [static fn () => Tabs::make()->tab('a', 'A', 'x')->tab('a', 'B', 'y')];
         yield 'invalid tab id' => [static fn () => Tabs::make()->tab('a b', 'A', 'x')];
         yield 'unknown tab style' => [static fn () => Tabs::make()->style('cards')];
+        yield 'unknown tab alignment' => [static fn () => Tabs::make()->align('middle')];
         yield 'unknown modal size' => [static fn () => Modal::make()->size('huge')];
         yield 'unknown button variant' => [static fn () => Modal::make()->button('x', 'purple')];
         yield 'unknown notification type' => [static fn () => Notification::make()->add('fatal', 'x')];
