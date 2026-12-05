@@ -111,7 +111,7 @@ $change = $chart->personChange($_POST, $id);  // PersonChange: name, title, pare
 - **With `teamUrl()`**, a team's endpoint answers the same chart with its endpoints and `team($id, $managerName)`: the people loaded come with their Change forms.
 - **Without JavaScript**, the forms open (native popovers) and are sent as pages; the redirect brings the person back to the chart.
 
-The plain PHP example in the repository has all of it, with a company kept in the session: `examples/plain/orgchart.php` (the endpoints, and the teams loaded when opened) and `examples/plain/pages/orgchart.php` (the page). Run `php -S localhost:8000 examples/plain/index.php` and open `/org-chart`. This site has no server to save changes, so its demo has no editing.
+The plain PHP example in the repository shows a company kept in the session four ways: a simple chart, a chart with a search and controls, a chart whose teams are loaded when opened, and an editable chart. The endpoints are in `examples/plain/orgchart.php`, the page in `examples/plain/pages/orgchart.php`. Run `php -S localhost:8000 examples/plain/index.php` and open `/org-chart`. This site has no server to save changes, so its demo has no editing.
 
 ## Accessibility
 
