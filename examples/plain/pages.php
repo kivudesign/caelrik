@@ -109,9 +109,8 @@ return [
         'lead' => 'What happened, in order: an order\'s steps, a record\'s history.',
     ],
     '/task-board' => [
-        'title' => 'Task board', 'icon' => 'kanban', 'group' => 'Planning', 'demos' => ['taskboard'],
+        'title' => 'Task board', 'icon' => 'kanban', 'group' => 'Planning', 'page' => 'taskboard',
         'docs' => 'taskboard',
-        'lead' => 'Cards in columns, moved with the mouse or the keyboard; each move is sent to an endpoint.',
     ],
 
     // Forms: fields, and the forms around them.

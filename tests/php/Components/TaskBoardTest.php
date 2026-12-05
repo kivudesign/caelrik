@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Caelrik\Ui\Tests\Components;
 
 use Caelrik\Ui\Components\TaskBoard;
+use Caelrik\Ui\Data\InvalidBoardChange;
 use Caelrik\Ui\Data\InvalidCardMove;
 use InvalidArgumentException;
 use LogicException;
@@ -96,6 +97,118 @@ final class TaskBoardTest extends TestCase
                 self::fail('A bad move was accepted: ' . json_encode($input));
             } catch (InvalidCardMove $refusal) {
                 self::assertSame(['message' => 'Choose a column of the board.'], $refusal->toArray());
+            }
+        }
+    }
+
+    public function testEachColumnHasAnAddACardButtonAndForm(): void
+    {
+        $html = $this->board()->createUrl('/tasks')->render();
+
+        self::assertStringContainsString(
+            '<button type="button" class="btn btn-sm caelrik-board-add-card" popovertarget="sprint-add-doing">',
+            $html,
+        );
+        self::assertStringContainsString(
+            '<span aria-hidden="true">Add a card</span><span class="visually-hidden">Add a card to In progress</span>',
+            $html,
+        );
+        self::assertStringContainsString(
+            '<div id="sprint-add-doing" class="caelrik-board-form" popover role="dialog" '
+            . 'aria-labelledby="sprint-add-doing-heading"><p class="caelrik-board-form-title" '
+            . 'id="sprint-add-doing-heading">Add a card to In progress</p>'
+            . '<form action="/tasks" method="post" data-caelrik-board-add="card">'
+            . '<input type="hidden" name="_token" value="t0k3n"><input type="hidden" name="column" value="doing">',
+            $html,
+        );
+        self::assertStringContainsString('name="title" required autocomplete="off" maxlength="200" autofocus>', $html);
+        self::assertStringContainsString('<textarea class="form-control form-control-sm" id="sprint-add-doing-description"', $html);
+        self::assertStringNotContainsString('popovertarget="sprint-new-column"', $html);
+        self::assertTrue($this->board()->createUrl('/tasks')->toArray()['editable']);
+        self::assertArrayNotHasKey('editable', $this->board()->toArray());
+    }
+
+    public function testWithoutADescriptionFieldTheCardFormAsksForATitleOnly(): void
+    {
+        $html = TaskBoard::make('b')->columns(['a' => 'A'])->createUrl('/tasks')->render();
+
+        self::assertStringContainsString('id="b-add-a-title"', $html);
+        self::assertStringNotContainsString('<textarea', $html);
+    }
+
+    public function testTheBoardHasAnAddAColumnButtonAndFormAndMayStartEmpty(): void
+    {
+        $html = TaskBoard::make('b')->columnUrl('/columns')->csrf('t')->render();
+
+        self::assertStringContainsString(
+            '<div class="caelrik-board-new-column"><button type="button" class="btn btn-outline-secondary btn-sm '
+            . 'caelrik-action-button caelrik-board-add-column" popovertarget="b-new-column">',
+            $html,
+        );
+        self::assertStringContainsString(
+            '<form action="/columns" method="post" data-caelrik-board-add="column"><input type="hidden" name="_token" value="t">',
+            $html,
+        );
+        self::assertStringContainsString('name="limit" min="1" max="999999" step="1" inputmode="numeric" '
+            . 'aria-describedby="b-new-column-limit-help">', $html);
+        self::assertStringNotContainsString('caelrik-board-add-card', $html);
+    }
+
+    public function testNewCardReadsATitleAColumnThatIsNotFullAndADescription(): void
+    {
+        $board = $this->board()->createUrl('/tasks');
+
+        $card = $board->newCard(['title' => '  Ship  ', 'column' => 'todo', 'description' => ' Today ']);
+        self::assertSame(['Ship', 'todo', 'Today'], [$card->title, $card->column, $card->description]);
+        self::assertNull($board->newCard(['title' => 'Ship', 'column' => 'done'])->description);
+
+        $refused = [
+            [['title' => 'Ship', 'column' => 'archived'], 'Choose a column of the board.'],
+            [['title' => ' ', 'column' => 'todo'], 'Write a title of 200 characters at most, and a description of 2000 at most.'],
+            [['title' => str_repeat('a', 201), 'column' => 'todo'], 'Write a title of 200 characters at most, and a description of 2000 at most.'],
+            [['title' => ['x'], 'column' => 'todo'], 'Write a title of 200 characters at most, and a description of 2000 at most.'],
+            [['title' => 'Ship', 'column' => 'todo', 'description' => ['x']], 'Write a title of 200 characters at most, and a description of 2000 at most.'],
+        ];
+        $full = $this->board()->cards([
+            ['id' => 1, 'status' => 'doing', 'title' => 'A'],
+            ['id' => 2, 'status' => 'doing', 'title' => 'B'],
+        ]);
+        foreach ($refused as [$input, $message]) {
+            try {
+                $board->newCard($input);
+                self::fail('A bad card was accepted: ' . json_encode($input));
+            } catch (InvalidBoardChange $refusal) {
+                self::assertSame(['message' => $message], $refusal->toArray());
+            }
+        }
+        $this->expectExceptionObject(new InvalidBoardChange('In progress is full.'));
+        $full->newCard(['title' => 'C', 'column' => 'doing']);
+    }
+
+    public function testNewColumnReadsANameALimitAndMakesANewKey(): void
+    {
+        $board = $this->board()->columnUrl('/columns');
+
+        $column = $board->newColumn(['name' => ' In review ', 'limit' => '4']);
+        self::assertSame(['in-review', 'In review', 4], [$column->key, $column->label, $column->limit]);
+        self::assertNull($board->newColumn(['name' => 'Blocked', 'limit' => ''])->limit);
+        self::assertSame('column', $board->newColumn(['name' => '!!!'])->key);
+        self::assertSame('todo-2', TaskBoard::make('b')->columns(['todo' => 'Later'])->newColumn(['name' => 'Todo'])->key);
+
+        $refused = [
+            [['name' => ''], 'Write a name of 100 characters at most, and a number of cards above 0, or nothing.'],
+            [['name' => str_repeat('a', 101)], 'Write a name of 100 characters at most, and a number of cards above 0, or nothing.'],
+            [['name' => 'Later', 'limit' => '0'], 'Write a name of 100 characters at most, and a number of cards above 0, or nothing.'],
+            [['name' => 'Later', 'limit' => '2.5'], 'Write a name of 100 characters at most, and a number of cards above 0, or nothing.'],
+            [['name' => 'Later', 'limit' => ['2']], 'Write a name of 100 characters at most, and a number of cards above 0, or nothing.'],
+            [['name' => 'done'], 'There is already a column named Done.'],
+        ];
+        foreach ($refused as [$input, $message]) {
+            try {
+                $board->newColumn($input);
+                self::fail('A bad column was accepted: ' . json_encode($input));
+            } catch (InvalidBoardChange $refusal) {
+                self::assertSame(['message' => $message], $refusal->toArray());
             }
         }
     }

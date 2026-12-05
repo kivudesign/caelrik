@@ -77,6 +77,11 @@ $views = static fn (): Gantt => Gantt::make('views')->label('Views')->today('202
     ->task('build', 'Build', '2026-11-16', '2026-12-04', depends: ['design'], color: 'success', parent: 'p1', resources: ['Ada'])
     ->milestone('release', 'Release', '2026-12-07', depends: ['p1'], color: 'danger');
 
+// A task board where cards and columns are added, as the "taskboard-edit" fixtures draw it.
+$editableBoard = static fn (): TaskBoard => TaskBoard::make('plan')->label('Plan')
+    ->description('summary')
+    ->moveUrl('/tasks/{id}/move')->createUrl('/tasks')->columnUrl('/columns')->csrf('t0k3n');
+
 // An editable org chart, as the "orgchart-edit" fixtures draw it.
 $editableOrgChart = static fn (): OrgChart => OrgChart::make('company')->label('Company')
     ->search()->controls()->selectable()
@@ -359,6 +364,22 @@ $fixtures = [
         ->link('/tasks/{id}')
         ->moveUrl('/tasks/{id}/move')
         ->csrf('t0k3n'),
+
+    'taskboard-edit' => $editableBoard()
+        ->columns(['todo' => 'To do', 'doing' => ['label' => 'In progress', 'limit' => 1]])
+        ->cards([
+            ['id' => 1, 'status' => 'todo', 'title' => 'Write docs', 'summary' => 'The guide'],
+            ['id' => 2, 'status' => 'doing', 'title' => 'Fix login'],
+        ]),
+
+    // The same board after a card was added to To do and a column was added.
+    'taskboard-edit-after' => $editableBoard()
+        ->columns(['todo' => 'To do', 'doing' => ['label' => 'In progress', 'limit' => 1], 'review' => 'In review'])
+        ->cards([
+            ['id' => 1, 'status' => 'todo', 'title' => 'Write docs', 'summary' => 'The guide'],
+            ['id' => 3, 'status' => 'todo', 'title' => 'Ship it'],
+            ['id' => 2, 'status' => 'doing', 'title' => 'Fix login'],
+        ]),
 
     'admin-layout' => AdminLayout::make('app')
         ->brand('Acme', '/')

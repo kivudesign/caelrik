@@ -7,9 +7,13 @@ namespace Caelrik\Ui\Components;
 use Caelrik\Ui\Component;
 use Caelrik\Ui\Data\CardMove;
 use Caelrik\Ui\Data\DataRequest;
+use Caelrik\Ui\Data\InvalidBoardChange;
 use Caelrik\Ui\Data\InvalidCardMove;
+use Caelrik\Ui\Data\NewCard;
+use Caelrik\Ui\Data\NewColumn;
 use Caelrik\Ui\Support\Arr;
 use Caelrik\Ui\Support\Html;
+use Caelrik\Ui\Support\Icon;
 use InvalidArgumentException;
 use LogicException;
 
@@ -21,10 +25,14 @@ use LogicException;
  * (SortableJS), and moved from the keyboard: Space picks a card up, the arrow keys move it,
  * Space drops it and Escape cancels, each step announced. A move is sent to moveUrl().
  *
+ * With createUrl(), each column has an Add a card button; with columnUrl(), the board has an
+ * Add a column button. Their forms open as popovers and post without JavaScript; with it, they
+ * are sent in the page and the board is drawn again from the answer.
+ *
  *     TaskBoard::make('sprint')->label('Sprint')
  *         ->columns(['todo' => 'To do', 'doing' => ['label' => 'In progress', 'limit' => 3], 'done' => 'Done'])
  *         ->cards($tasks, column: 'status')->description('summary')->meta('owner')
- *         ->moveUrl('/tasks/{id}/move')->csrf($token);
+ *         ->moveUrl('/tasks/{id}/move')->createUrl('/tasks')->columnUrl('/columns')->csrf($token);
  */
 final class TaskBoard extends Component
 {
@@ -43,6 +51,20 @@ final class TaskBoard extends Component
         'countOne' => '1 card',
         'countLimit' => '{count} of {limit} cards',
         'invalid' => 'Choose a column of the board.',
+        'addCard' => 'Add a card',
+        'addCardTo' => 'Add a card to {column}',
+        'addColumn' => 'Add a column',
+        'cardTitle' => 'Title',
+        'cardDescription' => 'Description',
+        'columnName' => 'Name',
+        'columnLimit' => 'Most cards',
+        'columnLimitHelp' => 'Leave it empty for no limit.',
+        'cardAdded' => 'Added {card} to {column}.',
+        'columnAdded' => 'Added the column {column}.',
+        'changeFailed' => 'The board could not be changed.',
+        'cardInvalid' => 'Write a title of 200 characters at most, and a description of 2000 at most.',
+        'columnInvalid' => 'Write a name of 100 characters at most, and a number of cards above 0, or nothing.',
+        'nameTaken' => 'There is already a column named {column}.',
     ];
 
     private ?string $label = null;
@@ -63,6 +85,8 @@ final class TaskBoard extends Component
     private ?string $linkTemplate = null;
     private ?string $moveUrl = null;
     private string $moveMethod = 'PATCH';
+    private ?string $createUrl = null;
+    private ?string $columnUrl = null;
     private ?string $csrfToken = null;
     private string $csrfField = '_token';
     private string $csrfHeader = 'X-CSRF-TOKEN';
@@ -175,6 +199,29 @@ final class TaskBoard extends Component
         return $this;
     }
 
+    /**
+     * Each column gets an Add a card button, whose form posts here: `title`, `column`,
+     * `description` (with description()) and the CSRF token. Read it with newCard(); answer a
+     * refused card with a 422 and InvalidBoardChange::toArray().
+     */
+    public function createUrl(?string $url): self
+    {
+        $this->createUrl = $url;
+
+        return $this;
+    }
+
+    /**
+     * The board gets an Add a column button, whose form posts here: `name`, `limit` (empty for
+     * none) and the CSRF token. Read it with newColumn().
+     */
+    public function columnUrl(?string $url): self
+    {
+        $this->columnUrl = $url;
+
+        return $this;
+    }
+
     public function csrf(string $token, string $field = '_token', string $header = 'X-CSRF-TOKEN'): self
     {
         $this->csrfToken = $token;
@@ -239,6 +286,69 @@ final class TaskBoard extends Component
         return new CardMove($column, (int) $position);
     }
 
+    /**
+     * Reads an Add a card form ($_POST): a title of 200 characters at most, a column of the board
+     * that is not full, and a description of 2000 characters at most.
+     *
+     * @param array<mixed> $input
+     * @throws InvalidBoardChange With a message for the user (answer it with a 422).
+     */
+    public function newCard(array $input): NewCard
+    {
+        $column = is_string($input['column'] ?? null) ? $input['column'] : '';
+        if (!isset($this->columns[$column])) {
+            throw new InvalidBoardChange($this->labels['invalid']);
+        }
+        $title = is_string($input['title'] ?? null) ? trim($input['title']) : '';
+        $description = $input['description'] ?? '';
+        if (
+            $title === '' || mb_strlen($title) > 200
+            || !is_string($description) || mb_strlen(trim($description)) > 2000
+        ) {
+            throw new InvalidBoardChange($this->labels['cardInvalid']);
+        }
+        $limit = $this->columns[$column]['limit'];
+        if ($limit !== null && count($this->cardsOf($column)) >= $limit) {
+            $label = $this->columns[$column]['label'];
+            throw new InvalidBoardChange(strtr($this->labels['full'], ['{column}' => $label]));
+        }
+
+        return new NewCard($title, $column, trim($description) === '' ? null : trim($description));
+    }
+
+    /**
+     * Reads an Add a column form ($_POST): a name of 100 characters at most that no column has,
+     * and a limit above 0 or nothing. Its key is made from its name, unlike the board's keys.
+     *
+     * @param array<mixed> $input
+     * @throws InvalidBoardChange With a message for the user (answer it with a 422).
+     */
+    public function newColumn(array $input): NewColumn
+    {
+        $name = is_string($input['name'] ?? null) ? trim($input['name']) : '';
+        $limit = $input['limit'] ?? '';
+        if (
+            $name === '' || mb_strlen($name) > 100
+            || !is_string($limit) || ($limit !== '' && preg_match('/^[1-9]\d{0,5}$/', trim($limit)) !== 1)
+        ) {
+            throw new InvalidBoardChange($this->labels['columnInvalid']);
+        }
+        foreach ($this->columns as $column) {
+            if (mb_strtolower($column['label']) === mb_strtolower($name)) {
+                throw new InvalidBoardChange(strtr($this->labels['nameTaken'], ['{column}' => $column['label']]));
+            }
+        }
+        $ascii = iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', $name);
+        $base = trim((string) preg_replace('/[^a-z0-9]+/', '-', strtolower($ascii === false ? $name : $ascii)), '-');
+        $base = substr($base === '' ? 'column' : $base, 0, 50);
+        $key = $base;
+        for ($number = 2; isset($this->columns[$key]); $number++) {
+            $key = $base . '-' . $number;
+        }
+
+        return new NewColumn($key, $name, trim($limit) === '' ? null : (int) trim($limit));
+    }
+
     public function toArray(): array
     {
         $columns = [];
@@ -258,6 +368,7 @@ final class TaskBoard extends Component
                 'field' => $this->csrfField,
                 'header' => $this->csrfHeader,
             ],
+            'editable' => $this->createUrl !== null || $this->columnUrl !== null ? true : null,
             'labels' => $this->labels,
             'options' => $this->options,
         ], static fn (mixed $value): bool => $value !== null && $value !== []);
@@ -265,16 +376,13 @@ final class TaskBoard extends Component
 
     public function render(): string
     {
-        if ($this->columns === []) {
+        if ($this->columns === [] && $this->columnUrl === null) {
             throw new LogicException(sprintf('Task board "%s" has no columns.', $this->id));
         }
 
-        $byColumn = array_fill_keys(array_keys($this->columns), []);
-        foreach ($this->cards as $card) {
-            $key = Arr::toText(Arr::get($card, $this->columnField));
-            if (isset($byColumn[$key])) {
-                $byColumn[$key][] = $card;
-            }
+        $byColumn = [];
+        foreach (array_keys($this->columns) as $key) {
+            $byColumn[$key] = $this->cardsOf((string) $key);
         }
 
         $help = $this->id . '-help';
@@ -300,14 +408,182 @@ final class TaskBoard extends Component
                 'class' => 'caelrik-board-cards list-unstyled',
                 'data-column' => $key,
                 'aria-labelledby' => $headingId,
-            ], $cards));
+            ], $cards) . $this->addCardButton((string) $key, $column['label']));
+        }
+        if ($this->columnUrl !== null) {
+            $html .= Html::tag('div', ['class' => 'caelrik-board-new-column'], Html::tag('button', [
+                'type' => 'button',
+                'class' => 'btn btn-outline-secondary btn-sm caelrik-action-button caelrik-board-add-column',
+                'popovertarget' => $this->id . '-new-column',
+            ], Icon::beside(Icon::make('plus-lg'), Html::escape($this->labels['addColumn']))));
         }
 
         return Html::tag('div', array_merge($this->rootAttributes(['caelrik-board']), [
             'role' => 'region',
             'aria-label' => $this->label,
         ]), Html::tag('p', ['class' => 'visually-hidden', 'id' => $help], Html::escape($this->labels['help']))
-            . Html::tag('div', ['class' => 'caelrik-board-columns'], $html));
+            . Html::tag('div', ['class' => 'caelrik-board-columns'], $html)
+            . $this->forms());
+    }
+
+    /**
+     * The cards of a column, in order.
+     *
+     * @return list<array<string, mixed>>
+     */
+    private function cardsOf(string $column): array
+    {
+        return array_values(array_filter(
+            $this->cards,
+            fn (array $card): bool => Arr::toText(Arr::get($card, $this->columnField)) === $column,
+        ));
+    }
+
+    private function addCardButton(string $key, string $label): string
+    {
+        if ($this->createUrl === null) {
+            return '';
+        }
+
+        return Html::tag('button', [
+            'type' => 'button',
+            'class' => 'btn btn-sm caelrik-board-add-card',
+            'popovertarget' => $this->id . '-add-' . $key,
+        ], Icon::beside(Icon::make('plus-lg'), Html::tag('span', ['aria-hidden' => 'true'], Html::escape(
+            $this->labels['addCard'],
+        )) . Html::tag('span', ['class' => 'visually-hidden'], Html::escape(
+            strtr($this->labels['addCardTo'], ['{column}' => $label]),
+        ))));
+    }
+
+    /**
+     * The Add a card form of each column and the Add a column form, in popovers: they work
+     * without JavaScript.
+     */
+    private function forms(): string
+    {
+        $forms = '';
+        if ($this->createUrl !== null) {
+            foreach ($this->columns as $key => $column) {
+                $popover = $this->id . '-add-' . $key;
+                $fields = $this->input($popover, 'title', $this->labels['cardTitle'], [
+                    'maxlength' => '200',
+                    'autofocus' => true,
+                ]);
+                if ($this->descriptionField !== null) {
+                    $fields .= $this->formField($popover, 'description', $this->labels['cardDescription'], Html::tag(
+                        'textarea',
+                        [
+                            'class' => 'form-control form-control-sm',
+                            'id' => $popover . '-description',
+                            'name' => 'description',
+                            'rows' => '3',
+                            'maxlength' => '2000',
+                        ],
+                        '',
+                    ));
+                }
+                $forms .= $this->popover(
+                    $popover,
+                    strtr($this->labels['addCardTo'], ['{column}' => $column['label']]),
+                    'card',
+                    $this->createUrl,
+                    Html::tag('input', ['type' => 'hidden', 'name' => 'column', 'value' => (string) $key]) . $fields,
+                    $this->labels['addCard'],
+                );
+            }
+        }
+        if ($this->columnUrl !== null) {
+            $popover = $this->id . '-new-column';
+            $forms .= $this->popover(
+                $popover,
+                $this->labels['addColumn'],
+                'column',
+                $this->columnUrl,
+                $this->input($popover, 'name', $this->labels['columnName'], ['maxlength' => '100', 'autofocus' => true])
+                . $this->formField($popover, 'limit', $this->labels['columnLimit'], Html::tag('input', [
+                    'type' => 'number',
+                    'class' => 'form-control form-control-sm',
+                    'id' => $popover . '-limit',
+                    'name' => 'limit',
+                    'min' => '1',
+                    'max' => '999999',
+                    'step' => '1',
+                    'inputmode' => 'numeric',
+                    'aria-describedby' => $popover . '-limit-help',
+                ]) . Html::tag(
+                    'div',
+                    ['class' => 'form-text', 'id' => $popover . '-limit-help'],
+                    Html::escape($this->labels['columnLimitHelp']),
+                )),
+                $this->labels['addColumn'],
+            );
+        }
+
+        return $forms === '' ? '' : Html::tag('div', ['class' => 'caelrik-board-forms'], $forms);
+    }
+
+    private function popover(
+        string $id,
+        string $title,
+        string $kind,
+        string $action,
+        string $fields,
+        string $submit,
+    ): string {
+        $token = $this->csrfToken === null ? '' : Html::tag('input', [
+            'type' => 'hidden',
+            'name' => $this->csrfField,
+            'value' => $this->csrfToken,
+        ]);
+
+        return Html::tag('div', [
+            'id' => $id,
+            'class' => 'caelrik-board-form',
+            'popover' => true,
+            'role' => 'dialog',
+            'aria-labelledby' => $id . '-heading',
+        ], Html::tag('p', ['class' => 'caelrik-board-form-title', 'id' => $id . '-heading'], Html::escape($title))
+            . Html::tag('form', [
+                'action' => $action,
+                'method' => 'post',
+                'data-caelrik-board-add' => $kind,
+            ], $token . $fields
+                . Html::tag('p', [
+                    'class' => 'caelrik-board-form-error small mb-2',
+                    'id' => $id . '-error',
+                    'data-caelrik-board-error' => true,
+                    'hidden' => true,
+                ], '')
+                . Html::tag(
+                    'button',
+                    ['type' => 'submit', 'class' => 'btn btn-primary btn-sm'],
+                    Html::escape($submit),
+                )));
+    }
+
+    /**
+     * @param array<string, mixed> $extra
+     */
+    private function input(string $form, string $name, string $label, array $extra = []): string
+    {
+        return $this->formField($form, $name, $label, Html::tag('input', array_merge([
+            'type' => 'text',
+            'class' => 'form-control form-control-sm',
+            'id' => $form . '-' . $name,
+            'name' => $name,
+            'required' => true,
+            'autocomplete' => 'off',
+        ], $extra)));
+    }
+
+    private function formField(string $form, string $name, string $label, string $control): string
+    {
+        return Html::tag('div', ['class' => 'mb-2'], Html::tag(
+            'label',
+            ['class' => 'form-label small mb-1', 'for' => $form . '-' . $name],
+            Html::escape($label),
+        ) . $control);
     }
 
     /**

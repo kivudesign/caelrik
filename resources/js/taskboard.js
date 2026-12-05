@@ -8,6 +8,9 @@
 //   back. Each step is announced.
 // Each move is sent to the card's Move form URL: column, position (from 0), _method and
 // the CSRF token. A refused move puts the card back and says why.
+// - Add a card (in each column) and Add a column: popover forms that post without JavaScript.
+//   With it, they are sent in the page, and the board is drawn again from the page answered; a
+//   refused one keeps its form open and says why.
 import Sortable from 'sortablejs';
 
 export const LABELS = {
@@ -20,15 +23,28 @@ export const LABELS = {
   count: '{count} cards',
   countOne: '1 card',
   countLimit: '{count} of {limit} cards',
+  cardAdded: 'Added {card} to {column}.',
+  columnAdded: 'Added the column {column}.',
+  changeFailed: 'The board could not be changed.',
 };
 
 const format = (template, values) => Object.entries(values)
   .reduce((text, [key, value]) => text.replaceAll(`{${key}}`, String(value)), template);
 
+// Popovers open and close natively; where the browser lacks them, the form stays where it is.
+const hide = (popover) => {
+  try {
+    popover?.hidePopover?.();
+  } catch {
+    // Already closed.
+  }
+};
+
 // deps.fetch: for tests.
 export function initTaskBoard(element, options = {}, deps = {}) {
   const labels = { ...LABELS, ...options.labels };
-  const columns = options.columns ?? [];
+  // The columns: the board drawn again after an Add a column brings one more.
+  let columns = options.columns ?? [];
   const send = deps.fetch ?? ((...args) => fetch(...args));
   const lists = () => [...element.querySelectorAll('.caelrik-board-cards')];
   const listOf = (card) => card.closest('.caelrik-board-cards');
@@ -266,12 +282,18 @@ export function initTaskBoard(element, options = {}, deps = {}) {
     }
   });
 
-  // Dragging, unless the board has no moveUrl (read only).
-  if (options.moveUrl) {
+  // Dragging, unless the board has no moveUrl (read only); again after the board is drawn again.
+  let sortables = [];
+  const draggable = () => {
+    sortables.forEach((sortable) => sortable.destroy());
+    sortables = [];
+    if (!options.moveUrl) {
+      return;
+    }
     const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     let origin = null;
     for (const list of lists()) {
-      Sortable.create(list, {
+      sortables.push(Sortable.create(list, {
         group: {
           name: element.id || 'caelrik-board',
           put: (to, from, card) => !full(to.el, card),
@@ -295,10 +317,135 @@ export function initTaskBoard(element, options = {}, deps = {}) {
           origin = null;
           moved(event.item, from, index);
         },
-      });
+      }));
     }
+  };
+
+  // The board rendered again by PHP (alone, or in its page): its columns, cards and forms.
+  const replace = (html) => {
+    const answer = new DOMParser().parseFromString(html, 'text/html');
+    const board = answer.getElementById(element.id);
+    const fresh = board?.querySelector('.caelrik-board-columns');
+    const old = element.querySelector('.caelrik-board-columns');
+    if (!fresh || !old) {
+      return false;
+    }
+    try {
+      columns = JSON.parse(board.dataset.caelrikOptions ?? '{}').columns ?? columns;
+    } catch {
+      // The columns stay as they were.
+    }
+    element.querySelectorAll('[popover]').forEach(hide);
+    old.replaceWith(document.importNode(fresh, true));
+    const forms = element.querySelector('.caelrik-board-forms');
+    const freshForms = board.querySelector('.caelrik-board-forms');
+    if (forms && freshForms) {
+      forms.replaceWith(document.importNode(freshForms, true));
+    }
+    draggable();
+    refresh();
+    return true;
+  };
+
+  // A form sent in the page: the page answered (HTML), or a refusal ({message}).
+  const post = async (form) => {
+    const headers = { Accept: 'text/html, application/json', 'X-Requested-With': 'XMLHttpRequest' };
+    if (options.csrf) {
+      headers[options.csrf.header] = options.csrf.token;
+    }
+    try {
+      const response = await send(form.action, {
+        method: 'POST', headers, body: new FormData(form), credentials: 'same-origin',
+      });
+      const type = response.headers?.get('Content-Type') ?? '';
+      if (!response.ok) {
+        const answer = type.includes('json') ? await response.json().catch(() => null) : null;
+        return { ok: false, message: typeof answer?.message === 'string' ? answer.message : null };
+      }
+      return { ok: true, html: type.includes('html') ? await response.text() : '' };
+    } catch {
+      return { ok: false, message: null };
+    }
+  };
+
+  const refuse = (form, message) => {
+    const error = form.querySelector('[data-caelrik-board-error]');
+    const text = message ? `${message} ${labels.changeFailed}` : labels.changeFailed;
+    if (error) {
+      error.textContent = text;
+      error.hidden = false;
+    }
+    const field = form.querySelector('input:not([type=hidden]), textarea');
+    field?.setAttribute('aria-describedby', [field.getAttribute('aria-describedby'), error?.id]
+      .filter(Boolean).join(' '));
+    field?.focus();
+    announce(text);
+  };
+
+  // Add a card, Add a column.
+  const add = async (form) => {
+    const kind = form.dataset.caelrikBoardAdd;
+    const error = form.querySelector('[data-caelrik-board-error]');
+    if (error) {
+      error.hidden = true;
+      error.textContent = '';
+    }
+    const key = form.elements.column?.value ?? null;
+    const target = kind === 'card' ? lists().find((list) => list.dataset.column === key) : null;
+    if (target && full(target, null)) {
+      refuse(form, format(labels.full, { column: columnOf(target).label }));
+      return;
+    }
+    const before = kind === 'card'
+      ? cardsIn(target ?? document.createElement('ul')).map((card) => card.dataset.id)
+      : lists().map((list) => list.dataset.column);
+    const name = (kind === 'card' ? form.elements.title?.value : form.elements.name?.value)?.trim() ?? '';
+    cancel();
+    element.setAttribute('aria-busy', 'true');
+    const answer = await post(form);
+    element.removeAttribute('aria-busy');
+    if (!answer.ok) {
+      refuse(form, answer.message);
+      return;
+    }
+    if (!replace(answer.html)) {
+      window.location.reload();
+      return;
+    }
+    let id = null;
+    let column = key;
+    if (kind === 'card') {
+      const list = lists().find((other) => other.dataset.column === key);
+      const card = list ? cardsIn(list).reverse().find((other) => !before.includes(other.dataset.id)) : null;
+      id = card?.dataset.id ?? null;
+      (card ?? element.querySelector(`[popovertarget$="-add-${key}"]`))?.focus();
+      announce(format(labels.cardAdded, { card: name, column: list ? columnOf(list).label : key }));
+    } else {
+      const list = lists().find((other) => !before.includes(other.dataset.column));
+      column = list?.dataset.column ?? null;
+      const section = list?.closest('.caelrik-board-column');
+      (section?.querySelector('.caelrik-board-add-card') ?? element.querySelector('.caelrik-board-add-column'))?.focus();
+      announce(format(labels.columnAdded, { column: name }));
+    }
+    element.dispatchEvent(new CustomEvent('caelrik:boardchange', {
+      bubbles: true,
+      detail: {
+        action: kind === 'card' ? 'addCard' : 'addColumn', id, column, name,
+      },
+    }));
+  };
+
+  if (options.editable) {
+    element.addEventListener('submit', (event) => {
+      const form = event.target.closest('[data-caelrik-board-add]');
+      if (form) {
+        event.preventDefault();
+        add(form);
+      }
+    });
   }
 
+  draggable();
   refresh();
-  return { refresh };
+  return { refresh, add };
 }

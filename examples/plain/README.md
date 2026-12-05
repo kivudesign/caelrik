@@ -21,7 +21,7 @@ Open <http://localhost:8000>.
 | `../../site/demos/*.php` | The documentation's demos, shown by the other pages: the same code as on the documentation site, each component in a `Card`. Their requests (`/demo-api/…`) are answered with a message, and nothing is saved. |
 | `example.css` | The example's own look (page background, cards, sidebar, dashboard tiles), on Bootstrap's CSS variables. |
 | `people.php` | 250 sample people for the grid and the charts. |
-| `calendar.php`, `diagram.php`, `orgchart.php`, `article.php`, `contact.php`, `ui.php`, `files.php`, `theme-builder.php` | Each component's endpoints, and the component its page shows. |
+| `calendar.php`, `diagram.php`, `orgchart.php`, `taskboard.php`, `article.php`, `contact.php`, `ui.php`, `files.php`, `theme-builder.php` | Each component's endpoints, and the component its page shows. |
 
 ## Pages
 
@@ -50,6 +50,10 @@ The example's own pages have real endpoints:
   - **With a search and controls**: `search()`, `controls()` and `selectable()`; the person chosen is written under the chart.
   - **Teams loaded when opened**: the first two levels in the page, deeper teams loaded from `/people/{id}/team` when opened (`teamUrl()`, `team()`, `team_size`).
   - **With an Add a person button**: `createUrl()`, `updateUrl()` and `deleteUrl()`. **Add a person**, the pencil on each person (**Change**, and **Reports to** to move them with their team) and **Remove** post forms to `/people` and `/people/{id}` (`_method` `PATCH` or `DELETE`, the CSRF token in `_token`); `newPerson()` and `personChange()` check them. A removed person's team goes to their manager. Each change redirects back to `/org-chart`, and shows in the other charts. A refused change answers the script with a 422 and its message, and a page sent without JavaScript with a notification. **Start again** brings the sample back.
+- **Task board** (`/task-board`): the same board, its columns and cards kept in the session (`examples/plain/taskboard.php`), three ways, each in a card with its code:
+  - **Read only**: the columns and their cards, without `moveUrl()`.
+  - **Cards that move**: `moveUrl()`. A card is dragged, moved from the keyboard, or moved with its **Move** button; each move posts to `/board/cards/{id}/move` (`_method` `PATCH`), checked with `cardMove()`, and In progress takes 3 cards at most.
+  - **With Add a card and Add a column**: `createUrl()` and `columnUrl()`. **Add a card** posts to `/board/cards` and **Add a column** to `/board/columns` (the CSRF token in `_token`); `newCard()` and `newColumn()` check them. Each one redirects back to `/task-board`, and shows in the other boards. A refused one answers the script with a 422 and its message, and a page sent without JavaScript with a notification. **Start again** brings the sample back.
 - **Calendar** (`/calendar`): the Scheduler loads `/events.json?start=…&end=…` and posts changes as JSON to `/events/create`, `/events/update` and `/events/delete` with the `X-CSRF-TOKEN` header (see `calendar.php`). Events are kept in the session, in the server's time zone.
 - **Contact form** (`/forms`): the form posts to `/contact`. Server-side errors are shown with Bootstrap feedback, and the CSRF token is checked with `hash_equals`.
 - **Editor and uploads** (`/article`): the article form uploads files to `/upload/cover` and `/upload/attachments` (FilePond: POST returns an id, DELETE reverts). On submit, `/article` claims the ids, sanitizes the editor HTML with `EditorHtml::sanitize()`, and shows the result. Files are stored in the system temp directory, outside the web root.
