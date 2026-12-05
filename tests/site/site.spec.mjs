@@ -157,9 +157,12 @@ test.describe('keyboard', () => {
 
   test('a demo follows the site in light mode, without a look picker', async ({ page }) => {
     await page.goto('components/tabs');
-    await expect(page.getByLabel('Look')).toHaveCount(0);
-    await expect(page.locator('.caelrik-demo iframe')).toHaveAttribute('src', /tabs\.html\?mode=(light|dark)$/);
-    await expect(page.locator('.caelrik-demo iframe')).toHaveAttribute('title', 'Demo: Tabs');
+    // Exactly "Look": the Looks heading's permalink is labelled "Permalink to 'Looks'".
+    await expect(page.getByLabel('Look', { exact: true })).toHaveCount(0);
+    // The page's first demo (the others show each look).
+    const demo = page.locator('.caelrik-demo iframe').first();
+    await expect(demo).toHaveAttribute('src', /tabs\.html\?mode=(light|dark)$/);
+    await expect(demo).toHaveAttribute('title', 'Demo: Tabs');
   });
 });
 

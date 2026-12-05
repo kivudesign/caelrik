@@ -66,12 +66,19 @@ test.describe('tabs', () => {
     await page.keyboard.press('ArrowUp');
     await expect(tab('Themes')).toBeFocused();
 
-    // The tabs are a column beside their panels.
-    const list = await tablist.boundingBox();
-    const panel = await page.getByRole('tabpanel', { name: 'Themes' }).boundingBox();
-    expect(panel.x).toBeGreaterThan(list.x + list.width - 1);
-    expect(await tab('Getting started').boundingBox().then((box) => box.y))
-      .toBeLessThan(await tab('Themes').boundingBox().then((box) => box.y));
+    // The tabs are a column beside their panels, measured at once (the page may still scroll
+    // to the focused tab).
+    const layout = await tablist.evaluate((list) => {
+      const panel = document.getElementById(list.querySelector('[aria-selected="true"]').getAttribute('aria-controls'));
+      return {
+        listEnd: list.getBoundingClientRect().right,
+        panelStart: panel.getBoundingClientRect().left,
+        tops: [...list.querySelectorAll('[role="tab"]')].map((tab) => tab.getBoundingClientRect().top),
+      };
+    });
+    expect(layout.panelStart).toBeGreaterThan(layout.listEnd - 1);
+    expect(layout.tops).toEqual([...layout.tops].sort((a, b) => a - b));
+    expect(new Set(layout.tops).size).toBe(3);
   });
 });
 
