@@ -81,3 +81,5 @@ Client-side validation is a convenience only: always validate again on the serve
 composer install && npm install && npm run build
 php -S localhost:8000 examples/plain/index.php
 ```
+
+The **Open it in the example app** link above each demo opens its page in a static copy of this example, built with the site. It has no server: it shows every page, and a change there says that nothing is saved.

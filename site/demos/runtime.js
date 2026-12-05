@@ -16,15 +16,148 @@
     document.querySelectorAll('iframe[src$=".html"]').forEach(function (frame) {
       frame.setAttribute('src', frame.getAttribute('src') + '?mode=' + mode);
     });
-    document.querySelectorAll('[data-example-mode]').forEach(function (link) {
-      var current = link.getAttribute('data-example-mode') === mode;
+    // The example's switch (.btn-group "Color mode"): its links go to ?mode=light or dark.
+    document.querySelectorAll('[data-example-mode], [aria-label="Color mode"] a[href*="mode="]').forEach(function (link) {
+      var own = link.getAttribute('data-example-mode')
+        || new URL(link.getAttribute('href'), window.location.href).searchParams.get('mode');
+      var current = own === mode;
       link.classList.toggle('btn-secondary', current);
       link.classList.toggle('btn-outline-secondary', !current);
       if (current) {
         link.setAttribute('aria-current', 'true');
+      } else {
+        link.removeAttribute('aria-current');
       }
     });
   });
+}());
+
+// The example app (site/public/example/: the plain PHP example, as static pages): its endpoints
+// are at demo-api/example/. What its pages ask for when they open is in answers.json
+// (site/demos/example/build.php): the grid's rows, which are sorted, searched and paged here
+// as the endpoint does, the calendar's events, the org chart's teams and the gauges' values. A
+// change is refused with a message: there is no server to save it.
+var caelrikExample = (function () {
+  var script = document.currentScript;
+  var NO_SERVER = 'This copy of the example has no server, so nothing is saved: run the example on your computer to try it.';
+  var loaded = null;
+  var answers = function () {
+    if (!loaded) {
+      loaded = window.fetch(new URL('../example/answers.json', script.src).href)
+        .then(function (response) { return response.json(); })
+        .catch(function () { return {}; });
+    }
+    return loaded;
+  };
+  var pathOf = function (url) {
+    var at = url.pathname.indexOf('/demo-api/example/');
+    return at === -1 ? null : url.pathname.slice(at + '/demo-api/example'.length);
+  };
+  var json = function (status, value) {
+    return { status: status, type: 'application/json', text: JSON.stringify(value) };
+  };
+
+  // DataTables' server-side request (draw, start, length, order[i], columns[i], search[value]),
+  // answered as Grid::respond() does: {data, meta}.
+  var grid = function (rows, params) {
+    var columns = [];
+    for (var i = 0; params.has('columns[' + i + '][data]'); i += 1) {
+      columns.push({
+        data: params.get('columns[' + i + '][data]'),
+        searchable: params.get('columns[' + i + '][searchable]') !== 'false',
+      });
+    }
+    var search = (params.get('search[value]') || '').trim().toLowerCase();
+    var found = rows.filter(function (row) {
+      return search === '' || columns.some(function (column) {
+        return column.searchable && String(row[column.data] === null || row[column.data] === undefined ? '' : row[column.data])
+          .toLowerCase().indexOf(search) !== -1;
+      });
+    });
+    var order = [];
+    for (var j = 0; params.has('order[' + j + '][column]'); j += 1) {
+      var column = columns[Number(params.get('order[' + j + '][column]'))];
+      if (column) {
+        order.push({ field: column.data, descending: params.get('order[' + j + '][dir]') === 'desc' });
+      }
+    }
+    found.sort(function (a, b) {
+      for (var k = 0; k < order.length; k += 1) {
+        var x = a[order[k].field];
+        var y = b[order[k].field];
+        var compared = typeof x === 'number' && typeof y === 'number'
+          ? x - y
+          : String(x === null || x === undefined ? '' : x).localeCompare(String(y === null || y === undefined ? '' : y));
+        if (compared !== 0) {
+          return order[k].descending ? -compared : compared;
+        }
+      }
+      return 0;
+    });
+    var start = Math.max(0, Number(params.get('start')) || 0);
+    var length = Number(params.get('length'));
+    length = length > 0 ? length : found.length;
+    return {
+      data: found.slice(start, start + length),
+      meta: {
+        page: Math.floor(start / Math.max(length, 1)) + 1,
+        perPage: length,
+        total: rows.length,
+        filtered: found.length,
+        draw: Number(params.get('draw')) || 0,
+        sort: order.map(function (rule) { return (rule.descending ? '-' : '') + rule.field; }),
+        search: search || null,
+        filters: {},
+        conditions: [],
+      },
+    };
+  };
+
+  var answer = function (method, url, params) {
+    var path = pathOf(url);
+    if (method !== 'GET' && method !== 'HEAD') {
+      return Promise.resolve(json(422, { message: NO_SERVER }));
+    }
+    return answers().then(function (all) {
+      var found = Object.prototype.hasOwnProperty.call(all, path) ? all[path] : null;
+      if (!found) {
+        return json(404, { message: NO_SERVER });
+      }
+      if (found.rows) {
+        return json(200, grid(found.rows, params));
+      }
+      var text = found.body;
+      // A gauge's value moves a little at each refresh.
+      if (path.indexOf('/gauges/') === 0) {
+        var value = JSON.parse(text);
+        value.value = Math.max(0, Math.round(value.value * (0.85 + Math.random() * 0.3)));
+        text = JSON.stringify(value);
+      }
+      return { status: 200, type: found.type, text: text };
+    });
+  };
+
+  // A form sent as a page (without the components' scripts) is not sent: it says why.
+  window.addEventListener('submit', function (event) {
+    var form = event.target;
+    if (event.defaultPrevented || !(form instanceof HTMLFormElement)
+      || pathOf(new URL(form.action, window.location.href)) === null) {
+      return;
+    }
+    event.preventDefault();
+    var note = form.nextElementSibling && form.nextElementSibling.hasAttribute('data-example-no-server')
+      ? form.nextElementSibling
+      : form.insertAdjacentElement('afterend', document.createElement('p'));
+    note.setAttribute('data-example-no-server', '');
+    note.setAttribute('role', 'status');
+    note.className = 'alert alert-info small mt-2';
+    note.textContent = NO_SERVER;
+  });
+
+  return {
+    handles: function (url) { return pathOf(url) !== null; },
+    answer: answer,
+  };
 }());
 
 // Demos run without a server: requests to demo-api/ (Action::request() in the demos) are
@@ -38,6 +171,12 @@
     var url = new URL(typeof resource === 'string' ? resource : resource.url, window.location.href);
     if (url.pathname.indexOf('/demo-api/') === -1) {
       return send(resource, init);
+    }
+    if (caelrikExample.handles(url)) {
+      var method = ((init && init.method) || (typeof resource === 'string' ? 'GET' : resource.method) || 'GET').toUpperCase();
+      return caelrikExample.answer(method, url, url.searchParams).then(function (result) {
+        return new Response(result.text, { status: result.status, headers: { 'Content-Type': result.type } });
+      });
     }
     // A live gauge (Gauge::url()->refresh()): {"value": 81}, a value of its own that moves a little.
     if (url.pathname.indexOf('/demo-api/gauge/') !== -1) {
@@ -218,7 +357,15 @@
 
   class DemoRequest extends window.XMLHttpRequest {
     open(method, url, ...rest) {
-      this.demo = isDemo(url) ? { url: new URL(url, window.location.href) } : null;
+      var target = new URL(url, window.location.href);
+      if (isDemo(url)) {
+        this.demo = { url: target };
+      } else if (caelrikExample.handles(target)) {
+        // The example app's endpoints: the grid's rows (DataTables asks with jQuery).
+        this.demo = { url: target, example: String(method).toUpperCase() };
+      } else {
+        this.demo = null;
+      }
       if (!this.demo) {
         super.open(method, url, ...rest);
       }
@@ -241,9 +388,18 @@
       } else if (typeof body === 'string') {
         new URLSearchParams(body).forEach(function (value, key) { params.append(key, value); });
       }
+      var xhr = this;
+      if (this.demo.example) {
+        caelrikExample.answer(this.demo.example, this.demo.url, params).then(function (result) {
+          xhr.reply(result.status, result.type, result.text);
+        });
+        return;
+      }
       var result = answer(params);
-      var type = result[1] || 'application/json';
-      var text = result[1] === undefined ? JSON.stringify(result[0]) : result[0];
+      this.reply(200, result[1] || 'application/json', result[1] === undefined ? JSON.stringify(result[0]) : result[0]);
+    }
+
+    reply(status, type, text) {
       this.demo.type = type;
       var response = text;
       if (this.responseType === 'arraybuffer') {
@@ -256,8 +412,8 @@
       var xhr = this;
       setTimeout(function () {
         set(xhr, 'readyState', 4);
-        set(xhr, 'status', 200);
-        set(xhr, 'statusText', 'OK');
+        set(xhr, 'status', status);
+        set(xhr, 'statusText', status < 400 ? 'OK' : 'Error');
         set(xhr, 'response', response);
         set(xhr, 'responseURL', xhr.demo.url.href);
         if (xhr.responseType === '' || xhr.responseType === 'text') {

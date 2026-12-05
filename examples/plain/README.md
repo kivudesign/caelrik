@@ -10,6 +10,8 @@ php -S localhost:8000 examples/plain/index.php
 
 Open <http://localhost:8000>.
 
+The documentation site has a static copy of every page, built from this folder each time the documentation is published: [the example app](https://kivudesign.github.io/caelrik/example/). It has no server, so nothing is saved there.
+
 ## Files
 
 | File | What it does |
