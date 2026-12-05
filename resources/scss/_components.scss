@@ -1670,6 +1670,24 @@ html:not(.caelrik-js) .caelrik-chip-remove {
   font-weight: 600;
 }
 
+// What the operation is doing (Progress::status(), or the server's answers).
+.caelrik-progress-status {
+  margin-top: 0.25rem;
+  color: var(--bs-secondary-color);
+  font-size: 0.875rem;
+
+  &:empty { display: none; }
+
+  .caelrik-progress-circle & { margin-top: 0; text-align: center; }
+  .is-failed > & { color: var(--bs-danger-text-emphasis); }
+}
+
+// The operation failed: the bar and the circle turn red. Done keeps its color, full.
+.caelrik-progress.is-failed,
+.caelrik-progress-circle.is-failed {
+  --caelrik-progress-color: var(--bs-danger);
+}
+
 .caelrik-progress-bar {
   display: block;
   width: 100%;

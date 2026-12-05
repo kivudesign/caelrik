@@ -628,6 +628,18 @@ $fixtures = [
         ->milestone('release', 'Release', '2026-11-30', depends: ['build'])
         ->updateUrl('/tasks/{id}')->createUrl('/tasks')->deleteUrl('/tasks/{id}')->csrf('token-1'),
 
+    'progress' => new class () {
+        public function render(): string
+        {
+            return '<div>'
+                . Progress::make('export')->label('Exporting')->value(0)->showValue()->url('/jobs/42')->refresh(0.5)
+                    ->status('Waiting')->labels(['done' => 'Ready'])
+                . Progress::make('import')->label('Importing')->circle()->showValue()->stream('/jobs/7/events')
+                . Progress::make('upload')->label('Uploading')->value(10)->max(40)
+                . '</div>';
+        }
+    },
+
     'gauges' => new class () {
         public function render(): string
         {

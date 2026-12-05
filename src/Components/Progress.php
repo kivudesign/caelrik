@@ -12,14 +12,27 @@ use LogicException;
 /**
  * Progress: a bar (a native <progress>, sized without inline styles) or a circle (an SVG
  * progressbar), named by its label, its value shown or not. Without a value it is
- * indeterminate: something is going on, how much is not known. Plain HTML, no JavaScript;
- * to move it, set the bar's value, or the circle's aria-valuenow and its arc.
+ * indeterminate: something is going on, how much is not known.
+ *
+ * It follows an operation on the server as it runs: url() asks an endpoint every refresh()
+ * seconds, stream() listens to Server-Sent Events. Each answer is JSON:
+ * `{"value": 40, "max": 120, "status": "Page 40 of 120", "state": "running"}`, every key
+ * optional; "done" or "failed" ends it. The status line under it says what is going on, to
+ * screen readers too. A script moves it with Caelrik.updateProgress(id, {value: 40}), or
+ * follows an operation it started with Caelrik.trackProgress(id, url).
  *
  *     Progress::make()->label('Uploading report.pdf')->value(40)->showValue();
  *     Progress::make()->label('Profile complete')->value(3)->max(4)->circle()->color('success');
+ *     Progress::make('export')->label('Exporting')->value(0)->url('/jobs/42')->status('Waiting');
  */
 final class Progress extends Component
 {
+    private const LABELS = [
+        'done' => 'Done',
+        'failed' => 'Failed',
+        'lost' => 'The progress could not be loaded.',
+    ];
+
     private string $label = '';
     private bool $showLabel = true;
     private ?float $value = null;
@@ -28,6 +41,12 @@ final class Progress extends Component
     private bool $circle = false;
     private string $color = 'primary';
     private string $size = 'md';
+    private ?string $url = null;
+    private ?float $refresh = null;
+    private ?string $stream = null;
+    private ?string $status = null;
+    /** @var array<string, string> */
+    private array $labels = self::LABELS;
 
     public static function name(): string
     {
@@ -102,15 +121,91 @@ final class Progress extends Component
         return $this;
     }
 
+    /**
+     * Follows an operation: this endpoint answers its progress as JSON, asked again every
+     * refresh() seconds until its state is "done" or "failed".
+     */
+    public function url(string $url): self
+    {
+        $this->url = $url;
+
+        return $this;
+    }
+
+    /**
+     * How often url() is asked, from 0.25 to 60 seconds (1 by default).
+     */
+    public function refresh(int|float $seconds): self
+    {
+        if ($seconds < 0.25 || $seconds > 60) {
+            throw new InvalidArgumentException('A progress asks its URL every 0.25 to 60 seconds.');
+        }
+        $this->refresh = (float) $seconds;
+
+        return $this;
+    }
+
+    /**
+     * Follows an operation through Server-Sent Events: each message's data is the same JSON as
+     * url()'s answer. The connection is closed once the state is "done" or "failed".
+     */
+    public function stream(string $url): self
+    {
+        $this->stream = $url;
+
+        return $this;
+    }
+
+    /**
+     * The status line under the progress: what is going on ("Page 4 of 12"). It is a status
+     * region: screen readers say each new status, not each new value.
+     */
+    public function status(string $status): self
+    {
+        $this->status = $status;
+
+        return $this;
+    }
+
+    /**
+     * The status texts that are not the server's: done, failed (when the answer has no status)
+     * and lost (when the endpoint does not answer).
+     *
+     * @param array<string, string> $labels
+     */
+    public function labels(array $labels): self
+    {
+        foreach ($labels as $key => $text) {
+            if (!isset(self::LABELS[$key])) {
+                throw new InvalidArgumentException(sprintf('Unknown progress label "%s".', $key));
+            }
+            $this->labels[$key] = $text;
+        }
+
+        return $this;
+    }
+
     public function toArray(): array
     {
-        return [];
+        return array_filter([
+            'max' => $this->max,
+            'url' => $this->url,
+            'refresh' => $this->url === null ? null : $this->refresh ?? 1.0,
+            'stream' => $this->stream,
+            'labels' => $this->labels === self::LABELS ? null : $this->labels,
+        ], static fn (mixed $value): bool => $value !== null);
     }
 
     public function render(): string
     {
         if (trim($this->label) === '') {
             throw new LogicException('A progress needs a label: what is progressing.');
+        }
+        if ($this->url !== null && $this->stream !== null) {
+            throw new LogicException(sprintf('Progress "%s": url() or stream(), not both.', $this->id));
+        }
+        if ($this->refresh !== null && $this->url === null) {
+            throw new LogicException(sprintf('Progress "%s": refresh() needs url().', $this->id));
         }
         $id = $this->id;
         $value = $this->value === null ? null : max(0.0, min($this->max, $this->value));
@@ -126,9 +221,8 @@ final class Progress extends Component
         $label = $this->showLabel
             ? $this->labelTag($id)
             : '';
-        $shown = $this->showValue && $percent !== null
-            ? Html::tag('span', ['class' => 'caelrik-progress-value', 'aria-hidden' => 'true'], $percent . '%')
-            : '';
+        $shown = $this->shownValue($percent);
+        $status = $this->statusTag($id);
         $bar = Html::tag('progress', [
             'class' => 'caelrik-progress-bar',
             'id' => $id . '-bar',
@@ -136,6 +230,7 @@ final class Progress extends Component
             'value' => $value === null ? null : self::number($value),
             'aria-labelledby' => $this->showLabel ? $id . '-label' : null,
             'aria-label' => $this->showLabel ? null : $this->label,
+            'aria-describedby' => $status === '' ? null : $id . '-status',
         ], $percent === null ? '' : $percent . '%');
 
         return Html::tag('div', array_merge($this->attributes, [
@@ -146,8 +241,10 @@ final class Progress extends Component
                 ...$this->classes,
             ]),
             'id' => $id,
-        ]), ($label . $shown === '' ? '' : Html::tag('div', ['class' => 'caelrik-progress-text'], $label . $shown))
-            . $bar);
+        ], $this->dataAttributes()), ($label . $shown === ''
+            ? ''
+            : Html::tag('div', ['class' => 'caelrik-progress-text'], $label . $shown))
+            . $bar . $status);
     }
 
     private function renderCircle(string $id, ?float $value, ?int $percent): string
@@ -169,12 +266,11 @@ final class Progress extends Component
                     'transform' => 'rotate(-90 18 18)',
                 ]),
         );
-        $shown = $this->showValue && $percent !== null
-            ? Html::tag('span', ['class' => 'caelrik-progress-value', 'aria-hidden' => 'true'], $percent . '%')
-            : '';
+        $shown = $this->shownValue($percent);
         $label = $this->showLabel
             ? $this->labelTag($id)
             : '';
+        $status = $this->statusTag($id);
 
         return Html::tag('div', array_merge($this->attributes, [
             'class' => Html::classes([
@@ -185,7 +281,7 @@ final class Progress extends Component
                 ...$this->classes,
             ]),
             'id' => $id,
-        ]), Html::tag('div', [
+        ], $this->dataAttributes()), Html::tag('div', [
             'class' => 'caelrik-progress-dial',
             'role' => 'progressbar',
             'aria-valuemin' => $value === null ? null : '0',
@@ -194,7 +290,51 @@ final class Progress extends Component
             'aria-valuetext' => $percent === null ? null : $percent . '%',
             'aria-labelledby' => $this->showLabel ? $id . '-label' : null,
             'aria-label' => $this->showLabel ? null : $this->label,
-        ], $svg . $shown) . $label);
+            'aria-describedby' => $status === '' ? null : $id . '-status',
+        ], $svg . $shown) . $label . $status);
+    }
+
+    /**
+     * The percentage shown; empty while indeterminate, for the script to fill.
+     */
+    private function shownValue(?int $percent): string
+    {
+        return $this->showValue
+            ? Html::tag('span', ['class' => 'caelrik-progress-value', 'aria-hidden' => 'true'], $percent === null
+                ? ''
+                : $percent . '%')
+            : '';
+    }
+
+    /**
+     * The status region, there from the start when the progress follows an operation, so that
+     * screen readers say its changes.
+     */
+    private function statusTag(string $id): string
+    {
+        if ($this->status === null && $this->url === null && $this->stream === null) {
+            return '';
+        }
+
+        return Html::tag(
+            'div',
+            ['class' => 'caelrik-progress-status', 'id' => $id . '-status', 'role' => 'status'],
+            Html::escape($this->status ?? ''),
+        );
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    private function dataAttributes(): array
+    {
+        return [
+            'data-caelrik' => self::name(),
+            'data-caelrik-options' => json_encode(
+                $this->toArray(),
+                JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRESERVE_ZERO_FRACTION,
+            ),
+        ];
     }
 
     private function labelTag(string $id): string
