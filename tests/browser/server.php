@@ -507,6 +507,17 @@ if (preg_match('#^/orgchart-edit/([a-z0-9-]+)(/reset|/people(?:/([A-Za-z0-9_-]+)
     exit;
 }
 
+if (preg_match('#^/taskboard-edit/([a-z0-9-]+)(/reset|/columns|/cards(?:/(\d+)/move)?)?$#', $path, $match) === 1) {
+    $boardName = $match[1];
+    $boardAction = $match[2] ?? '';
+    $cardId = ($match[3] ?? '') === '' ? null : $match[3];
+    if ($cardId !== null) {
+        $boardAction = '/move';
+    }
+    require __DIR__ . '/taskboard-edit-page.php';
+    exit;
+}
+
 if ($path === '/map') {
     require __DIR__ . '/map-page.php';
     exit;

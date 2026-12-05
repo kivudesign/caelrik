@@ -443,6 +443,57 @@
   }
 }
 
+// Add a card, under a column's cards; Add a column, after the columns.
+.caelrik-board-add-card {
+  align-self: stretch;
+  margin-top: 0.5rem;
+  border: 1px dashed var(--bs-border-color);
+  color: var(--bs-body-color);
+  text-align: start;
+
+  &:hover,
+  &:focus-visible {
+    border-color: var(--bs-secondary-color);
+    background-color: var(--bs-body-bg);
+    color: var(--bs-emphasis-color);
+  }
+}
+
+.caelrik-board-new-column {
+  display: flex;
+  align-items: flex-start;
+  min-width: 12rem;
+}
+
+.caelrik-board-form {
+  width: min(22rem, calc(100vw - 2rem));
+  max-height: calc(100vh - 2rem);
+  overflow-y: auto;
+  padding: 1rem;
+  border: var(--bs-border-width) solid var(--bs-border-color);
+  border-radius: var(--bs-border-radius-lg);
+  background-color: var(--bs-body-bg);
+  box-shadow: var(--bs-box-shadow);
+  color: var(--bs-body-color);
+
+  &::backdrop {
+    background-color: rgb(0 0 0 / 20%);
+  }
+}
+
+.caelrik-board-form-title {
+  margin-bottom: 0.75rem;
+  font-weight: 600;
+}
+
+.caelrik-board-form-error {
+  color: var(--bs-danger-text-emphasis);
+}
+
+.caelrik-board[aria-busy='true'] .caelrik-board-columns {
+  cursor: progress;
+}
+
 // AdminLayout (Components\AdminLayout): the app bar on top, the sidebar beside the main
 // content on large screens (Bootstrap's offcanvas-lg below), the user menu at the end.
 .caelrik-skip-link:focus {

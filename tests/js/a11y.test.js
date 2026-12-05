@@ -119,6 +119,17 @@ describe('accessibility (axe-core, WCAG 2.1 AA)', () => {
     expect(await violations()).toEqual([]);
   });
 
+  test('task board: Add a card and Add a column buttons and forms', async () => {
+    const element = loadFixture('taskboard-edit');
+    expect(await violations()).toEqual([]);
+    const { initTaskBoard } = await import('../../resources/js/taskboard.js');
+    initTaskBoard(element, readOptions(element), { fetch: jest.fn() });
+    for (const popover of element.querySelectorAll('[popover]')) {
+      popover.setAttribute('open', '');
+    }
+    expect(await violations()).toEqual([]);
+  });
+
   test('admin layout: app bar, navigation, breadcrumb and an open user menu', async () => {
     loadFixture('admin-layout');
     expect(await violations()).toEqual([]);
