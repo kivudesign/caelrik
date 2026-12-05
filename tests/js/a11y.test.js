@@ -221,6 +221,11 @@ describe('accessibility (axe-core, WCAG 2.1 AA)', () => {
     expect(await violations()).toEqual([]);
   });
 
+  test('org chart: editable, its forms named and labelled', async () => {
+    loadFixture('orgchart-edit');
+    expect(await violations()).toEqual([]);
+  });
+
   test('org chart: search, controls and selection, then a team shown alone', async () => {
     const { initOrgChart } = await import('../../resources/js/orgchart.js');
     const chart = loadFixture('orgchart-interactive');

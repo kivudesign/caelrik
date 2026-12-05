@@ -2654,7 +2654,7 @@ html:not(.caelrik-js) .caelrik-map-show {
   align-items: center;
   gap: 0.625rem;
   min-width: 11rem;
-  max-width: 16rem;
+  max-width: 20rem;
   padding: 0.5rem 0.75rem;
   border: var(--bs-border-width) solid var(--bs-border-color);
   border-radius: var(--bs-border-radius);
@@ -2663,9 +2663,10 @@ html:not(.caelrik-js) .caelrik-map-show {
   text-align: start;
 }
 
+// The text keeps room for a name beside the buttons: the card grows rather than wrapping it.
 .caelrik-orgchart-text {
   flex: 1 1 auto;
-  min-width: 0;
+  min-width: 8rem;
 }
 
 .caelrik-orgchart-name,
@@ -2724,7 +2725,12 @@ html:not(.caelrik-js) .caelrik-map-show {
   }
 }
 
-html:not(.caelrik-js) :is(.caelrik-orgchart-toggle, .caelrik-orgchart-focus, .caelrik-orgchart-tools) {
+html:not(.caelrik-js) :is(
+  .caelrik-orgchart-toggle,
+  .caelrik-orgchart-focus,
+  .caelrik-orgchart-find,
+  .caelrik-orgchart-all
+) {
   display: none;
 }
 
@@ -2735,7 +2741,7 @@ html:not(.caelrik-js) :is(.caelrik-orgchart-toggle, .caelrik-orgchart-focus, .ca
 }
 
 // Without JavaScript, a team that is not in the page is a link to it, under the person.
-.caelrik-orgchart-node:has(.caelrik-orgchart-more) {
+html:not(.caelrik-js) .caelrik-orgchart-node:has(.caelrik-orgchart-more) {
   flex-wrap: wrap;
 }
 
@@ -2772,6 +2778,63 @@ html:not(.caelrik-js) :is(.caelrik-orgchart-toggle, .caelrik-orgchart-focus, .ca
 
 .caelrik-orgchart.is-selectable .caelrik-orgchart-node {
   cursor: pointer;
+}
+
+// A person's Change button: a pencil, a 24px target that works without JavaScript too.
+.caelrik-orgchart-change {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  padding: 0;
+  border: var(--bs-border-width) solid transparent;
+  border-radius: 50rem;
+  background: none;
+  color: var(--bs-secondary-color);
+
+  &:hover {
+    border-color: var(--bs-border-color);
+    color: var(--bs-body-color);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--bs-focus-ring-color, var(--bs-primary));
+    outline-offset: 2px;
+  }
+}
+
+// The Add a person and Change forms, in popovers.
+.caelrik-orgchart-form {
+  width: min(22rem, calc(100vw - 2rem));
+  max-height: calc(100vh - 2rem);
+  overflow-y: auto;
+  padding: 1rem;
+  border: var(--bs-border-width) solid var(--bs-border-color);
+  border-radius: var(--bs-border-radius-lg);
+  background-color: var(--bs-body-bg);
+  box-shadow: var(--bs-box-shadow);
+  color: var(--bs-body-color);
+
+  &::backdrop {
+    background-color: rgb(0 0 0 / 20%);
+  }
+}
+
+.caelrik-orgchart-form-title {
+  margin-bottom: 0.75rem;
+  font-weight: 600;
+}
+
+.caelrik-orgchart-remove {
+  margin-top: 0.75rem;
+  padding-top: 0.75rem;
+  border-top: var(--bs-border-width) solid var(--bs-border-color);
+}
+
+.caelrik-orgchart[aria-busy='true'] .caelrik-orgchart-scroll {
+  cursor: progress;
 }
 
 // The search field and the buttons for every team, over the chart.
@@ -2943,6 +3006,20 @@ html:not(.caelrik-js) :is(.caelrik-orgchart-toggle, .caelrik-orgchart-focus, .ca
 
   .caelrik-orgchart-item {
     align-items: stretch;
+  }
+
+  // A person's buttons: together on a row under their name, where it is narrow.
+  .caelrik-orgchart-node:has(> button) {
+    flex-wrap: wrap;
+    row-gap: 0.25rem;
+
+    .caelrik-orgchart-text {
+      flex-basis: calc(100% - 3.25rem);
+    }
+
+    .caelrik-orgchart-text + * {
+      margin-inline-start: 3.125rem;
+    }
   }
 
   .caelrik-orgchart-tree > .caelrik-orgchart-item + .caelrik-orgchart-item {

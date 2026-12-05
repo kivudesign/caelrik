@@ -498,6 +498,15 @@ if ($path === '/orgchart' || preg_match('~^/orgchart/team/([a-z]+)$~', $path, $o
     exit;
 }
 
+if (preg_match('#^/orgchart-edit/([a-z0-9-]+)(/reset|/people(?:/([A-Za-z0-9_-]+))?|/team/([A-Za-z0-9_-]+))?$#', $path, $match) === 1) {
+    $chartName = $match[1];
+    $chartAction = $match[2] ?? '';
+    $personId = ($match[3] ?? '') === '' ? null : $match[3];
+    $teamOf = ($match[4] ?? '') === '' ? null : $match[4];
+    require __DIR__ . '/orgchart-edit-page.php';
+    exit;
+}
+
 if ($path === '/map') {
     require __DIR__ . '/map-page.php';
     exit;

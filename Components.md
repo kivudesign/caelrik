@@ -119,7 +119,7 @@ The **Phase** column refers to the [roadmap](ROADMAP.md); "–" means not yet sc
 | Gauges (radial / linear) | Apache ECharts, in a `role="meter"` | Apache 2.0 | 8 ✅ (`Gauge`) |
 | Map | Leaflet | BSD-2 | 8 ✅ (`Map`) |
 | Diagram | Native (a flowchart laid out and drawn by PHP as an SVG, made interactive, live and editable by a small script; Mermaid's `<style>` elements break a strict CSP) | – | 8 ✅ (`Diagram`) |
-| OrgChart | Native (nested lists drawn by CSS, made interactive by a small script: search, a team alone, selection, teams loaded when opened) | – | 8 ✅ (`OrgChart`) |
+| OrgChart | Native (nested lists drawn by CSS, made interactive and editable by a small script: search, a team alone, selection, teams loaded when opened, people added, moved and removed) | – | 8 ✅ (`OrgChart`) |
 | QRCode | Native (an encoder in PHP drawing an SVG: no JavaScript needed) | – | 8 ✅ (`QrCode`) |
 | Barcode | Native (Code 128 and EAN-13 drawn by PHP as an SVG) | – | 8 ✅ (`Barcode`) |
 | Advanced charts | Plotly.js / D3.js | MIT / ISC | – |
