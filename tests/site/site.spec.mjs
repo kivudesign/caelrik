@@ -177,3 +177,33 @@ test('the Admin layout demo stops growing, and the page below it stays in reach'
   await last.scrollIntoViewIfNeeded();
   await expect(last).toBeInViewport();
 });
+
+// The icons of the Icons guide: every Bootstrap icon, found by name or by tag, and chosen.
+for (const mode of ['light', 'dark']) {
+  test(`the icon list finds and chooses icons (${mode})`, async ({ page, context }) => {
+    await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+    await setMode(page, mode);
+    await page.goto('guide/icons');
+    const list = page.locator('.caelrik-icons');
+    const status = list.getByRole('status');
+    // The list (about 1 MB, every icon's shapes) is loaded with the page; the preview server
+    // sends it uncompressed.
+    await expect(status).toHaveText(/^\d{4} icons$/, { timeout: 20_000 });
+    // A tag finds an icon its name does not say: "delete" finds trash3.
+    await list.getByRole('searchbox', { name: 'Find an icon' }).fill('delete');
+    await expect(list.getByRole('button', { name: 'trash3', exact: true })).toBeVisible();
+    await list.getByRole('combobox', { name: 'Category' }).selectOption('UI & Keyboard');
+    await list.getByRole('button', { name: 'trash3', exact: true }).click();
+    await expect(status).toContainText('trash3 copied.');
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('trash3');
+    await expect(list.locator('.caelrik-icons__chosen')).toContainText("Icon::make('trash3')");
+    await expect(list.getByRole('button', { name: 'trash3', exact: true })).toHaveAttribute('aria-pressed', 'true');
+    // The icons found are drawn (their shapes fill most of the 16 x 16 box), without a list's
+    // bullet; the chosen one too.
+    for (const svg of [list.locator('.caelrik-icons__list svg').first(), list.locator('.caelrik-icons__chosen svg')]) {
+      expect(await svg.evaluate((element) => element.getBBox().width)).toBeGreaterThan(8);
+    }
+    expect(await list.locator('.caelrik-icons__list li').first().evaluate((item) => getComputedStyle(item).listStyleType)).toBe('none');
+    expect(await axeViolations(page, (axe) => axe.include('.caelrik-icons'))).toEqual([]);
+  });
+}

@@ -195,3 +195,142 @@
     display: none;
   }
 }
+
+/* The icons of the Icons guide (components/IconList.vue). */
+.caelrik-icons__tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1rem;
+  align-items: flex-end;
+  margin: 1rem 0;
+}
+
+.caelrik-icons__tools label {
+  display: grid;
+  gap: 0.25rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.caelrik-icons__tools input,
+.caelrik-icons__tools select {
+  min-width: 14rem;
+  padding: 0.375rem 0.625rem;
+  border: 1px solid var(--vp-c-border);
+  border-radius: 6px;
+  background: var(--vp-c-bg);
+  color: var(--vp-c-text-1);
+  font: inherit;
+  font-weight: 400;
+}
+
+.caelrik-icons__tools input:focus-visible,
+.caelrik-icons__tools select:focus-visible,
+.caelrik-icons__list button:focus-visible,
+.caelrik-icons__more:focus-visible {
+  outline: 2px solid var(--vp-c-brand-1);
+  outline-offset: 2px;
+}
+
+.caelrik-icons__count {
+  margin: 0 !important;
+  font-size: 0.875rem;
+  color: var(--vp-c-text-2);
+}
+
+.caelrik-icons__chosen {
+  display: flex;
+  gap: 1rem;
+  align-items: flex-start;
+  margin: 1rem 0;
+  padding: 1rem;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 6px;
+  background: var(--vp-c-bg-soft);
+}
+
+.caelrik-icons__chosen > svg {
+  flex: 0 0 auto;
+  width: 3rem;
+  height: 3rem;
+  fill: currentColor;
+}
+
+.caelrik-icons__chosen > div {
+  min-width: 0;
+}
+
+.caelrik-icons__chosen p,
+.caelrik-icons__chosen pre {
+  margin: 0 0 0.5rem !important;
+}
+
+.caelrik-icons__tags {
+  font-size: 0.875rem;
+  color: var(--vp-c-text-2);
+}
+
+.caelrik-icons__list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr));
+  gap: 0.5rem;
+  margin: 0 !important;
+  padding: 0 !important;
+  list-style: none;
+}
+
+.caelrik-icons__list li {
+  margin: 0 !important;
+  list-style: none;
+}
+
+.caelrik-icons__list button {
+  display: grid;
+  justify-items: center;
+  gap: 0.375rem;
+  width: 100%;
+  min-height: 5.5rem;
+  padding: 0.75rem 0.375rem;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 6px;
+  background: var(--vp-c-bg);
+  color: var(--vp-c-text-1);
+  cursor: pointer;
+}
+
+.caelrik-icons__list button:hover,
+.caelrik-icons__list button[aria-pressed='true'] {
+  border-color: var(--vp-c-brand-1);
+  background: var(--vp-c-bg-soft);
+}
+
+.caelrik-icons__list button[aria-pressed='true'] {
+  box-shadow: inset 0 0 0 1px var(--vp-c-brand-1);
+}
+
+.caelrik-icons__list svg {
+  width: 1.5rem;
+  height: 1.5rem;
+  fill: currentColor;
+}
+
+.caelrik-icons__list span {
+  font-size: 0.75rem;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+
+.caelrik-icons__more {
+  margin-top: 1rem;
+  padding: 0.375rem 0.875rem;
+  border: 1px solid var(--vp-c-brand-1);
+  border-radius: 6px;
+  color: var(--vp-c-brand-1);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.caelrik-icons__version {
+  font-size: 0.875rem;
+  color: var(--vp-c-text-2);
+}
