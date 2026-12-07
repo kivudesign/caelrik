@@ -110,6 +110,10 @@ return [
         'docs' => 'timeline',
         'lead' => 'What happened, in order: an order\'s steps, a record\'s history.',
     ],
+    '/order-tracking' => [
+        'title' => 'Order tracking', 'icon' => 'truck', 'group' => 'Planning', 'page' => 'order-tracking',
+        'demos' => ['timeline-live'], 'docs' => 'timeline#a-live-timeline',
+    ],
     '/task-board' => [
         'title' => 'Task board', 'icon' => 'kanban', 'group' => 'Planning', 'page' => 'taskboard',
         'docs' => 'taskboard',

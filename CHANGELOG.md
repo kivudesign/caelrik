@@ -6,6 +6,10 @@ The same version is published on Packagist (`caelrik/ui`) and npm (`@caelrik/ui`
 
 ## [Unreleased]
 
+### Added
+
+- **Timeline**: icons and live events. `event(..., icon:)` puts an icon in the marker: a Bootstrap icon's name, an `Icon` or trusted HTML (a text marker or an icon, not both). `TimelineEvent` makes an event beforehand, added with `add()`, and `key:` names it. A live timeline follows the server: `url()` asks an endpoint every `refresh()` seconds (5 by default, 1 to 300), `stream()` listens to Server-Sent Events. Each answer, `{"events": [...], "current", "done"}`, updates the events whose key is shown and adds the others; `"current"` moves the current step and `"done": true` stops it. HTML and icons from the server are cleaned with DOMPurify. `newestFirst()` adds new events at the top and `limit()` keeps the last ones. A status region says the new events and the new current step, a new event's marker shows once that it is new, and a lost endpoint shows a notice with Try again. `TimelineEvent::toEvent()` writes a Server-Sent Event and `Timeline::answer()` a whole answer in the timeline's date format. The answer of a request action with `{"timeline": {"id", "events", "url"}}` adds those events and makes the timeline follow the URL; `Caelrik.updateTimeline(id, data)` and `Caelrik.trackTimeline(id, url)` do it from a script, and each change fires `caelrik:timeline`. A live timeline may start empty. The plain PHP example's Order tracking page follows an order from its endpoints.
+
 ## [0.8.0] - 2026-12-05
 
 Components you can edit in place, and data that moves as the server works. Gantt, Diagram, OrgChart, TaskBoard and Grid change from the page (dragging, forms, new items), each with a form class that checks the change on the server, and every form also works without JavaScript. Charts, gauges and sparklines are drawn by **Apache ECharts** and follow live data, as do Diagram and the new live Progress. Tabs have new looks, components take Bootstrap Icons, and the documentation's example app is the plain PHP example.

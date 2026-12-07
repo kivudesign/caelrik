@@ -84,8 +84,8 @@ var caelrikJobs = (function () {
 // The example app (site/public/example/: the plain PHP example, as static pages): its endpoints
 // are at demo-api/example/. What its pages ask for when they open is in answers.json
 // (site/demos/example/build.php): the grid's rows, which are sorted, searched and paged here
-// as the endpoint does, the calendar's events, the org chart's teams and the gauges' values. Its
-// operations (/jobs/export, /jobs/import) are timers (caelrikJobs). A change is refused with a
+// as the endpoint does, the calendar's events, the org chart's teams, the gauges' values and
+// order 1042's steps. Its operations (/jobs/export, /jobs/import) are timers (caelrikJobs). A change is refused with a
 // message: there is no server to save it.
 var caelrikExample = (function () {
   var script = document.currentScript;
@@ -163,8 +163,56 @@ var caelrikExample = (function () {
     };
   };
 
+  // Order 1042 (examples/plain/orders.php): a POST places it, a GET of its events says where it
+  // is, from its steps in answers.json, at the time of this page. url is the order's URL.
+  var orderPlaced = null;
+  var pad = function (n) { return (n < 10 ? '0' : '') + n; };
+  var order = function (method, url) {
+    var events = /\/events$/.test(url.pathname);
+    if (!events && method === 'GET') {
+      return Promise.resolve(json(405, {}));
+    }
+    if (!events) {
+      orderPlaced = Date.now();
+    }
+    return answers().then(function (all) {
+      var spec = all['/orders/1042/steps'];
+      if (!spec) {
+        return json(404, { message: NO_SERVER });
+      }
+      var seconds = orderPlaced === null ? 0 : (Date.now() - orderPlaced) / 1000;
+      var reached = spec.steps[0][1];
+      spec.steps.forEach(function (step) {
+        if (step[0] <= seconds) {
+          reached = step[1];
+        }
+      });
+      // The times the steps were reached, here.
+      var now = JSON.parse(JSON.stringify(reached));
+      now.events.forEach(function (event) {
+        if (event.datetime && spec.at[event.key] !== undefined) {
+          var at = new Date(orderPlaced + spec.at[event.key] * 1000);
+          event.datetime = at.toISOString();
+          event.time = pad(at.getHours()) + ':' + pad(at.getMinutes()) + ':' + pad(at.getSeconds());
+        }
+      });
+      if (events) {
+        return json(200, now);
+      }
+      return json(202, {
+        message: 'Order 1042 is placed.',
+        timeline: {
+          id: 'order-timeline', url: url.pathname + '/events', refresh: 1, events: now.events,
+        },
+      });
+    });
+  };
+
   var answer = function (method, url, params) {
     var path = pathOf(url);
+    if (path === '/orders/1042' || path === '/orders/1042/events') {
+      return order(method, url);
+    }
     var job = /^\/jobs\/(export|import)$/.exec(path);
     if (job) {
       var done = caelrikJobs(method, job[1], job[1] + '-progress', url.pathname);
@@ -211,6 +259,7 @@ var caelrikExample = (function () {
 
   return {
     handles: function (url) { return pathOf(url) !== null; },
+    order: order,
     answer: answer,
   };
 }());
@@ -241,6 +290,13 @@ var caelrikExample = (function () {
       return Promise.resolve(new Response(JSON.stringify(told.body), {
         status: told.status, headers: { 'Content-Type': 'application/json' },
       }));
+    }
+    // Order 1042, which the live timeline demo follows (demo-api/orders/1042): the example's.
+    if (/\/demo-api\/orders\/1042(\/events)?$/.test(url.pathname)) {
+      var placing = ((init && init.method) || 'GET').toUpperCase();
+      return caelrikExample.order(placing, url).then(function (result) {
+        return new Response(result.text, { status: result.status, headers: { 'Content-Type': result.type } });
+      });
     }
     // A live gauge (Gauge::url()->refresh()): {"value": 81}, a value of its own that moves a little.
     if (url.pathname.indexOf('/demo-api/gauge/') !== -1) {

@@ -142,6 +142,7 @@ require __DIR__ . '/ui.php';
 require __DIR__ . '/files.php';
 require __DIR__ . '/theme-builder.php';
 require __DIR__ . '/jobs.php';
+require __DIR__ . '/orders.php';
 
 // The pages, in the order of the menu (pages.php). A form posted to its own URL shows its
 // page again, with the errors or the result.
