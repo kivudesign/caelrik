@@ -13,14 +13,21 @@ use Stringable;
 /**
  * A card: a title, text, a picture, content, actions and a footer (Bootstrap's card). With
  * link(), the title is a link whose click area covers the card, while its actions keep
- * working; the card stays one link in the reading order, not a big one.
+ * working; the card stays one link in the reading order, not a big one. header() puts the
+ * title in a box of its own; it, the footer and the border take a color that says what the
+ * card is about (an alert, a success), softly or solid.
  *
  *     Card::make('revenue')->title('Revenue')->subtitle('November')
  *         ->text('Up 12% on October.')->link('/reports/revenue')
  *         ->actions(Action::link('export', 'Export', '/reports/revenue.csv'));
+ *
+ *     Card::make('quota')->title('Storage almost full')->header('warning', solid: true)
+ *         ->text('92% of 50 GB used.')->footer('Upgrade before Friday', 'warning')->border('warning');
  */
 final class Card extends Component
 {
+    public const COLORS = ['primary', 'secondary', 'success', 'danger', 'warning', 'info'];
+
     private ?string $title = null;
     private int $headingLevel = 3;
     private ?string $subtitle = null;
@@ -30,6 +37,12 @@ final class Card extends Component
     private string $imageAlt = '';
     private ?string $url = null;
     private string|Stringable|null $footer = null;
+    private bool $header = false;
+    private ?string $headerColor = null;
+    private bool $headerSolid = false;
+    private ?string $footerColor = null;
+    private bool $footerSolid = false;
+    private ?string $borderColor = null;
 
     /** @var list<Action> */
     private array $actions = [];
@@ -106,9 +119,39 @@ final class Card extends Component
         return $this;
     }
 
-    public function footer(string|Stringable|null $footer): self
+    /**
+     * Puts the title and subtitle in a header box at the top of the card. `$color` tints it
+     * softly (Bootstrap's subtle background and emphasis text), or fills it with `$solid`;
+     * both keep 4.5:1 contrast in light and dark mode.
+     */
+    public function header(?string $color = null, bool $solid = false): self
+    {
+        $this->header = true;
+        $this->headerColor = self::color($color);
+        $this->headerSolid = $solid;
+
+        return $this;
+    }
+
+    /**
+     * A footer under the card's body: text, or a component or Html::raw(). `$color` and
+     * `$solid` tint it as header() does.
+     */
+    public function footer(string|Stringable|null $footer, ?string $color = null, bool $solid = false): self
     {
         $this->footer = $footer;
+        $this->footerColor = self::color($color);
+        $this->footerSolid = $solid;
+
+        return $this;
+    }
+
+    /**
+     * The card's border in a color, e.g. with a header of the same color.
+     */
+    public function border(?string $color): self
+    {
+        $this->borderColor = self::color($color);
 
         return $this;
     }
@@ -120,18 +163,28 @@ final class Card extends Component
 
     public function render(): string
     {
-        $body = '';
+        if ($this->header && $this->title === null) {
+            throw new InvalidArgumentException("Card \"{$this->id}\": header() needs a title().");
+        }
+        $heading = '';
         if ($this->title !== null) {
             $title = Html::escape($this->title);
             if ($this->url !== null) {
                 $title = Html::tag('a', ['class' => 'stretched-link caelrik-card-link', 'href' => $this->url], $title);
             }
-            $body .= Html::tag('h' . $this->headingLevel, ['class' => 'card-title h5'], $title);
+            $heading .= Html::tag(
+                'h' . $this->headingLevel,
+                ['class' => $this->header ? 'card-title h5 mb-0' : 'card-title h5'],
+                $title,
+            );
         }
         if ($this->subtitle !== null) {
             $subtitle = Html::escape($this->subtitle);
-            $body .= Html::tag('p', ['class' => 'card-subtitle mb-2 text-body-secondary'], $subtitle);
+            // In a header, the subtitle takes the header's color: gray would fail on a tint.
+            $class = $this->header ? 'caelrik-card-subtitle mt-1 mb-0 small' : 'card-subtitle mb-2 text-body-secondary';
+            $heading .= Html::tag('p', ['class' => $class], $subtitle);
         }
+        $body = $this->header ? '' : $heading;
         if ($this->text !== null) {
             $body .= Html::tag('p', ['class' => 'card-text'], Html::escape($this->text));
         }
@@ -155,16 +208,50 @@ final class Card extends Component
             'alt' => $this->imageAlt,
             'loading' => 'lazy',
         ]);
+        $header = $this->header ? Html::tag(
+            'div',
+            ['class' => self::boxClass('card-header', $this->headerColor, $this->headerSolid)],
+            $heading,
+        ) : '';
         $footer = $this->footer === null ? '' : Html::tag(
             'div',
-            ['class' => 'card-footer text-body-secondary'],
+            ['class' => $this->footerColor === null
+                ? 'card-footer text-body-secondary'
+                : self::boxClass('card-footer', $this->footerColor, $this->footerSolid)],
             Html::content($this->footer),
         );
+        $classes = ['card', 'caelrik-card'];
+        if ($this->borderColor !== null) {
+            $classes[] = 'border-' . $this->borderColor;
+        }
 
         return Html::tag(
             'div',
-            $this->rootAttributes(['card', 'caelrik-card']),
-            $image . Html::tag('div', ['class' => 'card-body'], $body) . $footer,
+            $this->rootAttributes($classes),
+            $header . $image . ($body === '' ? '' : Html::tag('div', ['class' => 'card-body'], $body)) . $footer,
         ) . $modals;
+    }
+
+    private static function color(?string $color): ?string
+    {
+        if ($color !== null && !in_array($color, self::COLORS, true)) {
+            throw new InvalidArgumentException(sprintf(
+                'Unknown card color "%s"; use one of: %s.',
+                $color,
+                implode(', ', self::COLORS),
+            ));
+        }
+
+        return $color;
+    }
+
+    // A header or footer box: Bootstrap's neutral one, a soft tint, or a solid fill.
+    private static function boxClass(string $box, ?string $color, bool $solid): string
+    {
+        return match (true) {
+            $color === null => $box,
+            $solid => "{$box} caelrik-card-colored text-bg-{$color}",
+            default => "{$box} caelrik-card-colored bg-{$color}-subtle text-{$color}-emphasis border-{$color}-subtle",
+        };
     }
 }
