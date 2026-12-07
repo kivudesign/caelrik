@@ -70,9 +70,9 @@ final class Scheduler extends Component
 
     private string $csrfHeader = 'X-CSRF-TOKEN';
 
-    /** Texts of the prompts and of the event dialog, with their English defaults in scheduler-config.js. */
+    /** Texts of the event dialog and of the delete confirmation, with their English defaults in scheduler-config.js. */
     public const LABELS = [
-        'newEvent', 'confirmDelete', 'createEvent', 'editEvent', 'title', 'allDay', 'start', 'end',
+        'confirmDelete', 'createEvent', 'editEvent', 'title', 'allDay', 'start', 'end',
         'save', 'cancel', 'delete', 'titleRequired', 'startRequired', 'endBeforeStart',
     ];
 
@@ -275,7 +275,7 @@ final class Scheduler extends Component
     }
 
     /**
-     * Translates the prompts and the event dialog, e.g. ['save' => 'Enregistrer'].
+     * Translates the event dialog and the delete confirmation, e.g. ['save' => 'Enregistrer'].
      * "{title}" in confirmDelete and editEvent is replaced by the event title.
      *
      * @param array<string, string> $labels Keys from self::LABELS.

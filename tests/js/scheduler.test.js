@@ -123,32 +123,49 @@ describe('change handlers', () => {
     expect(info.revert).not.toHaveBeenCalled();
   });
 
-  test('selecting a range creates an event with the saved data from the server', async () => {
+  test('clicking a day or selecting days opens the new event dialog on them, then creates it', async () => {
     const calendar = { unselect: jest.fn(), addEvent: jest.fn() };
     const request = jest.fn().mockResolvedValue({ ok: true, event: { id: 12, title: 'Retro' } });
-    const handlers = createChangeHandlers(element, { createUrl: '/c' }, { request, prompt: () => '  Retro  ' });
+    const dialog = jest.fn().mockResolvedValue({
+      action: 'save', title: 'Retro', start: '2026-11-05T09:00', end: '2026-11-05T10:00', allDay: false,
+    });
+    const handlers = createChangeHandlers(element, { createUrl: '/c' }, { request, dialog });
 
     await handlers.select({ startStr: '2026-11-05T09:00', endStr: '2026-11-05T10:00', allDay: false, view: { calendar } });
 
     expect(calendar.unselect).toHaveBeenCalled();
+    expect(dialog).toHaveBeenCalledWith(expect.objectContaining({
+      heading: 'New event',
+      withTitle: true,
+      values: { title: '', start: '2026-11-05T09:00', end: '2026-11-05T10:00', allDay: false },
+    }));
     expect(request).toHaveBeenCalledWith('/c', {
-      start: '2026-11-05T09:00', end: '2026-11-05T10:00', allDay: false, title: 'Retro',
+      title: 'Retro', start: '2026-11-05T09:00', end: '2026-11-05T10:00', allDay: false,
     });
     expect(calendar.addEvent).toHaveBeenCalledWith({ id: 12, title: 'Retro' });
+
+    // A day clicked in the month view: FullCalendar's end is the next day; the dialog shows
+    // the day itself, and an event on one day has no end.
+    dialog.mockResolvedValueOnce({ action: 'save', title: 'Holiday', start: '2026-11-12', end: '2026-11-12', allDay: true });
+    await handlers.select({ startStr: '2026-11-12', endStr: '2026-11-13', allDay: true, view: { calendar } });
+    expect(dialog).toHaveBeenLastCalledWith(expect.objectContaining({
+      values: { title: '', start: '2026-11-12', end: '2026-11-12', allDay: true },
+    }));
+    expect(request).toHaveBeenLastCalledWith('/c', { title: 'Holiday', start: '2026-11-12', end: null, allDay: true });
   });
 
-  test('creation stops on an empty title or when the select event is cancelled', async () => {
+  test('creation stops when the dialog is cancelled or the select event is cancelled', async () => {
     const calendar = { unselect: jest.fn(), addEvent: jest.fn() };
     const request = jest.fn();
-    const info = { startStr: 'a', endStr: 'b', allDay: true, view: { calendar } };
+    const info = { startStr: '2026-11-12', endStr: '2026-11-13', allDay: true, view: { calendar } };
 
-    await createChangeHandlers(element, { createUrl: '/c' }, { request, prompt: () => '   ' }).select(info);
+    await createChangeHandlers(element, { createUrl: '/c' }, { request, dialog: async () => null }).select(info);
 
-    const prompt = jest.fn();
+    const dialog = jest.fn();
     element.addEventListener('caelrik:scheduler:select', (event) => event.preventDefault());
-    await createChangeHandlers(element, { createUrl: '/c' }, { request, prompt }).select(info);
+    await createChangeHandlers(element, { createUrl: '/c' }, { request, dialog }).select(info);
 
-    expect(prompt).not.toHaveBeenCalled();
+    expect(dialog).not.toHaveBeenCalled();
     expect(request).not.toHaveBeenCalled();
     expect(calendar.addEvent).not.toHaveBeenCalled();
   });
@@ -170,6 +187,25 @@ describe('change handlers', () => {
     expect(confirm).toHaveBeenLastCalledWith('Remove Kick-off?');
     expect(request).toHaveBeenCalledWith('/d', expect.objectContaining({ id: '7' }));
     expect(event.remove).toHaveBeenCalled();
+  });
+
+  test('the confirmation is an alert dialog of the page, not the browser\'s', async () => {
+    const request = jest.fn().mockResolvedValue({ ok: true });
+    window.confirm = jest.fn();
+    const handlers = createChangeHandlers(element, { deleteUrl: '/d', labels: { delete: 'Supprimer' } }, { request });
+    const event = fcEvent();
+
+    const done = handlers.eventClick({ event, jsEvent: { preventDefault: jest.fn() } });
+    const dialog = document.querySelector('dialog[role="alertdialog"]');
+    expect(dialog.querySelector('h2').textContent).toBe('Delete "Kick-off"?');
+    expect(document.activeElement.textContent).toBe('Cancel');
+    [...dialog.querySelectorAll('button')].find((button) => button.textContent === 'Supprimer').click();
+    await done;
+
+    expect(window.confirm).not.toHaveBeenCalled();
+    expect(request).toHaveBeenCalledWith('/d', expect.objectContaining({ id: '7' }));
+    expect(event.remove).toHaveBeenCalled();
+    expect(document.querySelector('dialog')).toBeNull();
   });
 
   const editable = (props = {}) => fcEvent({ start: 'S', end: 'E', setDates: jest.fn(), ...props });

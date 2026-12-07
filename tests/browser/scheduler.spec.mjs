@@ -79,15 +79,46 @@ test('the New event button creates an event from the keyboard', async ({ page })
   await expect(retro.first()).toBeFocused();
 });
 
+test('clicking a day opens the new event dialog on it, not a prompt of the browser', async ({ page }) => {
+  await openComponents(page);
+  const native = [];
+  page.on('dialog', (box) => {
+    native.push(box.type());
+    box.dismiss();
+  });
+  await page.locator('#team-calendar td[data-date="2026-11-18"]').click({ position: { x: 30, y: 60 } });
+
+  const dialog = page.getByRole('dialog', { name: 'New event' });
+  await expect(dialog.getByLabel('Title')).toBeFocused();
+  await expect(dialog.getByLabel('All day')).toBeChecked();
+  await expect(dialog.getByLabel('Start')).toHaveValue('2026-11-18');
+  await expect(dialog.getByLabel('End')).toHaveValue('2026-11-18');
+  await page.keyboard.type('Team lunch');
+  const created = answer(page, '/events/create');
+  await page.keyboard.press('Enter');
+  await created;
+  await expect(page.locator('#team-calendar td[data-date="2026-11-18"]')).toContainText('Team lunch');
+  expect(native).toEqual([]);
+});
+
 test('Delete in the dialog removes the event after confirmation', async ({ page }) => {
   await openComponents(page);
-  page.on('dialog', (confirm) => confirm.accept());
+  const native = [];
+  page.on('dialog', (box) => {
+    native.push(box.type());
+    box.dismiss();
+  });
   await event(page, 'Holiday').focus();
   await page.keyboard.press('Enter');
-  const deleted = answer(page, '/events/delete');
   await page.getByRole('dialog', { name: 'Edit "Holiday"' }).getByRole('button', { name: 'Delete' }).click();
+
+  const confirm = page.getByRole('alertdialog', { name: 'Delete "Holiday"?' });
+  await expect(confirm.getByRole('button', { name: 'Cancel' })).toBeFocused();
+  const deleted = answer(page, '/events/delete');
+  await confirm.getByRole('button', { name: 'Delete' }).click();
   await deleted;
   await expect(event(page, 'Holiday')).toHaveCount(0);
+  expect(native).toEqual([]);
 });
 
 for (const theme of THEMES) {
