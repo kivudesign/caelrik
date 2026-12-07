@@ -274,6 +274,20 @@ export async function submitAction(form, options = {}) {
           { stream: progress.stream === true },
         );
       }
+      // Events for a timeline (Components\Timeline): {"timeline": {"id": "order", "events": [...]}}
+      // adds them; with a "url" (and "refresh" seconds, or "stream": true), it follows the server.
+      const timeline = data?.timeline;
+      if (typeof timeline?.id === 'string') {
+        (options.trackTimeline ?? (async (...args) => (await import('./timeline.js')).trackTimeline(...args)))(
+          timeline.id,
+          typeof timeline.url === 'string' ? timeline.url : null,
+          {
+            stream: timeline.stream === true,
+            refresh: Number(timeline.refresh) > 0 ? Number(timeline.refresh) : undefined,
+            events: timeline.events ?? null,
+          },
+        );
+      }
     } else {
       await notify('error', message ?? labels.failed);
     }

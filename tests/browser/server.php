@@ -610,6 +610,68 @@ if (str_starts_with($path, '/progress/')) {
     exit;
 }
 
+// An order the live timeline page follows (timeline-live-page.php): POST places one of its own
+// (the tests run side by side), each GET reaches one more step, the third is delivered.
+// /timeline-live/broken always fails.
+if (str_starts_with($path, '/timeline-live/')) {
+    header('Content-Type: application/json');
+    header('Cache-Control: no-store');
+    $orderSteps = [
+        ['ordered', 'Ordered', 'bag-check', 'Paid by card.'],
+        ['shipped', 'Shipped', 'truck', 'Tracking number <TR-1042>.'],
+        ['delivered', 'Delivered', 'house-check', 'At the front door.'],
+    ];
+    $orderAnswer = static function (int $reached) use ($orderSteps): array {
+        $events = [];
+        foreach ($orderSteps as $index => [$key, $title, $icon, $note]) {
+            $events[] = $index <= $reached
+                ? new Caelrik\Ui\Data\TimelineEvent(
+                    $title,
+                    new DateTimeImmutable('2026-11-0' . ($index + 1) . 'T09:00:00+00:00'),
+                    $note,
+                    $index === $reached ? 'primary' : 'success',
+                    icon: $icon,
+                    current: $index === $reached,
+                    key: $key,
+                )
+                : new Caelrik\Ui\Data\TimelineEvent($title, 'Not yet', color: 'secondary', icon: $icon, key: $key);
+        }
+
+        return Caelrik\Ui\Components\Timeline::make('order')->answer($events, $reached === count($orderSteps) - 1);
+    };
+    if ($path === '/timeline-live/orders') {
+        $order = bin2hex(random_bytes(6));
+        file_put_contents(sys_get_temp_dir() . '/caelrik-order-' . $order, '0');
+        http_response_code(202);
+        echo json_encode([
+            'message' => 'Order placed.',
+            'timeline' => [
+                'id' => 'order',
+                'url' => '/timeline-live/order/' . $order,
+                'refresh' => 1,
+                'events' => $orderAnswer(0)['events'],
+            ],
+        ]);
+    } elseif (preg_match('~^/timeline-live/order/([0-9a-f]{12})$~', $path, $liveOrder) === 1) {
+        $file = sys_get_temp_dir() . '/caelrik-order-' . $liveOrder[1];
+        $step = min(2, (int) @file_get_contents($file) + 1);
+        file_put_contents($file, (string) $step);
+        echo json_encode($orderAnswer($step));
+        if ($step >= 2) {
+            @unlink($file);
+        }
+    } else {
+        http_response_code(503);
+        echo '{}';
+    }
+    exit;
+}
+
+if ($path === '/timeline-live') {
+    require __DIR__ . '/timeline-live-page.php';
+    exit;
+}
+
 if ($path === '/progress') {
     require __DIR__ . '/progress-page.php';
     exit;

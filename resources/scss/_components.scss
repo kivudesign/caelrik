@@ -4159,7 +4159,8 @@ a.caelrik-qrcode-value {
   }
 }
 
-// Timeline (Components\Timeline): an ordered list along a line. Plain HTML.
+// Timeline (Components\Timeline): an ordered list along a line. A live one adds events as
+// they come (timeline.js).
 .caelrik-timeline {
   --caelrik-timeline-rail: 1.75rem;
   margin: 0 0 1rem;
@@ -4204,8 +4205,10 @@ a.caelrik-qrcode-value {
   border-radius: 50%;
   background-color: var(--bs-body-bg);
 
-  // A text marker ("✓", "3") keeps an AA contrast: a subtle background, an emphasis color.
-  &.has-text {
+  // A text marker ("✓", "3") or an icon keeps an AA contrast: a subtle background, an
+  // emphasis color.
+  &.has-text,
+  &.has-icon {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -4226,7 +4229,8 @@ a.caelrik-qrcode-value {
     border-color: var(--bs-#{$color});
     background-color: var(--bs-#{$color});
 
-    &.has-text {
+    &.has-text,
+    &.has-icon {
       border-color: var(--bs-#{$color}-border-subtle);
       background-color: var(--bs-#{$color}-bg-subtle);
       color: var(--bs-#{$color}-text-emphasis);
@@ -4246,8 +4250,45 @@ a.caelrik-qrcode-value {
   }
 }
 
+.caelrik-timeline-marker.has-icon .caelrik-icon {
+  width: 0.875rem;
+  height: 0.875rem;
+}
+
 .caelrik-timeline-body {
   min-width: 0;
+}
+
+// An event a live timeline has just added: its marker shows once that it is new.
+.caelrik-timeline-event.is-new .caelrik-timeline-marker {
+  animation: caelrik-timeline-new 1.2s ease-out;
+}
+
+@keyframes caelrik-timeline-new {
+  from {
+    box-shadow: 0 0 0 0.5rem rgba(var(--bs-primary-rgb), 0.35);
+  }
+
+  to {
+    box-shadow: 0 0 0 0 rgba(var(--bs-primary-rgb), 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .caelrik-timeline-event.is-new .caelrik-timeline-marker {
+    animation: none;
+  }
+}
+
+// The server of a live timeline does not answer.
+.caelrik-timeline-lost {
+  color: var(--bs-danger-text-emphasis);
+  font-size: 0.875rem;
+
+  .caelrik-timeline-retry {
+    padding: 0;
+    vertical-align: baseline;
+  }
 }
 
 .caelrik-timeline-title {
@@ -4456,7 +4497,7 @@ html:not(.caelrik-js) .caelrik-carousel-controls {
     color: CanvasText;
   }
 
-  .caelrik-timeline-marker[class*='caelrik-timeline-marker-']:not(.has-text) {
+  .caelrik-timeline-marker[class*='caelrik-timeline-marker-']:not(.has-text, .has-icon) {
     background-color: CanvasText;
   }
 

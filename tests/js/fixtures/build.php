@@ -502,7 +502,17 @@ $fixtures = [
         ->event('Order placed', new DateTimeImmutable('2026-11-01T09:30:00+00:00'), 'Paid by card.', color: 'success')
         ->event('Packed <fast>', 'Nov 2', color: 'info', marker: '2')
         ->event('Shipped', 'Yesterday', Html::raw('<p>Tracking: <a href="/track/1">TR-1</a></p>'), current: true)
-        ->event('Delivered', marker: '4', color: 'warning'),
+        ->event('Delivered', marker: '4', color: 'warning')
+        ->event('Reviewed', icon: 'star-fill', color: 'info'),
+
+    'timeline-live' => Timeline::make('order-feed')->label('Order 1042')->url('/orders/1042/events')->refresh(2)
+        ->headingLevel(3)
+        ->event('Ordered', 'Nov 1', icon: 'bag', color: 'success', key: 'ordered')
+        ->event('Packed', 'Nov 2', icon: 'box-seam', color: 'success', current: true, key: 'packed'),
+
+    'timeline-feed' => Timeline::make('activity')->label('Activity')->newestFirst()->limit(3)
+        ->event('Ada signed in', key: 'a1')
+        ->event('Ada edited the report', key: 'a2'),
 
     'carousel' => Carousel::make('news')->label('News')
         ->slide(Html::raw('<h2>Spring sale</h2><p>Up to <a href="/sale">40% off</a>.</p>'), label: 'Spring sale')
