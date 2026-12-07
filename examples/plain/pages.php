@@ -45,7 +45,8 @@ return [
         'lead' => 'Rows grouped by a column, with a total for each group and for the grid.',
     ],
     '/list-view' => [
-        'title' => 'List view', 'icon' => 'card-list', 'group' => 'Data', 'demos' => ['listview'], 'docs' => 'listview',
+        'title' => 'List view', 'icon' => 'card-list', 'group' => 'Data', 'demos' => ['listview', 'listview-images'],
+        'docs' => 'listview',
         'lead' => 'Records as cards or rows, from a template: searched, sorted and paged like a grid.',
     ],
     '/tree-view' => [
