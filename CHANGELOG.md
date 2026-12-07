@@ -12,6 +12,7 @@ The same version is published on Packagist (`caelrik/ui`) and npm (`@caelrik/ui`
 
 ### Changed
 
+- **Scheduler**: clicking a day, or selecting days or times, opens the event dialog on those dates, with its title field, as the New event button does, instead of the browser's prompt. Deleting asks in an alert dialog (Cancel focused first) instead of the browser's confirm. The `newEvent` label, the prompt's text, is removed: `labels()` no longer takes it.
 - **Progress**: a progress that follows a URL does not ask it while the page is hidden (another tab, a minimized window), and asks at once when the page is shown again, as a live timeline does.
 
 ## [0.8.0] - 2026-12-05

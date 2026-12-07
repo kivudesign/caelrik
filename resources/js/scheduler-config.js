@@ -1,11 +1,11 @@
 import { deepMerge } from './core.js';
+import { confirmAction } from './action.js';
 import { openEventDialog } from './scheduler-dialog.js';
 
 const DEFAULT_VIEWS = ['dayGridMonth', 'timeGridWeek', 'timeGridDay', 'listWeek'];
 
-// Texts of the built-in prompts and of the event dialog; Scheduler::labels() overrides them.
+// Texts of the event dialog and of the delete confirmation; Scheduler::labels() overrides them.
 export const DEFAULT_LABELS = {
-  newEvent: 'Title of the new event',
   confirmDelete: 'Delete "{title}"?',
   createEvent: 'New event',
   editEvent: 'Edit "{title}"',
@@ -147,20 +147,22 @@ export async function sendChange(url, payload, csrf) {
 // the server first; the calendar keeps it only if the server accepts it.
 //
 // With updateUrl(), Enter, Space or a click on an event opens a dialog to change its dates
-// (and to delete it, with deleteUrl()). With createUrl(), a "New event" toolbar button opens
-// the dialog for a new event. Dragging and selecting days still work, but are never the
-// only way (WCAG 2.1.1, 2.5.7).
+// (and to delete it, with deleteUrl()). With createUrl(), clicking a day or selecting days
+// opens the dialog for a new event on them, and a "New event" toolbar button opens it on the
+// current date. Dragging and selecting days still work, but are never the only way (WCAG
+// 2.1.1, 2.5.7). Deleting asks first, in an alert dialog.
 //
 // Before creating, editing or deleting, a cancelable event is dispatched on the element
 // (`caelrik:scheduler:select`, `caelrik:scheduler:edit`, `caelrik:scheduler:delete`): call
-// preventDefault() to replace the built-in prompt, dialog or confirm with your own UI.
+// preventDefault() to replace the built-in dialog or confirmation with your own UI.
 export function createChangeHandlers(element, options, deps = {}) {
   const request = deps.request ?? ((url, payload) => sendChange(url, payload, options.csrf));
-  const ask = deps.prompt ?? ((message) => window.prompt(message));
-  const confirmDelete = deps.confirm ?? ((message) => window.confirm(message));
   const dialog = deps.dialog ?? openEventDialog;
   const focusEvent = deps.focusEvent ?? (() => {});
   const labels = { ...DEFAULT_LABELS, ...options.labels };
+  const confirmDelete = deps.confirm ?? ((question) => confirmAction({
+    question, confirmLabel: labels.delete, cancelLabel: labels.cancel, danger: true,
+  }));
 
   const emit = (name, detail, cancelable = false) => element.dispatchEvent(
     new CustomEvent(`caelrik:scheduler:${name}`, { bubbles: true, cancelable, detail }),
@@ -181,7 +183,7 @@ export function createChangeHandlers(element, options, deps = {}) {
     if (!emit('delete', { event: payload }, true)) {
       return;
     }
-    if (!confirmDelete(labels.confirmDelete.replace('{title}', event.title))) {
+    if (!(await confirmDelete(labels.confirmDelete.replace('{title}', event.title)))) {
       return;
     }
     const result = await request(options.deleteUrl, payload);
@@ -237,19 +239,29 @@ export function createChangeHandlers(element, options, deps = {}) {
     handlers.eventResize = update;
   }
 
+  // The dialog for a new event on range ({start, end, allDay}, FullCalendar's dates).
+  const createIn = async (calendar, range) => {
+    if (!emit('select', range, true)) {
+      return;
+    }
+    const end = range.allDay && range.end ? addDays(range.end, -1) : range.end;
+    const result = await dialog({
+      heading: labels.createEvent,
+      values: { title: '', ...range, end },
+      labels,
+      withTitle: true,
+      validate: (values) => validateDialog(values, labels, { withTitle: true }),
+    });
+    if (result?.action === 'save') {
+      await create(calendar, { title: result.title, ...datesFromDialog(result) });
+    }
+  };
+
   if (options.createUrl) {
     handlers.select = async (info) => {
       const calendar = info.view.calendar;
       calendar.unselect();
-      const range = { start: info.startStr, end: info.endStr, allDay: info.allDay };
-      if (!emit('select', range, true)) {
-        return;
-      }
-      const title = ask(labels.newEvent)?.trim();
-      if (!title) {
-        return;
-      }
-      await create(calendar, { ...range, title });
+      await createIn(calendar, { start: info.startStr, end: info.endStr, allDay: info.allDay });
     };
 
     handlers.customButtons = {
@@ -261,20 +273,7 @@ export function createChangeHandlers(element, options, deps = {}) {
             return;
           }
           const day = calendar.formatIso(calendar.getDate()).slice(0, 10);
-          const range = { start: `${day}T09:00`, end: `${day}T10:00`, allDay: false };
-          if (!emit('select', range, true)) {
-            return;
-          }
-          const result = await dialog({
-            heading: labels.createEvent,
-            values: { title: '', ...range },
-            labels,
-            withTitle: true,
-            validate: (values) => validateDialog(values, labels, { withTitle: true }),
-          });
-          if (result?.action === 'save') {
-            await create(calendar, { title: result.title, ...datesFromDialog(result) });
-          }
+          await createIn(calendar, { start: `${day}T09:00`, end: `${day}T10:00`, allDay: false });
         },
       },
     };
