@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Order 1042 and its tracking, for the order tracking page (pages/order-tracking.php),
+ * Order 1042 and its tracking, for the Timeline page (pages/timeline.php),
  * included by index.php after session_start(). Its steps follow the time since it was placed,
  * kept in the session (order-steps.php).
  *
@@ -46,9 +46,12 @@ if ($path === '/orders/1042' || $path === '/orders/1042/events') {
             exit('Invalid CSRF token.');
         }
         $_SESSION['order'] = microtime(true);
+        // Saved and closed now: the session is locked while it is open, and every other request
+        // of this visitor (another page, another tab) would wait for this one.
+        session_write_close();
         // Sent without JavaScript: the page, which shows the order where it is.
         if (($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '') !== 'XMLHttpRequest') {
-            header('Location: /order-tracking', true, 303);
+            header('Location: /timeline', true, 303);
             exit;
         }
         $timeline = $orderTimeline();
@@ -67,6 +70,7 @@ if ($path === '/orders/1042' || $path === '/orders/1042/events') {
     }
     if ($path === '/orders/1042/events' && $method === 'GET') {
         [$events, $delivered] = ($orderSteps['events'])($orderSeconds());
+        session_write_close();
         header('Content-Type: application/json');
         echo json_encode(
             $orderTimeline()->answer($events, $delivered),

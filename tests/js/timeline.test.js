@@ -182,6 +182,27 @@ describe('a live timeline', () => {
     expect(titles(list)[0]).toBe('Pushed');
   });
 
+  test('a hidden page does not ask; it asks at once when it is shown again', async () => {
+    global.fetch.mockReturnValue(answer({ events: [] }));
+    let hidden = false;
+    jest.spyOn(document, 'hidden', 'get').mockImplementation(() => hidden);
+    start('timeline-live');
+    await settle();
+    expect(global.fetch).toHaveBeenCalledTimes(1);
+
+    hidden = true;
+    document.dispatchEvent(new Event('visibilitychange'));
+    await jest.advanceTimersByTimeAsync(20000);
+    expect(global.fetch).toHaveBeenCalledTimes(1);
+
+    hidden = false;
+    document.dispatchEvent(new Event('visibilitychange'));
+    await settle();
+    expect(global.fetch).toHaveBeenCalledTimes(2);
+    await jest.advanceTimersByTimeAsync(2000);
+    expect(global.fetch).toHaveBeenCalledTimes(3);
+  });
+
   test('a server that does not answer: a notice, and Try again follows it again', async () => {
     global.fetch.mockReturnValue(answer({}, false));
     const list = start('timeline-live');

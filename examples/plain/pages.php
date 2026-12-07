@@ -106,13 +106,8 @@ return [
         'lead' => 'Tasks on a timeline, with their progress, milestones and dependencies.',
     ],
     '/timeline' => [
-        'title' => 'Timeline', 'icon' => 'clock-history', 'group' => 'Planning', 'demos' => ['timeline'],
-        'docs' => 'timeline',
-        'lead' => 'What happened, in order: an order\'s steps, a record\'s history.',
-    ],
-    '/order-tracking' => [
-        'title' => 'Order tracking', 'icon' => 'truck', 'group' => 'Planning', 'page' => 'order-tracking',
-        'demos' => ['timeline-live'], 'docs' => 'timeline#a-live-timeline',
+        'title' => 'Timeline', 'icon' => 'clock-history', 'group' => 'Planning', 'page' => 'timeline',
+        'demos' => ['timeline', 'timeline-live'], 'docs' => 'timeline',
     ],
     '/task-board' => [
         'title' => 'Task board', 'icon' => 'kanban', 'group' => 'Planning', 'page' => 'taskboard',

@@ -253,7 +253,7 @@ test('the live timeline follows the order, in its demo and in the example app', 
   const errors = [];
   page.on('pageerror', (error) => errors.push(error.message));
 
-  for (const path of ['demos/timeline-live.html', 'example/order-tracking.html']) {
+  for (const path of ['demos/timeline-live.html', 'example/timeline.html']) {
     await page.goto(path);
     const timeline = page.locator('#order-timeline');
     await expect(timeline.locator('.caelrik-timeline-marker.has-icon svg')).toHaveCount(5);

@@ -187,7 +187,7 @@ foreach (['cpu', 'memory', 'disk', 'latency'] as $gauge) {
         'body' => (string) $render('/gauges/' . $gauge . '.json'),
     ];
 }
-// Order 1042's steps (order-steps.php), as the order tracking page's timeline asks for them,
+// Order 1042's steps (order-steps.php), as the Timeline page's order asks for them,
 // at each step: the runtime answers with the last one reached since the order was placed.
 $orderSteps = require $root . '/examples/plain/order-steps.php';
 $orderTimeline = Caelrik\Ui\Components\Timeline::make('order-timeline')->dateFormat('H:i:s');

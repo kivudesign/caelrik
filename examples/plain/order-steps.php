@@ -1,7 +1,7 @@
 <?php
 
 /**
- * The steps of order 1042, for the order tracking page (orders.php). 'events' says where the
+ * The steps of order 1042, for the Timeline page's order (orders.php). 'events' says where the
  * order is, a number of seconds after it was placed (null: not placed yet): its events
  * (TimelineEvent), and whether it is delivered; 'at' is when each step is reached. A real
  * application reads them from its database or its carrier.

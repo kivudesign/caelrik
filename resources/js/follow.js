@@ -6,14 +6,26 @@
 const MISSES = 3;
 
 // Asks url every refresh seconds, each time after the last answer, while element is on the
-// page. receive(answer) gets each JSON answer; lose(error) is called once it is lost.
+// page. While the page is hidden (another tab, a minimized window), it waits, and asks at once
+// when the page is shown again: a page nobody looks at does not keep the server busy.
+// receive(answer) gets each JSON answer; lose(error) is called once it is lost.
 export function poll(element, url, refresh, { receive, lose }) {
   let timer = null;
   let misses = 0;
   let active = true;
+  const shown = () => {
+    if (active && !document.hidden) {
+      document.removeEventListener('visibilitychange', shown);
+      ask();
+    }
+  };
   const ask = async () => {
     if (!element.isConnected) {
       active = false;
+      return;
+    }
+    if (document.hidden) {
+      document.addEventListener('visibilitychange', shown);
       return;
     }
     try {
@@ -43,6 +55,7 @@ export function poll(element, url, refresh, { receive, lose }) {
   return () => {
     active = false;
     clearTimeout(timer);
+    document.removeEventListener('visibilitychange', shown);
   };
 }
 
