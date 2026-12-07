@@ -28,6 +28,27 @@ echo json_encode($list->respond(new EloquentDataSource(Article::query()), $reque
 
 `respond()` sorts only by the list's sorts, searches only its title, description and meta fields, and sends only the fields the list shows and its actions read.
 
+## Pictures
+
+`image($field, $altField)` shows a picture in each item: `$field` names the row's field that holds the picture's URL, and `$altField` the field that says what it shows.
+
+<Demo name="listview-images" :min-height="900" />
+
+<<< @/demos/listview-images.php
+
+- **The URL** is the row's value as it is: a path (`/uploads/trips/lake.jpg`), a relative URL, or an `http` or `https` URL (a CDN, an image service). When your rows hold a file name or a storage key, build the URL before passing them, e.g. `'photo' => $storage->url($trip->photo_path)`.
+- **Without a picture**: a row whose field is empty, `null` or a URL that is not relative, `http` or `https` has no `<img>`; its item is laid out without one, in both layouts.
+- **Its size**: in a list (`layout('list')`), a 72px square beside the text; in cards (`layout('cards')`), the card's width at 16:9, across the top. The picture is cropped to fill that box (`object-fit: cover`), never stretched, so pictures of any shape line up. Send pictures about that size, or twice it for sharp screens: a thumbnail, not the original.
+- **Another size or shape**: change the `.caelrik-listview-image` class in your stylesheet, e.g. round avatars:
+
+  ```css
+  #members .caelrik-listview-image { width: 3rem; height: 3rem; border-radius: 50%; }
+  ```
+
+- **Loading**: each picture has `loading="lazy"`: the browser loads it when it comes near the screen, so a long list does not load every picture at once. A server-side list loads the pictures of the page it shows.
+- **The text alternative**: with `$altField`, the picture's `alt` is that field's value ("Lake Kivu at dawn"). Without it, the picture is decorative (`alt=""`) and screen readers skip it: use this when the title already says what the picture shows, such as a person's photo next to their name.
+- **Server-side**: `respond()` sends the picture's field and its alternative's field with the other fields the list shows.
+
 ## Options
 
 | Method | Use |
@@ -37,7 +58,7 @@ echo json_encode($list->respond(new EloquentDataSource(Article::query()), $reque
 | `link('/articles/{id}')` | Makes the title a link; `{field}` takes the row's value, URL-encoded. |
 | `description($field)` | A paragraph under the title. |
 | `meta($field, ...)` | Short texts under it, e.g. the author and the date. |
-| `image($field, $altField = null)` | A picture from a URL field: relative, `http` or `https` only. Without `$altField`, it is decorative. |
+| `image($field, $altField = null)` | A picture from a URL field: relative, `http` or `https` only. Without `$altField`, it is decorative. See [Pictures](#pictures). |
 | `headingLevel(3)` | The titles' heading level, 2 to 6: one below the heading above the list. |
 | `layout('list')`, `layout('cards', 3)` | One item per line, or cards: one column on phones, two on small screens, `$columns` on large ones. |
 | `rows(iterable $rows)` | Client-side items. |
