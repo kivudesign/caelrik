@@ -95,6 +95,8 @@ Progress::make('export')->label('Members report')->value(0)->showValue()
 Progress::make('import')->label('Contacts')->circle()->stream('/jobs/43/events');
 ```
 
+While the page is hidden (another tab, a minimized window), a progress does not ask its URL; it asks at once when the page is shown again.
+
 Each answer is JSON, every key optional:
 
 ```json

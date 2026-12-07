@@ -187,6 +187,18 @@ foreach (['cpu', 'memory', 'disk', 'latency'] as $gauge) {
         'body' => (string) $render('/gauges/' . $gauge . '.json'),
     ];
 }
+// Order 1042's steps (order-steps.php), as the Timeline page's order asks for them,
+// at each step: the runtime answers with the last one reached since the order was placed.
+$orderSteps = require $root . '/examples/plain/order-steps.php';
+$orderTimeline = Caelrik\Ui\Components\Timeline::make('order-timeline')->dateFormat('H:i:s');
+$answers['/orders/1042/steps'] = [
+    'at' => $orderSteps['at'],
+    'steps' => array_map(static function (int $seconds) use ($orderSteps, $orderTimeline): array {
+        [$events, $delivered] = ($orderSteps['events'])((float) $seconds);
+
+        return [$seconds, $orderTimeline->answer($events, $delivered)];
+    }, array_values($orderSteps['at'])),
+];
 // The org chart's teams, loaded when they are opened: the people with a team (the example
 // answers only for them).
 preg_match_all('~data-person="(\d+)"~', (string) $render('/org-chart'), $people);

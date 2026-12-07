@@ -6,7 +6,9 @@ namespace Caelrik\Ui\Tests\Components;
 
 use Caelrik\Ui\Components\Carousel;
 use Caelrik\Ui\Components\Timeline;
+use Caelrik\Ui\Data\TimelineEvent;
 use Caelrik\Ui\Support\Html;
+use Closure;
 use DateTimeImmutable;
 use InvalidArgumentException;
 use LogicException;
@@ -51,6 +53,127 @@ final class TimelineCarouselTest extends TestCase
         // Only one current step: the last one marked.
         self::assertSame(1, substr_count($html, 'aria-current="step"'));
         self::assertStringContainsString('<li class="caelrik-timeline-event is-current" aria-current="step"><span class="caelrik-timeline-marker" aria-hidden="true"></span><div class="caelrik-timeline-body"><h3 class="caelrik-timeline-title">B', $html);
+    }
+
+    public function testAnEventMarkerCanBeAnIcon(): void
+    {
+        $html = Timeline::make('t')
+            ->event('Shipped', icon: 'truck', color: 'success', key: 'shipped')
+            ->event('Signed', icon: Html::raw('<i class="fa fa-pen"></i>'))
+            ->render();
+
+        self::assertStringContainsString(
+            '<li class="caelrik-timeline-event" data-key="shipped"><span class="caelrik-timeline-marker '
+            . 'caelrik-timeline-marker-success has-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" '
+            . 'viewBox="0 0 16 16" width="1em" height="1em" fill="currentColor" class="bi caelrik-icon" '
+            . 'focusable="false" aria-hidden="true"><path',
+            $html,
+        );
+        self::assertStringContainsString(
+            '<span class="caelrik-timeline-marker has-icon" aria-hidden="true"><span class="caelrik-icon" '
+            . 'aria-hidden="true"><i class="fa fa-pen"></i></span></span>',
+            $html,
+        );
+    }
+
+    public function testAMarkerIsATextOrAnIconNotBoth(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        Timeline::make('t')->event('Shipped', marker: '3', icon: 'truck');
+    }
+
+    public function testALiveTimelineFollowsTheServer(): void
+    {
+        $timeline = Timeline::make('feed')->label('Activity')->url('/orders/1042/events')->refresh(3)
+            ->newestFirst()->limit(2)->headingLevel(3)->labels(['added' => 'Nouveau : {title}'])
+            ->add(new TimelineEvent('Ordered', key: 'ordered'))
+            ->add(new TimelineEvent('Packed', key: 'packed', current: true))
+            ->add(new TimelineEvent('Shipped', key: 'shipped'));
+        $html = $timeline->render();
+
+        self::assertSame([
+            'url' => '/orders/1042/events',
+            'refresh' => 3.0,
+            'newestFirst' => true,
+            'limit' => 2,
+            'headingLevel' => 3,
+            'labels' => [...Timeline::LABELS, 'added' => 'Nouveau : {title}'],
+        ], $timeline->toArray());
+        // The newest first, and only the last two.
+        self::assertMatchesRegularExpression('~data-key="shipped".*data-key="packed"~s', $html);
+        self::assertStringNotContainsString('data-key="ordered"', $html);
+        self::assertStringContainsString(
+            '<li class="caelrik-timeline-event is-current" data-key="packed" aria-current="step">',
+            $html,
+        );
+    }
+
+    public function testOnlyTheLastCurrentEventIsCurrent(): void
+    {
+        $html = Timeline::make('t')
+            ->add(new TimelineEvent('A', current: true), new TimelineEvent('B', current: true))
+            ->render();
+
+        self::assertSame(1, substr_count($html, 'aria-current="step"'));
+        self::assertStringContainsString('aria-current="step"><span class="caelrik-timeline-marker" aria-hidden="true">'
+            . '</span><div class="caelrik-timeline-body"><p class="caelrik-timeline-title">B', $html);
+    }
+
+    public function testALiveTimelineMayStartEmpty(): void
+    {
+        $html = Timeline::make('feed')->label('Activity')->stream('/events')->render();
+
+        self::assertSame(
+            '<ol id="feed" class="caelrik-timeline" data-caelrik="timeline" '
+            . 'data-caelrik-options="{&quot;stream&quot;:&quot;/events&quot;}" aria-label="Activity"></ol>',
+            $html,
+        );
+    }
+
+    public function testATimelineAnswersInItsDateFormat(): void
+    {
+        $answer = Timeline::make('feed')->dateFormat('d/m/Y')->answer([
+            new TimelineEvent('Shipped', new DateTimeImmutable('2026-11-03T08:00:00+00:00'), key: 'shipped'),
+        ], done: true);
+
+        self::assertSame([
+            'events' => [[
+                'title' => 'Shipped',
+                'key' => 'shipped',
+                'time' => '03/11/2026',
+                'datetime' => '2026-11-03T08:00:00+00:00',
+            ]],
+            'done' => true,
+        ], $answer);
+    }
+
+    /**
+     * @return iterable<string, array{0: Closure(): Timeline}>
+     */
+    public static function wrongLiveTimelines(): iterable
+    {
+        yield 'url and stream' => [static fn (): Timeline => Timeline::make('t')->url('/a')->stream('/b')];
+        yield 'refresh without url' => [static fn (): Timeline => Timeline::make('t')->stream('/b')->refresh(5)];
+        yield 'no event, not live' => [static fn (): Timeline => Timeline::make('t')];
+    }
+
+    #[DataProvider('wrongLiveTimelines')]
+    public function testAWrongLiveTimelineIsRefused(Closure $timeline): void
+    {
+        $this->expectException(LogicException::class);
+        $timeline()->render();
+    }
+
+    public function testUnknownLabelsAndRefreshesAreRefused(): void
+    {
+        try {
+            Timeline::make('t')->labels(['new' => 'x']);
+            self::fail('An unknown label was taken.');
+        } catch (InvalidArgumentException $exception) {
+            self::assertStringContainsString('Unknown timeline label "new"', $exception->getMessage());
+        }
+        $this->expectException(InvalidArgumentException::class);
+        Timeline::make('t')->refresh(0.5);
     }
 
     public function testACarouselFollowsTheWaiAriaPattern(): void

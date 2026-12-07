@@ -99,6 +99,16 @@ header('Content-Type: application/json');
 echo json_encode(['message' => 'The export started.', 'progress' => ['id' => 'export', 'url' => "/jobs/{$job->id}"]]);
 ```
 
+An answer can also give a [timeline](./timeline#a-live-timeline) its new events, e.g. the comment just posted, and make it follow a URL:
+
+```php
+// POST /orders/1042/comments: the comment is saved.
+echo json_encode([
+    'message' => 'Your comment is posted.',
+    'timeline' => ['id' => 'order', 'events' => [new TimelineEvent('Ada commented', 'Just now', $text, icon: 'chat')]],
+]);
+```
+
 After every request, the form fires `caelrik:action`, with `{name, method, ok, status, data}` in `event.detail`:
 
 ```js

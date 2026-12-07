@@ -9,11 +9,10 @@
 // "Done"), not each new value. Each change fires `caelrik:progress` on the element, with
 // {value, max, percent, status, state}.
 import { init } from './core.js';
+import { listen, poll } from './follow.js';
 
 const LABELS = { done: 'Done', failed: 'Failed', lost: 'The progress could not be loaded.' };
 const STATES = ['running', 'done', 'failed'];
-// The endpoint may miss an answer or two (a busy server); after this many in a row it is lost.
-const MISSES = 3;
 
 // What an answer says: 40, "40", or {value, max, status, state}; anything else is left out.
 export function readProgress(data) {
@@ -169,63 +168,6 @@ export function initProgress(element, options = {}) {
     update({ state: 'failed', status: labels.lost });
   };
 
-  // Asks url every refresh seconds, each time after the last answer.
-  const poll = (url, refresh) => {
-    let timer = null;
-    let misses = 0;
-    let active = true;
-    const ask = async () => {
-      if (!element.isConnected) {
-        stop();
-        return;
-      }
-      try {
-        const response = await fetch(url, {
-          headers: { Accept: 'application/json' }, credentials: 'same-origin', cache: 'no-store',
-        });
-        if (!response.ok) {
-          throw new Error(`HTTP ${response.status}`);
-        }
-        const payload = await response.json();
-        misses = 0;
-        if (active) {
-          update(payload);
-        }
-      } catch (error) {
-        misses += 1;
-        if (active && misses >= MISSES) {
-          lose(error);
-        }
-      }
-      if (active) {
-        timer = setTimeout(ask, refresh * 1000);
-      }
-    };
-    ask();
-    return () => {
-      active = false;
-      clearTimeout(timer);
-    };
-  };
-
-  // Listens to url's events; the browser connects again by itself after a short break.
-  const listen = (url) => {
-    const source = new EventSource(url);
-    source.addEventListener('message', (event) => {
-      try {
-        update(JSON.parse(event.data));
-      } catch (error) {
-        console.error(`Caelrik: a progress event of #${element.id} is not JSON`, error);
-      }
-    });
-    source.addEventListener('error', () => {
-      if (source.readyState === EventSource.CLOSED) {
-        lose(new Error('The event stream closed.'));
-      }
-    });
-    return () => source.close();
-  };
-
   // Follows an operation: a URL asked every refresh seconds, or a stream of events.
   const track = (url, { stream = false, refresh = options.refresh ?? 1 } = {}) => {
     stop();
@@ -235,7 +177,10 @@ export function initProgress(element, options = {}) {
     if (state !== 'running') {
       update({ state: 'running', value: null });
     }
-    following = stream ? listen(url) : poll(url, Math.max(Number(refresh) || 1, 0.25));
+    const handlers = { receive: update, lose };
+    following = stream
+      ? listen(element, url, handlers)
+      : poll(element, url, Math.max(Number(refresh) || 1, 0.25), handlers);
   };
 
   element.addEventListener('caelrik:data', (event) => update(event.detail));

@@ -18,9 +18,16 @@ return [
         ->event('Delivered', 'Expected Friday', marker: '4'),
     Html::raw('</div><div class="col-md-7"><h2 class="h5">Project history</h2>'),
     Timeline::make('history')->label('Project history')->alternate()
-        ->event('Founded', new DateTimeImmutable('2024-03-01'), 'Two people and a grid.', color: 'info')
-        ->event('First release', new DateTimeImmutable('2025-01-15'), 'Grid, forms and charts.', color: 'primary')
-        ->event('Version 0.4', new DateTimeImmutable('2026-11-19'), 'Navigation and layout.', 'success', current: true)
-        ->event('Version 1.0', 'Next year', 'Stable.', color: 'warning'),
+        ->event('Founded', new DateTimeImmutable('2024-03-01'), 'Two people and a grid.', 'info', icon: 'lightbulb')
+        ->event('First release', new DateTimeImmutable('2025-01-15'), 'Grid, forms and charts.', icon: 'rocket')
+        ->event(
+            'Version 0.4',
+            new DateTimeImmutable('2026-11-19'),
+            'Navigation and layout.',
+            'success',
+            icon: 'compass',
+            current: true,
+        )
+        ->event('Version 1.0', 'Next year', 'Stable.', color: 'warning', icon: 'flag'),
     Html::raw('</div></div>'),
 ];

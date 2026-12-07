@@ -246,3 +246,22 @@ test('the example app shows the plain PHP example, without a server', async ({ p
   await expect(page.locator('.dt-info')).toContainText('filtered from 250 total entries');
   expect(errors).toEqual([]);
 });
+
+// A live timeline without a server: the order is a timer in the browser (demo-runtime.js),
+// whose steps, with their icons, come from the example (answers.json).
+test('the live timeline follows the order, in its demo and in the example app', async ({ page }) => {
+  const errors = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+
+  for (const path of ['demos/timeline-live.html', 'example/timeline.html']) {
+    await page.goto(path);
+    const timeline = page.locator('#order-timeline');
+    await expect(timeline.locator('.caelrik-timeline-marker.has-icon svg')).toHaveCount(5);
+    await page.getByRole('button', { name: 'Place the order' }).click();
+    await expect(timeline.locator('[aria-current="step"]')).toHaveAttribute('data-key', 'packed', { timeout: 10000 });
+    await expect(timeline.locator('[data-key="ordered"] time')).toHaveText(/^\d\d:\d\d:\d\d$/);
+    await expect(timeline.locator('.caelrik-timeline-marker.has-icon svg')).toHaveCount(5);
+    await expect(page.locator('#order-timeline-status')).toHaveText('Now: Packed');
+  }
+  expect(errors).toEqual([]);
+});

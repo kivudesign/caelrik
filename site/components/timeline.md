@@ -1,6 +1,6 @@
 # Timeline
 
-An ordered list of events: an order's history, a project's milestones, an activity feed.
+An ordered list of events: an order's history, a project's milestones, an activity feed. A live timeline follows what happens on the server and adds each event as it comes.
 
 <Demo name="timeline" :min-height="560" />
 
@@ -14,8 +14,8 @@ use Caelrik\Ui\Components\Timeline;
 Timeline::make('order')
     ->label('Order history')
     ->event('Order placed', new DateTimeImmutable('2026-11-01 09:30'), 'Paid by card.', color: 'success', marker: '✓')
-    ->event('Shipped', 'Yesterday', Html::raw('<p>Tracking <a href="/track/1042">TR-1042</a></p>'), current: true)
-    ->event('Delivered', 'Expected Friday');
+    ->event('Shipped', 'Yesterday', Html::raw('<p>Tracking <a href="/track/1042">TR-1042</a></p>'), icon: 'truck', current: true)
+    ->event('Delivered', 'Expected Friday', icon: 'house-check');
 ```
 
 `event()` takes:
@@ -28,17 +28,96 @@ Timeline::make('order')
 | `color` | The marker's color: `primary`, `secondary`, `success`, `danger`, `warning`, `info`. |
 | `marker` | A short text in the marker ("✓", "3"). |
 | `url` | Makes the title a link (relative, http or https). |
-| `current` | The current step. Only one event is current. |
+| `current` | The current step. Only one event is current: the last one marked. |
+| `icon` | An icon in the marker: a [Bootstrap icon](/guide/icons)'s name (`'truck'`), an `Icon`, or HTML you trust (`Html::raw()`). A marker has a text or an icon, not both. |
+| `key` | Names the event, so that a live timeline updates it in place. |
+
+An event can be made beforehand, as a `TimelineEvent` with the same arguments, and added with `add()`: the same events a live timeline's endpoint answers.
+
+```php
+use Caelrik\Ui\Data\TimelineEvent;
+
+$shipped = new TimelineEvent('Shipped', $order->shippedAt, icon: 'truck', color: 'success', key: 'shipped');
+Timeline::make('order')->label('Order history')->add($ordered, $packed, $shipped);
+```
 
 ## Options
 
 - **`label()`** names the list for screen readers: "Order history, list, 4 items".
 - **`headingLevel(3)`** makes the titles headings, to move from event to event with a screen reader's heading keys. They are paragraphs by default.
 - **`alternate()`** puts the events on both sides of the line on wide screens, and on one side on phones.
+- **`newestFirst()`** shows the newest event at the top, as an activity feed does: a live timeline adds its new events there.
+- **`limit(20)`** keeps the last 20 events: as new ones come, the oldest go.
+
+## A live timeline
+
+A live timeline follows what happens on the server: an order on its way, a build, the activity of a team. Press the button: the request places the order, its answer shows the first step, and the timeline asks the order's steps every second until it is delivered.
+
+<Demo name="timeline-live" :min-height="560" />
+
+```php
+// Asks /orders/1042/events every 5 seconds (refresh(): 1 to 300 seconds).
+Timeline::make('order')->label('Order 1042')->add(...$events)
+    ->url('/orders/1042/events')->refresh(5);
+
+// Or listens to Server-Sent Events: each message is an event, or the same JSON as url()'s answer.
+Timeline::make('activity')->label('Activity')->newestFirst()->limit(50)->stream('/activity/events');
+```
+
+A live timeline may start empty: its events come from the server. Each answer is JSON:
+
+```json
+{"events": [
+  {"key": "shipped", "title": "Shipped", "time": "Nov 3, 2026", "datetime": "2026-11-03T08:00:00+00:00",
+   "content": "Tracking number TR-1042.", "color": "success", "icon": "<svg …>", "current": true}
+], "done": false}
+```
+
+- **`events`**: all the events, or only the new ones. An event whose `key` the timeline shows is updated: it is replaced by the new one. An event with a new key, or without a key, is added at the end (at the top with `newestFirst()`).
+- **An event** has a `title`, and may have a `time` (the text shown), a `datetime` (for the `<time>` element), a `content` (text) or an `html` (HTML), a `color`, a `marker` or an `icon` (SVG or HTML), a `url` and `current`. HTML and icons are cleaned of scripts (DOMPurify) before they are shown; a link is kept only when it is relative, http or https.
+- **`current`**: `"current": true` on an event makes it the current step. `{"current": "shipped"}` moves the current step to the event with that key without sending it again, and `{"current": null}` clears it. An updated event stays current unless the answer names another one.
+- **A hidden page** (another tab, a minimized window) is not updated: the timeline asks again at once when the page is shown.
+- **`done`**: `{"done": true}` stops asking, or closes the stream: nothing more will come.
+- **A lost endpoint**: after three failed requests in a row, or once the stream is closed, a notice under the list says that the timeline could not be updated, with a **Try again** button.
+- **Started by an action**: the answer of a request action (`Action::request()`) that has `{"timeline": {"id": "order", "events": [...]}}` adds those events at once, e.g. the comment just posted. With a `"url"` (and `"refresh"` seconds), the timeline follows it; `"stream": true` listens to it as events.
+- **From your script**, e.g. from a WebSocket: `Caelrik.updateTimeline('order', {events: [...]})`, or `Caelrik.trackTimeline('order', '/orders/1042/events')` to follow a URL (`{stream: true}` for events).
+- **Each change** fires `caelrik:timeline` on the list, with `{added, updated, current}`: the elements of the events added and updated, and the current step.
+
+`TimelineEvent` writes an event as the timeline reads it: its icon as SVG, its dates in the timeline's format. `answer()` writes the whole answer in the timeline's own date format.
+
+```php
+// GET /orders/{id}/events: the order's steps, until it is delivered.
+$timeline = Timeline::make('order')->dateFormat('H:i');
+$events = array_map(static fn (Step $step): TimelineEvent => new TimelineEvent(
+    $step->title,
+    $step->reachedAt,
+    $step->note,
+    color: $step->isLast ? 'primary' : 'success',
+    icon: $step->icon,
+    current: $step->isLast,
+    key: $step->key,
+), $order->steps());
+header('Content-Type: application/json');
+header('Cache-Control: no-store');
+echo json_encode($timeline->answer($events, done: $order->isDelivered()));
+
+// GET /activity/events: each new event as a Server-Sent Event.
+header('Content-Type: text/event-stream');
+header('Cache-Control: no-store');
+foreach ($activity->follow() as $entry) {
+    echo (new TimelineEvent($entry->summary, $entry->at, icon: $entry->icon, key: (string) $entry->id))->toEvent();
+    flush();
+}
+```
+
+PHP's built-in server (`php -S`) answers one request at a time: an event stream holds it until it ends. Use `url()` there, and `stream()` behind PHP-FPM or a server that answers several requests at once.
+
+`labels()` changes the texts of a live timeline: `added` ("New: {title}"), `addedMany` ("{count} new events"), `current` ("Now: {title}"), `lost` and `retry`.
 
 ## Accessibility
 
 - **An ordered list** (`<ol>`): screen readers say how many events there are and where they are.
-- **The current step** has `aria-current="step"`, and its marker has a ring: it is not shown by color alone. Colors and markers are decorative; the title and the text tell the event.
+- **The current step** has `aria-current="step"`, and its marker has a ring: it is not shown by color alone. Colors, markers and icons are decorative (hidden from screen readers); the title and the text tell the event.
 - **Dates** are `<time>` elements with a machine-readable `datetime`.
-- The line is a border, so it stays visible in forced-colors mode. Plain HTML: no JavaScript.
+- **New events are said**: a live timeline has a status region after the list, which says the new events ("New: Shipped", or "4 new events" when many come at once) and a new current step ("Now: Delivered"). Focus does not move. A new event's marker shows once that it is new, without motion when reduced motion is asked for.
+- The line is a border, so it stays visible in forced-colors mode. A timeline that is not live works without JavaScript; a live one shows its events from the page and adds the new ones once its script runs.
