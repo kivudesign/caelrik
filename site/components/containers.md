@@ -38,6 +38,40 @@ Card::make('revenue')
 - **Actions** sit above that area: they keep their own clicks and focus.
 - **The picture** is relative, `http` or `https`; without `$alt`, it is decorative.
 
+### Colors
+
+A card can say what it is about by its colors: a warning to act on, a task done, news, a failure.
+
+<Demo name="card-colors" :min-height="560" />
+
+<<< @/demos/card-colors.php
+
+```php
+Card::make('quota')
+    ->title('Storage almost full')
+    ->header('warning', solid: true)            // the title in a box of its own, filled
+    ->border('warning')                         // the card's border
+    ->text('92% of 50 GB is used.')
+    ->footer('Checked 5 minutes ago', 'warning'); // a tinted footer
+```
+
+| Method | Use |
+|---|---|
+| `header($color = null, $solid = false)` | Puts the title and subtitle in a header box at the top. Without a color, it is Bootstrap's gray header. Needs a `title()`. |
+| `footer($footer, $color = null, $solid = false)` | The footer, tinted or filled. Without a color, it is gray text on the card. |
+| `border($color)` | The card's border in that color. |
+
+- **The colors** are `primary`, `secondary`, `success`, `danger`, `warning` and `info`.
+- **Soft or solid**: by default, a box is tinted, with Bootstrap's subtle background and emphasis text (`bg-warning-subtle text-warning-emphasis`). With `solid: true`, it is filled (`text-bg-warning`), for what must be seen first. Use solid for one box of a card, and soft for the rest.
+- **Choose by meaning**: `danger` for a failure or what cannot be undone, `warning` for what needs action soon, `success` for what is done, `info` and `primary` for news, `secondary` for what is quiet.
+
+#### Accessibility
+
+- **Contrast**: each color keeps 4.5:1 between the text and its box, soft or solid, in light and dark mode. Links in a colored box take its text color, underlined, since the default blue lacks that contrast on a tint or a fill.
+- **Not by color alone**: the color is decoration. Say what matters in the title or the text ("Payment refused"), as screen readers and people who do not see colors read it.
+- **The title** keeps its heading level in a header, so screen reader users still move from card to card by heading.
+- In forced-colors mode, the boxes lose their colors and keep their borders.
+
 ## Splitter
 
 ```php

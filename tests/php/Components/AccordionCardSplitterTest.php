@@ -66,6 +66,43 @@ final class AccordionCardSplitterTest extends TestCase
         self::assertStringContainsString('<img class="card-img-top" src="/img/p.png" alt="" loading="lazy">', $picture);
     }
 
+    public function testCardHeaderFooterAndBorderTakeAColor(): void
+    {
+        $html = Card::make('quota')
+            ->title('Storage almost full', level: 2)
+            ->subtitle('Team plan')
+            ->link('/storage')
+            ->header('warning', solid: true)
+            ->text('92% of 50 GB used.')
+            ->footer('Upgrade before Friday', 'danger')
+            ->border('warning')
+            ->render();
+
+        self::assertStringContainsString('<div id="quota" class="card caelrik-card border-warning" data-caelrik="card"', $html);
+        self::assertStringContainsString(
+            '<div class="card-header caelrik-card-colored text-bg-warning"><h2 class="card-title h5 mb-0">'
+            . '<a class="stretched-link caelrik-card-link" href="/storage">Storage almost full</a></h2>'
+            . '<p class="caelrik-card-subtitle mt-1 mb-0 small">Team plan</p></div>'
+            . '<div class="card-body"><p class="card-text">92% of 50 GB used.</p></div>',
+            $html,
+        );
+        self::assertStringContainsString(
+            '<div class="card-footer caelrik-card-colored bg-danger-subtle text-danger-emphasis border-danger-subtle">'
+            . 'Upgrade before Friday</div>',
+            $html,
+        );
+
+        // A neutral header; a card with only a header has no empty body.
+        $plain = Card::make('n')->title('Notes')->header()->render();
+        self::assertSame(
+            '<div id="n" class="card caelrik-card" data-caelrik="card" data-caelrik-options="{}"><div class="card-header">'
+            . '<h3 class="card-title h5 mb-0">Notes</h3></div></div>',
+            $plain,
+        );
+        $soft = Card::make('s')->title('Paid')->header('success')->render();
+        self::assertStringContainsString('class="card-header caelrik-card-colored bg-success-subtle text-success-emphasis border-success-subtle"', $soft);
+    }
+
     public function testSplitterPanesAreSeparatedByNamedFocusableDividers(): void
     {
         $splitter = Splitter::make('mail')->orientation('vertical')->remember()
@@ -93,6 +130,10 @@ final class AccordionCardSplitterTest extends TestCase
         $invalid = [
             static fn () => Accordion::make('a')->headingLevel(1),
             static fn () => Card::make('c')->title('T', level: 7),
+            static fn () => Card::make('c')->title('T')->header('purple'),
+            static fn () => Card::make('c')->footer('F', 'light'),
+            static fn () => Card::make('c')->border('pink'),
+            static fn () => Card::make('c')->header()->render(),
             static fn () => Splitter::make('s')->orientation('diagonal'),
             static fn () => Splitter::make('s')->pane('A', size: 5, min: 10),
             static fn () => Splitter::make('s')->pane('A', min: 60, max: 40),

@@ -219,8 +219,8 @@ return [
     // Layout and navigation: how a page is arranged and moved through.
     '/containers' => [
         'title' => 'Accordion, card, splitter', 'icon' => 'layout-three-columns', 'group' => 'Layout',
-        'demos' => ['containers'], 'docs' => 'containers',
-        'lead' => 'Sections that open and close, cards, and panes you resize.',
+        'demos' => ['containers', 'card-colors'], 'docs' => 'containers',
+        'lead' => 'Sections that open and close, cards with colors for what they say, and panes you resize.',
     ],
     '/tile-layout' => [
         'title' => 'Tile layout', 'icon' => 'grid-1x2', 'group' => 'Layout', 'demos' => ['tilelayout'],

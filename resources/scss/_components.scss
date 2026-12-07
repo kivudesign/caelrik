@@ -994,6 +994,17 @@ html:not(.caelrik-js) .caelrik-menu-toggle {
   margin-top: 0.75rem;
 }
 
+// A colored header or footer: its links take its text color, which has the contrast; the
+// default link blue does not, on a tint or a fill.
+.caelrik-card-colored a:not(.btn) {
+  color: inherit;
+}
+
+// A picture under the header: square corners, the header has the rounded ones.
+.caelrik-card .card-header + .card-img-top {
+  border-radius: 0;
+}
+
 .caelrik-card-link:focus-visible {
   outline: none;
 
