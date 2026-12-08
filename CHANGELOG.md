@@ -6,6 +6,10 @@ The same version is published on Packagist (`caelrik/ui`) and npm (`@caelrik/ui`
 
 ## [Unreleased]
 
+### Changed
+
+- **Releases**: with npm trusted publishing, the Release and Publish to npm workflows stage the version (`npm stage publish`) instead of publishing it: it goes live on npm once a maintainer approves it with two-factor authentication, on npmjs.com or with `npm stage approve`, and the run's summary says how. Trusted publishers created since September 2026 allow only staging by default. A refused OIDC token or a token the package disallows is explained in the run.
+
 ## [0.8.1] - 2026-12-08
 
 Live timelines, colored cards, and dialogs of the page in the calendar. A Timeline takes icons on its events and follows the server as it goes, updating each event in place; a Card colors its header, footer and border by what it says; clicking a day in the Scheduler opens its event dialog instead of the browser's prompt. A live timeline or progress waits while its page is hidden.

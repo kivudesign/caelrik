@@ -13,9 +13,11 @@ name: Release
 # source-only. Source maps are not in the package: they are attached to the GitHub
 # release as a zip.
 #
-# With npm trusted publishing (the repository variable NPM_TRUSTED_PUBLISHING set to true)
-# or an NPM_TOKEN secret, the same bundle is published to npm as @caelrik/ui, which
-# jsDelivr serves: Assets::cdnUrl(). .github/scripts/npm-publish.sh says how to set either.
+# With npm trusted publishing (the repository variable NPM_TRUSTED_PUBLISHING set to true),
+# the same bundle is staged on npm as @caelrik/ui, and goes live once a maintainer approves
+# it with 2FA (npmjs.com > Staged Packages, or `npm stage approve`); with an NPM_TOKEN
+# secret, it is published at once. jsDelivr serves it: Assets::cdnUrl().
+# .github/scripts/npm-publish.sh says how to set either.
 
 on:
   workflow_dispatch:
