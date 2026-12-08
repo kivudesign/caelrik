@@ -1,7 +1,8 @@
 name: Publish to npm
 
 # Publishes a released version to npm again: Actions > Publish to npm > Run workflow,
-# with the version (e.g. 0.7.0). For a release whose npm step failed (an expired token,
+# with the version (e.g. 0.7.0). With trusted publishing, the version is staged, then a
+# maintainer approves it (see .github/scripts/npm-publish.sh). For a release whose npm step failed (an expired token,
 # or one that asks for a one-time password): the Release workflow stops when the tag
 # exists, so it cannot be run again.
 #
