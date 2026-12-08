@@ -6,6 +6,10 @@ The same version is published on Packagist (`caelrik/ui`) and npm (`@caelrik/ui`
 
 ## [Unreleased]
 
+## [0.8.2] - 2026-12-08
+
+A release of the release process: the components, the bundle and the documentation are the same as in 0.8.1. npm receives the version by staged publishing, approved by a maintainer.
+
 ### Changed
 
 - **Releases**: with npm trusted publishing, the Release and Publish to npm workflows stage the version (`npm stage publish`) instead of publishing it: it goes live on npm once a maintainer approves it with two-factor authentication, on npmjs.com or with `npm stage approve`, and the run's summary says how. Trusted publishers created since September 2026 allow only staging by default. A refused OIDC token or a token the package disallows is explained in the run.
@@ -418,7 +422,8 @@ The Phase 1 MVP ([#11](https://github.com/kivudesign/caelrik/pull/11)).
 - Bootstrap SCSS theme and JS wrappers.
 - Examples for plain PHP, Laravel and Symfony.
 
-[Unreleased]: https://github.com/kivudesign/caelrik/compare/v0.8.1...HEAD
+[Unreleased]: https://github.com/kivudesign/caelrik/compare/v0.8.2...HEAD
+[0.8.2]: https://github.com/kivudesign/caelrik/compare/v0.8.1...v0.8.2
 [0.8.1]: https://github.com/kivudesign/caelrik/compare/v0.8.0...v0.8.1
 [0.8.0]: https://github.com/kivudesign/caelrik/compare/v0.7.4...v0.8.0
 [0.7.4]: https://github.com/kivudesign/caelrik/compare/v0.7.1...v0.7.4
