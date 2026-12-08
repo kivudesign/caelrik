@@ -6,6 +6,10 @@ The same version is published on Packagist (`caelrik/ui`) and npm (`@caelrik/ui`
 
 ## [Unreleased]
 
+### Fixed
+
+- **Documentation**: the search box opens on a page loaded before the site was deployed again. The new build renames the search box's files, so opening it failed without a word; the page now reloads once on the new build, and the next click opens it.
+
 ## [0.8.3] - 2026-12-08
 
 Stat layouts and list icons. A stat draws its sparkline as bars, puts its value on the label's row or its sparkline beside the text, and a row of stats shows its heading; in light mode, a primary sparkline is blue instead of almost black. A list view shows an icon where an item has no picture. With npm trusted publishing, a refused OIDC exchange explains itself in the release run.
