@@ -70,6 +70,11 @@ final class StatsTest extends TestCase
         self::assertStringContainsString('&quot;values&quot;:[10.0,20.0,15.0],&quot;type&quot;:&quot;area&quot;', $html);
         self::assertStringNotContainsString('<svg', $html);
 
+        // Bars, for values counted per period; the same name.
+        $bars = Stat::make('orders')->label('Orders')->sparkline([3, 5, 4], bar: true)->render();
+        self::assertStringContainsString('&quot;type&quot;:&quot;bar&quot;', $bars);
+        self::assertStringContainsString('aria-label="Orders, last 3 values: from 3 to 4, lowest 3, highest 5."', $bars);
+
         // Its name is translated with the stat's labels.
         self::assertStringContainsString(
             'aria-label="Visites : 2 valeurs"',

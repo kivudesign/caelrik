@@ -14,14 +14,14 @@ Stat::make('revenue')
     ->value('$12,400')                    // a string, or a number: 1204 shows "1,204"
     ->trend(12.5, 'vs last month')        // +12.5%; trend(-0.4, '', ' pts') for points
     ->goodWhen('down')                    // for costs, churn, waiting times
-    ->sparkline([8, 9, 12, 11, 14, 13, 16])
+    ->sparkline([8, 9, 12, 11, 14, 13, 16])  // an area; sparkline($values, bar: true) for bars
     ->color('primary')                    // the sparkline's color
     ->description('Paid invoices only.')
     ->link('/reports/revenue');           // the label links, its click area covers the tile
 ```
 
 - **The trend is said in words**: "▲ Up 12.5% vs last month". The arrow is hidden from screen readers, and the color (green when good, red when bad) only repeats what the words say.
-- **The sparkline** is a [Sparkline](./gauge) drawn by ECharts as an area, the width of the tile; hovering it shows each value. It is an image named after its values: "Revenue, last 7 values: from 8 to 16, lowest 8, highest 16." Its colors keep a 3:1 contrast in light and dark modes; in forced colors it keeps them, in a frame. Its id is the stat's followed by `-sparkline`: `Caelrik.updateChart('revenue-sparkline', [9, 12, 16])` gives it new values, and its name follows.
+- **The sparkline** is a [Sparkline](./gauge) drawn by ECharts as an area, or as bars with `sparkline($values, bar: true)`, the width of the tile. Bars suit values counted per period (orders a day, sign-ups a week); an area suits a level that moves (revenue, a balance). Either way, hovering it shows each value. It is an image named after its values: "Revenue, last 7 values: from 8 to 16, lowest 8, highest 16." Its colors keep a 3:1 contrast in light and dark modes; in forced colors it keeps them, in a frame. Its id is the stat's followed by `-sparkline`: `Caelrik.updateChart('revenue-sparkline', [9, 12, 16])` gives it new values, and its name follows.
 - **`labels(['up' => ..., 'down' => ..., 'flat' => ..., 'sparkline' => ...])`** translates them.
 
 ## A row of stats

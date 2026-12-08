@@ -17,7 +17,7 @@ use Stringable;
  * A stat tile: a label, a value, a trend against a previous period and a sparkline.
  *
  * The trend's direction is said in words ("Up", "Down"), not only by its arrow and color; the
- * sparkline is a Sparkline (an area drawn by ECharts, each value on hover) whose name gives its
+ * sparkline is a Sparkline (an area, or bars, drawn by ECharts, each value on hover) whose name gives its
  * values' range; Caelrik.updateChart('{id}-sparkline', [values]) gives it new values. Put several
  * in Stats.
  *
@@ -48,6 +48,7 @@ final class Stat extends Component
 
     /** @var list<float> */
     private array $sparkline = [];
+    private bool $sparklineBar = false;
 
     /** @var array<string, string> */
     private array $labels = self::LABELS;
@@ -110,13 +111,15 @@ final class Stat extends Component
 
     /**
      * The last values, oldest first (two or more numbers), drawn as a Sparkline whose id is the
-     * stat's followed by "-sparkline".
+     * stat's followed by "-sparkline": an area, or bars with `$bar`, for values counted per
+     * period (orders a day) rather than a level that moves (a balance).
      *
      * @param list<int|float> $values
      */
-    public function sparkline(array $values): self
+    public function sparkline(array $values, bool $bar = false): self
     {
         $this->sparkline = Sparkline::numbers($values);
+        $this->sparklineBar = $bar;
 
         return $this;
     }
@@ -230,7 +233,7 @@ final class Stat extends Component
         return Sparkline::make($this->id . '-sparkline')
             ->label($this->label)
             ->values($this->sparkline)
-            ->type('area')
+            ->type($this->sparklineBar ? 'bar' : 'area')
             ->color($this->color)
             ->labels(['name' => $this->labels['sparkline']])
             ->addClass('caelrik-stat-sparkline')

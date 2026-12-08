@@ -11,7 +11,7 @@ return [
         Stat::make('kpi-revenue')->label('Revenue')->value('$12,400')
             ->trend(12.5, 'vs last month')->sparkline([8, 9, 12, 11, 14, 13, 16]),
         Stat::make('kpi-orders')->label('Orders')->value(312)
-            ->trend(-3, 'vs last month')->sparkline([30, 34, 31, 29, 28]),
+            ->trend(-3, 'vs last month')->sparkline([30, 34, 31, 29, 28], bar: true),
         Stat::make('kpi-churn')->label('Churn')->value('2.1%')->goodWhen('down')
             ->trend(-0.4, 'vs last month', ' pts')->sparkline([2.6, 2.4, 2.3, 2.1])->color('success'),
         Stat::make('kpi-tickets')->label('Open tickets')->value(18)->trend(0)->description('Answered within a day.'),
