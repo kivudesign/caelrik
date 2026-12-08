@@ -82,6 +82,45 @@ final class StatsTest extends TestCase
         );
     }
 
+    public function testTheValueCanBeOnTheLabelsRowWithItsTrendUnderIt(): void
+    {
+        $html = Stat::make('r')->label('Revenue')->value(1200, inline: true)->trend(5)
+            ->description('Paid.')->sparkline([1, 2])->render();
+
+        self::assertStringContainsString('class="caelrik-stat card caelrik-stat-primary caelrik-stat-inline"', $html);
+        self::assertStringContainsString(
+            '<div class="card-body"><div class="caelrik-stat-head"><p class="caelrik-stat-label">Revenue</p>'
+            . '<div class="caelrik-stat-figure"><p class="caelrik-stat-value">1,200</p>'
+            . '<p class="caelrik-stat-trend caelrik-stat-trend-good">',
+            $html,
+        );
+        self::assertMatchesRegularExpression(
+            '~</p></div></div><p class="caelrik-stat-description">Paid\.</p><span id="r-sparkline"~',
+            $html,
+        );
+    }
+
+    public function testAnInlineSparklineIsBesideTheTextInOneBlock(): void
+    {
+        $html = Stat::make('r')->label('Revenue')->value(1200, inline: true)->trend(5)
+            ->sparkline([1, 2], inline: true)->render();
+
+        self::assertStringContainsString('caelrik-stat-side', $html);
+        self::assertStringNotContainsString('caelrik-stat-inline', $html, 'The text stays one block.');
+        self::assertStringNotContainsString('caelrik-stat-head', $html);
+        self::assertStringContainsString(
+            '<div class="card-body"><div class="caelrik-stat-text"><p class="caelrik-stat-label">Revenue</p>'
+            . '<p class="caelrik-stat-value">1,200</p>',
+            $html,
+        );
+        self::assertMatchesRegularExpression('~</p></div><span id="r-sparkline" class="caelrik-sparkline~', $html);
+
+        // Without values, there is nothing beside the text: the stacked tile.
+        $plain = Stat::make('p')->label('P')->value(1)->render();
+        self::assertStringNotContainsString('caelrik-stat-side', $plain);
+        self::assertStringContainsString('<div class="card-body"><p class="caelrik-stat-label">', $plain);
+    }
+
     public function testTheLinkCoversTheTileAndMustBeSafe(): void
     {
         self::assertStringContainsString(
