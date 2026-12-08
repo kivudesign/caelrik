@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Caelrik\Ui\Components;
 
 use Caelrik\Ui\Component;
+use Caelrik\Ui\Support\Color;
 use Caelrik\Ui\Support\Html;
 use InvalidArgumentException;
 use LogicException;
@@ -21,7 +22,7 @@ final class Sparkline extends Component
 {
     public const TYPES = ['line', 'area', 'bar'];
     public const SIZES = ['sm', 'md', 'lg'];
-    public const COLORS = ['primary', 'secondary', 'success', 'danger', 'warning', 'info'];
+    public const COLORS = Color::NAMES;
     public const LABELS = [
         'name' => '{label}, last {count} values: from {first} to {last}, lowest {min}, highest {max}.',
     ];

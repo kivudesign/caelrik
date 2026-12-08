@@ -88,7 +88,7 @@ final class ActionTest extends TestCase
         yield 'name' => [static fn () => Action::link('1 bad', 'X', '/')];
         yield 'method on a link' => [static fn () => Action::link('a', 'X', '/')->method('POST')];
         yield 'unknown method' => [static fn () => Action::request('a', 'X', '/')->method('GET')];
-        yield 'variant' => [static fn () => Action::link('a', 'X', '/')->variant('dark')];
+        yield 'variant' => [static fn () => Action::link('a', 'X', '/')->variant('light')];
         yield 'confirm on a link' => [static fn () => Action::link('a', 'X', '/')->confirm('Sure?')];
         yield 'label' => [static fn () => Action::request('a', 'X', '/')->labels(['ok' => 'OK'])];
     }

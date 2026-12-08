@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Caelrik\Ui\Components;
 
 use Caelrik\Ui\Component;
+use Caelrik\Ui\Support\Color;
 use Caelrik\Ui\Support\Html;
 use Caelrik\Ui\Support\Url;
 use InvalidArgumentException;
@@ -26,7 +27,7 @@ use Stringable;
  */
 final class Card extends Component
 {
-    public const COLORS = ['primary', 'secondary', 'success', 'danger', 'warning', 'info'];
+    public const COLORS = Color::NAMES;
 
     private ?string $title = null;
     private int $headingLevel = 3;

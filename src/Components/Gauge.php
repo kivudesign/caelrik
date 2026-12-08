@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Caelrik\Ui\Components;
 
 use Caelrik\Ui\Component;
+use Caelrik\Ui\Support\Color;
 use Caelrik\Ui\Support\Html;
 use InvalidArgumentException;
 use LogicException;
@@ -26,7 +27,7 @@ final class Gauge extends Component
 {
     public const SHAPES = ['arc', 'linear'];
     public const SIZES = ['sm', 'md', 'lg'];
-    public const COLORS = ['primary', 'secondary', 'success', 'danger', 'warning', 'info'];
+    public const COLORS = Color::NAMES;
     public const LABELS = ['target' => 'target {target}'];
 
     private string $label = '';

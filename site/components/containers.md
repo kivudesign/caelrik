@@ -61,9 +61,9 @@ Card::make('quota')
 | `footer($footer, $color = null, $solid = false)` | The footer, tinted or filled. Without a color, it is gray text on the card. |
 | `border($color)` | The card's border in that color. |
 
-- **The colors** are `primary`, `secondary`, `success`, `danger`, `warning` and `info`.
+- **The colors** are `primary`, `secondary`, `success`, `danger`, `warning`, `info` and `dark`.
 - **Soft or solid**: by default, a box is tinted, with Bootstrap's subtle background and emphasis text (`bg-warning-subtle text-warning-emphasis`). With `solid: true`, it is filled (`text-bg-warning`), for what must be seen first. Use solid for one box of a card, and soft for the rest.
-- **Choose by meaning**: `danger` for a failure or what cannot be undone, `warning` for what needs action soon, `success` for what is done, `info` and `primary` for news, `secondary` for what is quiet.
+- **Choose by meaning**: `danger` for a failure or what cannot be undone, `warning` for what needs action soon, `success` for what is done, `info` and `primary` for news, `secondary` for what is quiet, `dark` for what stands apart without a meaning of its own.
 
 #### Accessibility
 

@@ -25,7 +25,7 @@ Timeline::make('order')
 | `title` | The event's name (text). |
 | `time` | A date, shown in the `dateFormat()` ("M j, Y" by default) inside a `<time datetime>` element; or a text such as "Yesterday". |
 | `content` | Text, or HTML from a component or `Html::raw()`. |
-| `color` | The marker's color: `primary`, `secondary`, `success`, `danger`, `warning`, `info`. |
+| `color` | The marker's color: `primary`, `secondary`, `success`, `danger`, `warning`, `info`, `dark`. |
 | `marker` | A short text in the marker ("✓", "3"). |
 | `url` | Makes the title a link (relative, http or https). |
 | `current` | The current step. Only one event is current: the last one marked. |

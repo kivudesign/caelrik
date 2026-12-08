@@ -18,7 +18,7 @@ const LABELS = {
   lost: 'The timeline could not be updated.',
   retry: 'Try again',
 };
-const COLORS = ['primary', 'secondary', 'success', 'danger', 'warning', 'info'];
+const COLORS = ['primary', 'secondary', 'success', 'danger', 'warning', 'info', 'dark'];
 // Above this many new events at once, screen readers hear their count, not each title.
 const SAID = 3;
 

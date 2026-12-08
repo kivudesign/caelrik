@@ -9,6 +9,7 @@ use Caelrik\Ui\Data\DataRequest;
 use Caelrik\Ui\Data\DataResult;
 use Caelrik\Ui\Data\DataSourceInterface;
 use Caelrik\Ui\Support\Arr;
+use Caelrik\Ui\Support\Color;
 use Caelrik\Ui\Support\Html;
 use Caelrik\Ui\Support\Icon;
 use Caelrik\Ui\Support\RawHtml;
@@ -35,7 +36,7 @@ final class ListView extends Component
     public const LAYOUTS = ['list', 'cards'];
 
     /** The colors of an item's icon. */
-    public const ICON_COLORS = ['primary', 'secondary', 'success', 'danger', 'warning', 'info'];
+    public const ICON_COLORS = Color::NAMES;
 
     /** The key of a row's icon (its SVG) in respond()'s rows, read by listview.js. */
     public const ICON_KEY = '_icon';

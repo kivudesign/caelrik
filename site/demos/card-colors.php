@@ -5,7 +5,7 @@ use Caelrik\Ui\Components\Card;
 use Caelrik\Ui\Support\Html;
 
 // Colors that say what a card is about: a warning to act on, a done task, a piece of news, a
-// failure. The header holds the title; the footer and the border can follow its color.
+// failure, and dark for what stands apart. The header holds the title; the footer and the border can follow its color.
 $column = static fn (Card $card): string => Html::tag('div', ['class' => 'col'], (string) $card->addClass('h-100'));
 
 return Html::raw(Html::tag('div', ['class' => 'row row-cols-1 row-cols-md-2 g-4'], implode('', [
@@ -36,4 +36,16 @@ return Html::raw(Html::tag('div', ['class' => 'row row-cols-1 row-cols-md-2 g-4'
         ->text('The card ending in 4242 was refused by the bank.')
         ->actions(Action::link('card', 'Change the card', '#card')->variant('danger'))
         ->footer('The next attempt is on Monday.', 'danger', solid: true)),
+    $column(Card::make('maintenance')
+        ->title('Maintenance window', 2)
+        ->subtitle('Scheduled')
+        ->header('dark', solid: true)
+        ->border('dark')
+        ->text('The service is read-only on Sunday from 01:00 to 03:00.')
+        ->footer('Planned by the operations team')),
+    $column(Card::make('archive')
+        ->title('Archived project', 2)
+        ->header('dark')
+        ->text('This project is closed: its files can be read, not changed.')
+        ->footer('Archived on 1 December', 'dark')),
 ])));

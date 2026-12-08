@@ -35,7 +35,7 @@ final class TimelineEvent implements JsonSerializable
      * @param DateTimeInterface|string|null $time A date (shown in the timeline's date format, in a
      *                                            <time> element) or a text ("Yesterday").
      * @param string|Stringable|null $content Text, or HTML from a component or Html::raw().
-     * @param string|null $color primary, secondary, success, danger, warning or info.
+     * @param string|null $color primary, secondary, success, danger, warning, info or dark.
      * @param string|null $marker A short text in the marker ("✓", "3").
      * @param string|Stringable|null $icon An icon in the marker: a Bootstrap icon's name ('truck'),
      *                                     an Icon, or trusted HTML. Not with a marker text.
