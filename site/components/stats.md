@@ -24,6 +24,23 @@ Stat::make('revenue')
 - **The sparkline** is a [Sparkline](./gauge) drawn by ECharts as an area, or as bars with `sparkline($values, bar: true)`, the width of the tile. Bars suit values counted per period (orders a day, sign-ups a week); an area suits a level that moves (revenue, a balance). Either way, hovering it shows each value. It is an image named after its values: "Revenue, last 7 values: from 8 to 16, lowest 8, highest 16." Its colors keep a 3:1 contrast in light and dark modes; in forced colors it keeps them, in a frame. Its id is the stat's followed by `-sparkline`: `Caelrik.updateChart('revenue-sparkline', [9, 12, 16])` gives it new values, and its name follows.
 - **`labels(['up' => ..., 'down' => ..., 'flat' => ..., 'sparkline' => ...])`** translates them.
 
+## Layouts
+
+A stat's label, value, trend, description and sparkline are stacked. Two options place them otherwise:
+
+```php
+Stat::make('visitors')->label('Visitors')
+    ->value(8420, inline: true)           // the value on the label's row, the trend under it
+    ->trend(4.2, 'vs last week');
+
+Stat::make('signups')->label('Sign-ups')->value(126)->trend(9, 'vs last week', '')
+    ->sparkline([14, 18, 16, 21, 19, 22, 16], bar: true, inline: true);  // beside the text
+```
+
+- **`value($value, inline: true)`** puts the value at the end of the label's row, with the trend attached under it. The description and the sparkline follow, the tile's width. On a narrow tile, the value wraps under the label.
+- **`sparkline($values, inline: true)`** puts the sparkline beside the text: the label, value, trend and description stay one stacked block, and `value()`'s `inline` has no effect. Without values, the stat is stacked.
+- Screen readers read the label, the value and the trend in that order, whatever the layout.
+
 ## A row of stats
 
 ```php

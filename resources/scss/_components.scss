@@ -1395,6 +1395,47 @@ html:not(.caelrik-js) {
   font-weight: 500;
 }
 
+// value($value, inline: true): the label and the value on one row, the trend under the value.
+// On a tile too narrow for both, the value wraps under the label.
+.caelrik-stat-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+}
+
+// The figure takes the rest of the row (6rem at least, or it wraps): a long trend wraps
+// within it, under the value, rather than moving the value off the label's row.
+.caelrik-stat-figure {
+  flex: 1 1 6rem;
+  min-width: 0;
+  text-align: end;
+}
+
+// sparkline($values, inline: true): the text stacked in one block, the sparkline beside it.
+.caelrik-stat-side .card-body {
+  flex-direction: row;
+  align-items: center;
+  gap: 1rem;
+}
+
+.caelrik-stat-text {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.caelrik-stat-side .caelrik-sparkline.caelrik-stat-sparkline {
+  flex: 0 0 40%;
+  width: 40%;
+  height: 3rem;
+  margin-top: 0;
+  padding-top: 0;
+}
+
 .caelrik-stat-trend-good {
   color: var(--bs-success-text-emphasis);
 }

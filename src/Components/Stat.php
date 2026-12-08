@@ -23,6 +23,10 @@ use Stringable;
  *
  *     Stat::make('revenue')->label('Revenue')->value('$12,400')
  *         ->trend(12.5, 'vs last month')->sparkline([8, 9, 12, 11, 14, 13, 16]);
+ *
+ * Its parts are stacked by default. value($value, inline: true) puts the value on the label's
+ * row, its trend under it; sparkline($values, inline: true) puts the sparkline beside the
+ * label, value and trend, stacked.
  */
 final class Stat extends Component
 {
@@ -37,6 +41,7 @@ final class Stat extends Component
 
     private string $label = '';
     private string $value = '';
+    private bool $valueInline = false;
     private ?string $description = null;
     private ?float $change = null;
     private string $changeText = '';
@@ -49,6 +54,7 @@ final class Stat extends Component
     /** @var list<float> */
     private array $sparkline = [];
     private bool $sparklineBar = false;
+    private bool $sparklineInline = false;
 
     /** @var array<string, string> */
     private array $labels = self::LABELS;
@@ -66,11 +72,13 @@ final class Stat extends Component
     }
 
     /**
-     * The value as shown: a string, or a number (thousands separated, up to 2 decimals).
+     * The value as shown: a string, or a number (thousands separated, up to 2 decimals). With
+     * `$inline`, it is on the label's row, at its end, and the trend under it.
      */
-    public function value(string|int|float $value): self
+    public function value(string|int|float $value, bool $inline = false): self
     {
         $this->value = is_string($value) ? $value : self::number($value);
+        $this->valueInline = $inline;
 
         return $this;
     }
@@ -112,14 +120,16 @@ final class Stat extends Component
     /**
      * The last values, oldest first (two or more numbers), drawn as a Sparkline whose id is the
      * stat's followed by "-sparkline": an area, or bars with `$bar`, for values counted per
-     * period (orders a day) rather than a level that moves (a balance).
+     * period (orders a day) rather than a level that moves (a balance). With `$inline`, it is
+     * beside the label, value and trend, which are stacked (value() then has no inline).
      *
      * @param list<int|float> $values
      */
-    public function sparkline(array $values, bool $bar = false): self
+    public function sparkline(array $values, bool $bar = false, bool $inline = false): self
     {
         $this->sparkline = Sparkline::numbers($values);
         $this->sparklineBar = $bar;
+        $this->sparklineInline = $inline;
 
         return $this;
     }
@@ -187,17 +197,32 @@ final class Stat extends Component
         if ($this->link !== null) {
             $label = Html::tag('a', ['href' => $this->link, 'class' => 'stretched-link'], $label);
         }
-        $body = Html::tag('p', ['class' => 'caelrik-stat-label'], Icon::beside($this->icon, $label))
-            . Html::tag('p', ['class' => 'caelrik-stat-value'], Html::escape($this->value))
-            . $this->renderTrend()
-            . ($this->description === null
-                ? ''
-                : Html::tag('p', ['class' => 'caelrik-stat-description'], Html::escape($this->description)))
-            . $this->renderSparkline();
+        $label = Html::tag('p', ['class' => 'caelrik-stat-label'], Icon::beside($this->icon, $label));
+        $figure = Html::tag('p', ['class' => 'caelrik-stat-value'], Html::escape($this->value))
+            . $this->renderTrend();
+        $description = $this->description === null
+            ? ''
+            : Html::tag('p', ['class' => 'caelrik-stat-description'], Html::escape($this->description));
+        $classes = ['caelrik-stat', 'card', 'caelrik-stat-' . $this->color];
+
+        if ($this->sparklineInline && $this->sparkline !== []) {
+            // The sparkline beside the text, which stays one stacked block.
+            $classes[] = 'caelrik-stat-side';
+            $body = Html::tag('div', ['class' => 'caelrik-stat-text'], $label . $figure . $description)
+                . $this->renderSparkline();
+        } elseif ($this->valueInline) {
+            // The value on the label's row, its trend attached under it.
+            $classes[] = 'caelrik-stat-inline';
+            $body = Html::tag('div', ['class' => 'caelrik-stat-head'], $label
+                . Html::tag('div', ['class' => 'caelrik-stat-figure'], $figure))
+                . $description . $this->renderSparkline();
+        } else {
+            $body = $label . $figure . $description . $this->renderSparkline();
+        }
 
         return Html::tag(
             'div',
-            $this->rootAttributes(['caelrik-stat', 'card', 'caelrik-stat-' . $this->color]),
+            $this->rootAttributes($classes),
             Html::tag('div', ['class' => 'card-body'], $body),
         );
     }

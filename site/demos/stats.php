@@ -17,6 +17,16 @@ return [
         Stat::make('kpi-tickets')->label('Open tickets')->value(18)->trend(0)->description('Answered within a day.'),
     ),
 
+    // The value on the label's row, or the sparkline beside the text.
+    Stats::make('kpis-week')->label('This week')->columns(3)->add(
+        Stat::make('kpi-visitors')->label('Visitors')->value(8420, inline: true)
+            ->trend(4.2, 'vs last week')->sparkline([980, 1150, 1210, 1090, 1302, 1340, 1348]),
+        Stat::make('kpi-signups')->label('Sign-ups')->value(126)->trend(9, 'vs last week', '')
+            ->sparkline([14, 18, 16, 21, 19, 22, 16], bar: true, inline: true)->color('success'),
+        Stat::make('kpi-response')->label('First response')->value('1.8 h', inline: true)->goodWhen('down')
+            ->trend(-12, 'vs last week')->description('Median, on working days.'),
+    ),
+
     TileLayout::make('widgets')->columns(3)
         ->tile('sales', 'Sales by month', Chart::make('sales-chart')->type('line')->title('Sales by month', false)
             ->labels(['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'])
