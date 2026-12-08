@@ -10,14 +10,16 @@ use InvalidArgumentException;
 use LogicException;
 
 /**
- * A row of stat tiles: a list, named by its label, in 1 to 6 columns (two on small screens,
- * one on phones).
+ * A row of stat tiles: a list, named by its label or its visible heading, in 1 to 6 columns
+ * (two on small screens, one on phones).
  *
- *     Stats::make('kpis')->label('This month')->columns(4)->add($revenue, $orders, $visits, $churn);
+ *     Stats::make('kpis')->heading('This month')->columns(4)->add($revenue, $orders, $visits, $churn);
  */
 final class Stats extends Component
 {
     private ?string $label = null;
+    private ?string $heading = null;
+    private int $headingLevel = 2;
     private int $columns = 4;
 
     /** @var list<Stat> */
@@ -29,11 +31,26 @@ final class Stats extends Component
     }
 
     /**
-     * Names the list for screen readers ("Key figures, list, 4 items").
+     * Names the list for screen readers only ("Key figures, list, 4 items"); heading() shows it.
      */
     public function label(string $label): self
     {
         $this->label = $label;
+
+        return $this;
+    }
+
+    /**
+     * A visible heading (h2 to h6) before the list, which names it: screen readers say "This
+     * month, list, 4 items". It takes the place of label().
+     */
+    public function heading(string $heading, int $level = 2): self
+    {
+        if ($level < 2 || $level > 6) {
+            throw new InvalidArgumentException('A heading level is 2 to 6.');
+        }
+        $this->heading = $heading;
+        $this->headingLevel = $level;
 
         return $this;
     }
@@ -72,8 +89,18 @@ final class Stats extends Component
             $items .= Html::tag('li', [], $stat->render());
         }
         $attributes = $this->rootAttributes(['caelrik-stats', 'caelrik-stats-cols-' . $this->columns]);
-        $attributes['aria-label'] = $this->label;
+        if ($this->heading === null) {
+            $attributes['aria-label'] = $this->label;
 
-        return Html::tag('ul', $attributes, $items);
+            return Html::tag('ul', $attributes, $items);
+        }
+        $headingId = $this->id . '-heading';
+        $attributes['aria-labelledby'] = $headingId;
+
+        return Html::tag(
+            'h' . $this->headingLevel,
+            ['id' => $headingId, 'class' => 'caelrik-stats-heading'],
+            Html::escape($this->heading),
+        ) . Html::tag('ul', $attributes, $items);
     }
 }

@@ -1300,6 +1300,12 @@ html:not(.caelrik-js) {
 }
 
 // Stat tiles (Components\Stat, Components\Stats): a label, a value, a trend and a sparkline.
+.caelrik-stats-heading {
+  margin-bottom: 0.75rem;
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
 .caelrik-stats {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -1418,7 +1424,7 @@ html:not(.caelrik-js) {
 }
 
 // The sparkline (a Sparkline, drawn by ECharts) fills the tile's width; above the label's link,
-// so that hovering it shows each value. Text-emphasis colors keep 3:1 against the card.
+// so that hovering it shows each value.
 .caelrik-sparkline.caelrik-stat-sparkline {
   position: relative;
   z-index: 2;
@@ -1429,9 +1435,10 @@ html:not(.caelrik-js) {
   padding-top: 0.5rem;
 }
 
+// The same colors as the sparkline's (below): plain where they keep 3:1, else emphasis.
 @each $color in primary, secondary, success, danger, warning, info {
   .caelrik-stat-#{$color} .caelrik-stat-label > .caelrik-icon {
-    color: var(--bs-#{$color}-text-emphasis);
+    color: var(--caelrik-sparkline-#{$color});
   }
 }
 
@@ -1934,8 +1941,27 @@ html:not(.caelrik-js) .caelrik-chip-remove {
 }
 
 // Sparkline (Components\Sparkline), drawn by ECharts: the size of a word, 4 wide for 1 high.
+// A color's plain shade in light mode where it keeps 3:1 against the page (WCAG 1.4.11):
+// primary, secondary, success and danger. Warning and info are too light and take their
+// emphasis shade; dark mode takes the emphasis shades, light enough against the dark page.
+:root,
+[data-bs-theme="light"] {
+  --caelrik-sparkline-primary: var(--bs-primary);
+  --caelrik-sparkline-secondary: var(--bs-secondary);
+  --caelrik-sparkline-success: var(--bs-success);
+  --caelrik-sparkline-danger: var(--bs-danger);
+  --caelrik-sparkline-warning: var(--bs-warning-text-emphasis);
+  --caelrik-sparkline-info: var(--bs-info-text-emphasis);
+}
+
+[data-bs-theme="dark"] {
+  @each $color in primary, secondary, success, danger, warning, info {
+    --caelrik-sparkline-#{$color}: var(--bs-#{$color}-text-emphasis);
+  }
+}
+
 .caelrik-sparkline {
-  --caelrik-sparkline-color: var(--bs-primary-text-emphasis);
+  --caelrik-sparkline-color: var(--caelrik-sparkline-primary);
   display: inline-block;
   width: 6em;
   height: 1.5em;
@@ -1958,10 +1984,9 @@ html:not(.caelrik-js) .caelrik-chip-remove {
   height: 2.5em;
 }
 
-// Text-emphasis colors keep 3:1 against the page (WCAG 1.4.11), in both modes.
 @each $color in primary, secondary, success, danger, warning, info {
   .caelrik-sparkline-#{$color} {
-    --caelrik-sparkline-color: var(--bs-#{$color}-text-emphasis);
+    --caelrik-sparkline-color: var(--caelrik-sparkline-#{$color});
   }
 }
 

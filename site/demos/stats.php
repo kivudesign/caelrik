@@ -7,7 +7,7 @@ use Caelrik\Ui\Components\Stats;
 use Caelrik\Ui\Components\TileLayout;
 
 return [
-    Stats::make('kpis')->label('This month')->columns(4)->add(
+    Stats::make('kpis')->heading('This month')->columns(4)->add(
         Stat::make('kpi-revenue')->label('Revenue')->value('$12,400')
             ->trend(12.5, 'vs last month')->sparkline([8, 9, 12, 11, 14, 13, 16]),
         Stat::make('kpi-orders')->label('Orders')->value(312)
