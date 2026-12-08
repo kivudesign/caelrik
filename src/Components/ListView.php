@@ -10,15 +10,18 @@ use Caelrik\Ui\Data\DataResult;
 use Caelrik\Ui\Data\DataSourceInterface;
 use Caelrik\Ui\Support\Arr;
 use Caelrik\Ui\Support\Html;
+use Caelrik\Ui\Support\Icon;
+use Caelrik\Ui\Support\RawHtml;
 use Caelrik\Ui\Support\Url;
 use InvalidArgumentException;
 use LogicException;
+use Stringable;
 
 /**
  * A list of items, one per row, with a pager: articles, people, products, notifications.
  *
- * Each item shows row fields: a title (a link with link()), a description, meta texts, an
- * image and actions. Pass the rows with rows() (the browser pages, searches and sorts them;
+ * Each item shows row fields: a title (a link with link()), a description, meta texts, a
+ * picture or an icon, and actions. Pass the rows with rows() (the browser pages, searches and sorts them;
  * without JavaScript, every item is shown), or an endpoint with url(), answered with
  * respond() and any DataSourceInterface.
  *
@@ -30,6 +33,12 @@ use LogicException;
 final class ListView extends Component
 {
     public const LAYOUTS = ['list', 'cards'];
+
+    /** The colors of an item's icon. */
+    public const ICON_COLORS = ['primary', 'secondary', 'success', 'danger', 'warning', 'info'];
+
+    /** The key of a row's icon (its SVG) in respond()'s rows, read by listview.js. */
+    public const ICON_KEY = '_icon';
 
     /** Texts, with their English defaults. */
     public const LABELS = [
@@ -56,6 +65,9 @@ final class ListView extends Component
     private ?string $linkTemplate = null;
     private ?string $imageField = null;
     private ?string $imageAltField = null;
+    private Icon|RawHtml|null $icon = null;
+    private ?string $iconField = null;
+    private string $iconColor = 'primary';
     private int $headingLevel = 3;
     private string $layout = 'list';
     private int $cardColumns = 3;
@@ -140,6 +152,29 @@ final class ListView extends Component
     {
         $this->imageField = $field === null ? null : self::field($field);
         $this->imageAltField = $altField === null ? null : self::field($altField);
+
+        return $this;
+    }
+
+    /**
+     * An icon for each item, in a tinted box, where it has no picture: an item shows its
+     * picture or its icon, never both. `$icon` is the same for every item: a Bootstrap icon's
+     * name ('file-earmark'), an Icon, or HTML you trust. With `$field`, the row's field names
+     * its icon ('file-earmark-pdf'); `$icon` is used when the field is empty or names no icon.
+     * The icon is decorative: the title says what the item is.
+     */
+    public function icon(string|Stringable|null $icon = null, ?string $field = null, string $color = 'primary'): self
+    {
+        if (!in_array($color, self::ICON_COLORS, true)) {
+            throw new InvalidArgumentException(sprintf(
+                'Unknown icon color "%s"; use one of: %s.',
+                $color,
+                implode(', ', self::ICON_COLORS),
+            ));
+        }
+        $this->icon = Icon::from($icon);
+        $this->iconField = $field === null ? null : self::field($field);
+        $this->iconColor = $color;
 
         return $this;
     }
@@ -304,10 +339,18 @@ final class ListView extends Component
         }
         $fields = $this->fields();
 
-        return $source->fetch($request)->map(static function (array $row) use ($fields): array {
+        return $source->fetch($request)->map(function (array $row) use ($fields): array {
             $projected = [];
             foreach ($fields as $field) {
                 Arr::set($projected, $field, Arr::get($row, $field));
+            }
+            // A row's own icon, written here: the browser has no icon set. The list's single
+            // icon is in its options, once.
+            if ($this->iconField !== null && $this->imageUrl($row) === null) {
+                $icon = $this->rowIcon($row);
+                if ($icon !== null) {
+                    $projected[self::ICON_KEY] = $icon;
+                }
             }
 
             return $projected;
@@ -335,6 +378,11 @@ final class ListView extends Component
                 'link' => $this->linkTemplate,
                 'image' => $this->imageField,
                 'imageAlt' => $this->imageAltField,
+                // For the items listview.js writes, from the endpoint's rows; PHP writes the others.
+                'icon' => $this->url === null || $this->icon === null ? null : Icon::html($this->icon),
+                'iconClass' => $this->url === null || ($this->icon === null && $this->iconField === null)
+                    ? null
+                    : $this->iconClass(),
                 'heading' => $this->headingLevel,
             ], static fn (mixed $value): bool => $value !== null && $value !== []),
             'actions' => array_map(static fn (Action $action): array => $action->toArray(), $this->actions),
@@ -371,7 +419,14 @@ final class ListView extends Component
 
         return Html::tag(
             'div',
-            $this->rootAttributes(['caelrik-listview', 'caelrik-listview-' . $this->layout]),
+            // With pictures, an icon takes a picture's size, so the items' texts line up.
+            $this->rootAttributes(array_values(array_filter([
+                'caelrik-listview',
+                'caelrik-listview-' . $this->layout,
+                $this->imageField !== null && ($this->icon !== null || $this->iconField !== null)
+                    ? 'caelrik-listview-with-images'
+                    : null,
+            ]))),
             $this->renderToolbar()
             . $list
             . Html::tag('div', ['class' => 'caelrik-listview-empty', 'hidden' => !$empty], $this->renderEmpty())
@@ -416,8 +471,9 @@ final class ListView extends Component
             $body .= Html::tag('p', ['class' => 'caelrik-listview-meta'], $meta);
         }
 
+        // Its picture, or else its icon, or nothing.
         $image = '';
-        $src = $this->imageField === null ? null : Url::safe($text($this->imageField));
+        $src = $this->imageUrl($row);
         if ($src !== null) {
             $image = Html::tag('img', [
                 'class' => 'caelrik-listview-image',
@@ -425,6 +481,11 @@ final class ListView extends Component
                 'alt' => $text($this->imageAltField),
                 'loading' => 'lazy',
             ]);
+        } else {
+            $icon = $this->rowIcon($row);
+            if ($icon !== null) {
+                $image = Html::tag('span', ['class' => $this->iconClass(), 'aria-hidden' => 'true'], $icon);
+            }
         }
 
         $actions = '';
@@ -453,6 +514,42 @@ final class ListView extends Component
             'class' => $this->layout === 'cards' ? 'col' : null,
             'data-sort' => $sort === [] ? null : json_encode($sort, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE),
         ], $item);
+    }
+
+    /**
+     * The row's picture URL, when it has a safe one.
+     *
+     * @param array<string, mixed> $row
+     */
+    private function imageUrl(array $row): ?string
+    {
+        return $this->imageField === null ? null : Url::safe(Arr::toText(Arr::get($row, $this->imageField)));
+    }
+
+    /**
+     * The row's icon (its HTML): the one its field names, or else the list's, or none.
+     *
+     * @param array<string, mixed> $row
+     */
+    private function rowIcon(array $row): ?string
+    {
+        if ($this->iconField !== null) {
+            $name = trim(Arr::toText(Arr::get($row, $this->iconField)));
+            if ($name !== '') {
+                try {
+                    return Icon::make($name)->render();
+                } catch (InvalidArgumentException) {
+                    // A name that is no icon: the list's own icon, if any.
+                }
+            }
+        }
+
+        return $this->icon === null ? null : Icon::html($this->icon);
+    }
+
+    private function iconClass(): string
+    {
+        return 'caelrik-listview-icon caelrik-listview-icon-' . $this->iconColor;
     }
 
     /**

@@ -115,6 +115,44 @@
   aspect-ratio: 16 / 9;
 }
 
+// An item's icon, where it has no picture: centred in a tinted square with rounded corners.
+// Warning and info take their darker shade: their own is too light on their tint.
+.caelrik-listview-icon {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 3rem;
+  height: 3rem;
+  font-size: 1.5rem;
+  border-radius: 30%;
+
+  @each $color in primary, secondary, success, danger {
+    &.caelrik-listview-icon-#{$color} {
+      color: var(--bs-#{$color});
+      background-color: var(--bs-#{$color}-bg-subtle);
+    }
+  }
+
+  @each $color in warning, info {
+    &.caelrik-listview-icon-#{$color} {
+      color: var(--bs-#{$color}-text-emphasis);
+      background-color: var(--bs-#{$color}-bg-subtle);
+    }
+  }
+
+  @media (forced-colors: active) {
+    border: 1px solid CanvasText;
+  }
+}
+
+// Among pictures, in a list: the picture's size, so the items' texts line up.
+.caelrik-listview-list.caelrik-listview-with-images .caelrik-listview-icon {
+  width: 4.5rem;
+  height: 4.5rem;
+  font-size: 2rem;
+}
+
 .caelrik-listview-body {
   flex: 1 1 auto;
   min-width: 0;

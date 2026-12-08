@@ -48,6 +48,25 @@ describe('listview helpers', () => {
     expect(html).not.toContain('caelrik-listview-meta');
     expect(html).toContain('aria-label="Delete &lt;i&gt;T&lt;/i&gt;"');
   });
+
+  test('itemHtml shows the picture, or else the row\'s icon or the list\'s, never both', () => {
+    const options = {
+      item: {
+        title: 'title', image: 'cover', icon: '<svg class="list"></svg>', iconClass: 'caelrik-listview-icon caelrik-listview-icon-info',
+      },
+    };
+    const picture = itemHtml(options, { title: 'A', cover: '/a.jpg', _icon: '<svg class="own"></svg>' });
+    expect(picture).toContain('<img class="caelrik-listview-image" src="/a.jpg"');
+    expect(picture).not.toContain('caelrik-listview-icon');
+
+    expect(itemHtml(options, { title: 'B', cover: 'javascript:x', _icon: '<svg class="own"></svg>' }))
+      .toContain('<span class="caelrik-listview-icon caelrik-listview-icon-info" aria-hidden="true"><svg class="own"></svg></span>');
+    const fallback = itemHtml(options, { title: 'C', cover: null });
+    expect(fallback).toContain('<svg class="list"></svg>');
+    expect(fallback).not.toContain('<img');
+
+    expect(itemHtml({ item: { title: 'title' } }, { title: 'D', _icon: '<svg></svg>' })).not.toContain('caelrik-listview-icon');
+  });
 });
 
 describe('a client-side list', () => {

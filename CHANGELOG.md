@@ -6,6 +6,10 @@ The same version is published on Packagist (`caelrik/ui`) and npm (`@caelrik/ui`
 
 ## [Unreleased]
 
+### Added
+
+- **ListView**: icons. `icon($icon, $field, $color)` shows an icon where an item has no picture, centred in a tinted square with rounded corners: the same icon for every item (a Bootstrap icon's name, an `Icon` or trusted HTML), or one named by the row's field, with `$icon` when the field names none. An item shows its picture or its icon, never both. `$color` is `primary` by default, or `secondary`, `success`, `danger`, `warning`, `info`. `respond()` sends a row's icon as SVG in `_icon`. The plain PHP example's List view page shows files with their icons and previews, and reminders.
+
 ### Fixed
 
 - **Releases**: with trusted publishing, a failed OIDC exchange no longer sends actions/setup-node's unset `${NODE_AUTH_TOKEN}` placeholder to npm (an E401 that hid the cause): the run shows npm's own reason from its verbose log, and the trusted publisher it expects (owner, repository, workflow file). A job without `id-token: write` says so. Both release workflows can be trusted publishers, as npm takes up to 10.
