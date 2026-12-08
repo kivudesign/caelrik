@@ -6,6 +6,12 @@ The same version is published on Packagist (`caelrik/ui`) and npm (`@caelrik/ui`
 
 ## [Unreleased]
 
+## [0.8.1] - 2026-12-08
+
+Live timelines, colored cards, and dialogs of the page in the calendar. A Timeline takes icons on its events and follows the server as it goes, updating each event in place; a Card colors its header, footer and border by what it says; clicking a day in the Scheduler opens its event dialog instead of the browser's prompt. A live timeline or progress waits while its page is hidden.
+
+**Before upgrading**: `Scheduler::labels()` no longer takes `newEvent`, the text of the browser's prompt that the event dialog replaces; remove it from your labels, or `labels()` throws.
+
 ### Added
 
 - **Card**: colors. `header($color, $solid)` puts the title and subtitle in a header box, `footer($footer, $color, $solid)` tints the footer, and `border($color)` colors the card's border: `primary`, `secondary`, `success`, `danger`, `warning` or `info`, tinted by default (Bootstrap's subtle background and emphasis text) or filled with `solid: true`. Links in a colored box take its text color. The plain PHP example's Accordion, card, splitter page shows a card for each use: a warning, a success, news and a failure.
@@ -408,7 +414,8 @@ The Phase 1 MVP ([#11](https://github.com/kivudesign/caelrik/pull/11)).
 - Bootstrap SCSS theme and JS wrappers.
 - Examples for plain PHP, Laravel and Symfony.
 
-[Unreleased]: https://github.com/kivudesign/caelrik/compare/v0.8.0...HEAD
+[Unreleased]: https://github.com/kivudesign/caelrik/compare/v0.8.1...HEAD
+[0.8.1]: https://github.com/kivudesign/caelrik/compare/v0.8.0...v0.8.1
 [0.8.0]: https://github.com/kivudesign/caelrik/compare/v0.7.4...v0.8.0
 [0.7.4]: https://github.com/kivudesign/caelrik/compare/v0.7.1...v0.7.4
 [0.7.1]: https://github.com/kivudesign/caelrik/compare/v0.7.0...v0.7.1
