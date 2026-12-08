@@ -105,6 +105,21 @@ final class StatsTest extends TestCase
         self::assertSame(2, substr_count($html, '<li>'));
     }
 
+    public function testAVisibleHeadingNamesTheList(): void
+    {
+        $html = Stats::make('kpis')->label('Hidden')->heading('This <month>', 3)
+            ->add(Stat::make('a')->label('A'))
+            ->render();
+
+        self::assertStringStartsWith(
+            '<h3 id="kpis-heading" class="caelrik-stats-heading">This &lt;month&gt;</h3>'
+            . '<ul id="kpis" class="caelrik-stats caelrik-stats-cols-4" data-caelrik="stats" data-caelrik-options="{}" '
+            . 'aria-labelledby="kpis-heading"><li>',
+            $html,
+        );
+        self::assertStringNotContainsString('aria-label=', $html);
+    }
+
     public function testAStatNeedsALabelAndStatsNeedAStat(): void
     {
         $this->expectException(LogicException::class);
@@ -129,6 +144,7 @@ final class StatsTest extends TestCase
         yield 'unknown label' => [static fn () => Stat::make('a')->labels(['nope' => 'x'])];
         yield 'no columns' => [static fn () => Stats::make('k')->columns(0)];
         yield 'seven columns' => [static fn () => Stats::make('k')->columns(7)];
+        yield 'heading level 1' => [static fn () => Stats::make('k')->heading('K', 1)];
     }
 
     #[DataProvider('invalidConfigurations')]

@@ -15,7 +15,7 @@ Stat::make('revenue')
     ->trend(12.5, 'vs last month')        // +12.5%; trend(-0.4, '', ' pts') for points
     ->goodWhen('down')                    // for costs, churn, waiting times
     ->sparkline([8, 9, 12, 11, 14, 13, 16])  // an area; sparkline($values, bar: true) for bars
-    ->color('primary')                    // the sparkline's color
+    ->color('primary')                    // the sparkline's and the icon's color
     ->description('Paid invoices only.')
     ->link('/reports/revenue');           // the label links, its click area covers the tile
 ```
@@ -27,10 +27,13 @@ Stat::make('revenue')
 ## A row of stats
 
 ```php
-Stats::make('kpis')->label('This month')->columns(4)->add($revenue, $orders, $churn, $tickets);
+Stats::make('kpis')->heading('This month')->columns(4)->add($revenue, $orders, $churn, $tickets);
 ```
 
-A list named by its label: screen readers say "This month, list, 4 items". It has 1 to 6 columns on large screens, two on tablets and one on phones.
+A list with 1 to 6 columns on large screens, two on tablets and one on phones. Screen readers say "This month, list, 4 items", from its name:
+
+- **`heading('This month', level: 2)`** shows a heading (h2 to h6) before the list, and the heading names it.
+- **`label('This month')`** names it for screen readers only, when the page already says what the stats are.
 
 ## Dashboard widgets
 
