@@ -6,12 +6,16 @@ The same version is published on Packagist (`caelrik/ui`) and npm (`@caelrik/ui`
 
 ## [Unreleased]
 
+## [0.8.3] - 2026-12-08
+
+Stat layouts and list icons. A stat draws its sparkline as bars, puts its value on the label's row or its sparkline beside the text, and a row of stats shows its heading; in light mode, a primary sparkline is blue instead of almost black. A list view shows an icon where an item has no picture. With npm trusted publishing, a refused OIDC exchange explains itself in the release run.
+
 ### Added
 
 - **Stat**: `sparkline($values, bar: true)` draws the sparkline as bars, for values counted per period (orders a day); it is an area by default. The documentation's Stats demo shows the orders as bars.
+- **Stat**: layouts. `value($value, inline: true)` puts the value on the label's row, with the trend attached under it; `sparkline($values, inline: true)` puts the sparkline beside the label, value and trend, which stay one stacked block. Stacked by default. The documentation's Stats demo shows both.
 - **Stats**: `heading('This month', level: 2)` shows a heading before the row of stats, which names the list; `label()` names it for screen readers only. The documentation's Stats demo has a heading.
 - **ListView**: icons. `icon($icon, $field, $color)` shows an icon where an item has no picture, centred in a tinted square with rounded corners: the same icon for every item (a Bootstrap icon's name, an `Icon` or trusted HTML), or one named by the row's field, with `$icon` when the field names none. An item shows its picture or its icon, never both. `$color` is `primary` by default, or `secondary`, `success`, `danger`, `warning`, `info`. `respond()` sends a row's icon as SVG in `_icon`. The plain PHP example's List view page shows files with their icons and previews, and reminders.
-- **Stat**: layouts. `value($value, inline: true)` puts the value on the label's row, with the trend attached under it; `sparkline($values, inline: true)` puts the sparkline beside the label, value and trend, which stay one stacked block. Stacked by default. The documentation's Stats demo shows both.
 
 ### Fixed
 
@@ -434,7 +438,8 @@ The Phase 1 MVP ([#11](https://github.com/kivudesign/caelrik/pull/11)).
 - Bootstrap SCSS theme and JS wrappers.
 - Examples for plain PHP, Laravel and Symfony.
 
-[Unreleased]: https://github.com/kivudesign/caelrik/compare/v0.8.2...HEAD
+[Unreleased]: https://github.com/kivudesign/caelrik/compare/v0.8.3...HEAD
+[0.8.3]: https://github.com/kivudesign/caelrik/compare/v0.8.2...v0.8.3
 [0.8.2]: https://github.com/kivudesign/caelrik/compare/v0.8.1...v0.8.2
 [0.8.1]: https://github.com/kivudesign/caelrik/compare/v0.8.0...v0.8.1
 [0.8.0]: https://github.com/kivudesign/caelrik/compare/v0.7.4...v0.8.0
