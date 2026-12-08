@@ -4,10 +4,10 @@
 #
 # Two ways to authenticate:
 # - Trusted publishing (recommended): the version is staged, then a maintainer approves it.
-#   On npmjs.com, @caelrik/ui > Settings > Trusted publishing, add GitHub Actions with the
-#   owner kivudesign, the repository caelrik and the workflow file release.yml (npm takes
-#   one workflow: switch it to npm-publish.yml to publish a tag again), then set the
-#   repository variable NPM_TRUSTED_PUBLISHING to true. Owner, repository and file name
+#   On npmjs.com, @caelrik/ui > Settings > Trusted publishing, add GitHub Actions twice,
+#   with the owner kivudesign and the repository caelrik: once with the workflow file
+#   release.yml, once with npm-publish.yml (a package takes up to 10 trusted publishers),
+#   then set the repository variable NPM_TRUSTED_PUBLISHING to true. Owner, repository and file name
 #   are case-sensitive, and package.json's repository.url must name the same repository.
 #   npm trades the job's OIDC token for a short-lived one: no secret, and the provenance
 #   comes with it. The job runs `npm stage publish`, which every trusted publisher allows
@@ -37,9 +37,17 @@ if [[ "$(printf '%s\n%s\n' 11.15.0 "$npm_version" | sort -V | head -1)" != 11.15
 fi
 
 if [[ "${NPM_TRUSTED_PUBLISHING:-}" == true ]]; then
-  # Without a token, npm uses the OIDC exchange.
-  unset NODE_AUTH_TOKEN
-  command=(stage publish)
+  # npm trades the job's OIDC token for a publishing one. When the trade fails, npm says so
+  # only in its verbose log, and falls back to the .npmrc token of actions/setup-node,
+  # "${NODE_AUTH_TOKEN}": left literal when the variable is unset, it is sent as is and the
+  # registry answers E401. Empty, npm has no token to fall back to; the verbose log keeps
+  # the reason of a failed trade, shown below.
+  export NODE_AUTH_TOKEN=''
+  if [[ -z "${ACTIONS_ID_TOKEN_REQUEST_URL:-}" ]]; then
+    echo "::error::This job cannot ask GitHub for an OIDC token: the workflow needs the permission id-token: write."
+    exit 1
+  fi
+  command=(stage publish --loglevel verbose)
 elif [[ -n "${NODE_AUTH_TOKEN:-}" ]]; then
   command=(publish --provenance)
 else
@@ -65,8 +73,12 @@ set -e
 if [[ $status -ne 0 ]]; then
   if grep -q 'EOTP' npm-publish.log; then
     echo "::error::npm asked for a one-time password: NPM_TOKEN does not bypass 2FA. Create a granular access token with \"Bypass two-factor authentication\" ticked, or switch to trusted publishing (see .github/scripts/npm-publish.sh)."
-  elif grep -qE 'E403|E404|ENEEDAUTH|E401' npm-publish.log && [[ "${NPM_TRUSTED_PUBLISHING:-}" == true ]]; then
-    echo "::error::npm refused the OIDC token: check the trusted publisher of $name on npmjs.com (owner, repository and workflow file must match this run exactly, and package.json's repository.url this repository). A trusted publisher cannot be changed: delete it and add it again."
+  elif [[ "${NPM_TRUSTED_PUBLISHING:-}" == true ]]; then
+    echo "What npm said about the OIDC exchange:"
+    grep -i 'oidc' npm-publish.log || echo "(nothing: the exchange did not run)"
+    workflow="${GITHUB_WORKFLOW_REF:-}"
+    workflow="${workflow%@*}"
+    echo "::error::npm did not accept this run as a trusted publisher of $name. On npmjs.com, $name > Settings > Trusted publishing must have GitHub Actions with exactly: owner ${GITHUB_REPOSITORY_OWNER:-?}, repository ${GITHUB_REPOSITORY#*/}, workflow file ${workflow##*/} (case-sensitive), and package.json's repository.url must be https://github.com/${GITHUB_REPOSITORY:-?}. A trusted publisher cannot be changed: delete it and add it again. The lines above give npm's reason."
   elif grep -q 'E403' npm-publish.log; then
     echo "::error::npm refused the token: the package's publishing access may disallow tokens. Use trusted publishing (see .github/scripts/npm-publish.sh)."
   fi

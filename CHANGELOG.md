@@ -6,6 +6,10 @@ The same version is published on Packagist (`caelrik/ui`) and npm (`@caelrik/ui`
 
 ## [Unreleased]
 
+### Fixed
+
+- **Releases**: with trusted publishing, a failed OIDC exchange no longer sends actions/setup-node's unset `${NODE_AUTH_TOKEN}` placeholder to npm (an E401 that hid the cause): the run shows npm's own reason from its verbose log, and the trusted publisher it expects (owner, repository, workflow file). A job without `id-token: write` says so. Both release workflows can be trusted publishers, as npm takes up to 10.
+
 ## [0.8.2] - 2026-12-08
 
 A release of the release process: the components, the bundle and the documentation are the same as in 0.8.1. npm receives the version by staged publishing, approved by a maintainer.
