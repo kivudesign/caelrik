@@ -9,6 +9,7 @@ use Caelrik\Ui\Components\Form;
 use Caelrik\Ui\Components\Form\Field;
 use Caelrik\Ui\Components\ListView;
 use Caelrik\Ui\Data\ArrayDataSource;
+use Caelrik\Ui\Support\Icon;
 use InvalidArgumentException;
 use LogicException;
 use PHPUnit\Framework\TestCase;
@@ -139,6 +140,53 @@ final class ListViewTest extends TestCase
         self::assertSame('Suivant', $options['labels']['next']);
     }
 
+    public function testAnItemShowsItsPictureOrElseItsIconNeverBoth(): void
+    {
+        $rows = [
+            ['title' => 'Cover', 'cover' => '/c/1.jpg', 'kind' => 'file-earmark-pdf'],
+            ['title' => 'Report', 'cover' => null, 'kind' => 'file-earmark-pdf'],
+            ['title' => 'Notes', 'cover' => 'javascript:alert(1)', 'kind' => 'no-such-icon'],
+            ['title' => 'Plain', 'cover' => null, 'kind' => null],
+        ];
+        $list = ListView::make('files')->title('title')->image('cover')
+            ->icon('file-earmark', field: 'kind', color: 'success')->rows($rows);
+        $items = explode('</li>', $list->render());
+
+        self::assertStringContainsString('<img class="caelrik-listview-image" src="/c/1.jpg"', $items[0]);
+        self::assertStringNotContainsString('caelrik-listview-icon', $items[0]);
+        // The row's own icon, in a tinted box hidden from screen readers.
+        self::assertStringContainsString(
+            '<span class="caelrik-listview-icon caelrik-listview-icon-success" aria-hidden="true">'
+            . Icon::make('file-earmark-pdf')->render() . '</span>',
+            $items[1],
+        );
+        self::assertStringNotContainsString('<img', $items[1]);
+        // A refused picture and an unknown icon name: the list's icon.
+        $default = Icon::make('file-earmark')->render();
+        self::assertStringContainsString($default, $items[2]);
+        self::assertStringContainsString($default, $items[3]);
+
+        // Without a default icon, an item without picture or icon has neither.
+        $bare = ListView::make('b')->title('title')->icon(field: 'kind')->rows([['title' => 'Plain', 'kind' => '']]);
+        self::assertStringNotContainsString('caelrik-listview-icon', $bare->render());
+
+        // A server-side list: the list's icon once in its options, a row's own icon with the row.
+        $remote = ListView::make('files')->title('title')->image('cover')->url('/files')
+            ->icon('file-earmark', field: 'kind', color: 'warning');
+        $options = $remote->toArray();
+        self::assertSame($default, $options['item']['icon']);
+        self::assertSame('caelrik-listview-icon caelrik-listview-icon-warning', $options['item']['iconClass']);
+        $data = $remote->respond(new ArrayDataSource($rows), [])->toArray()['data'];
+        self::assertArrayNotHasKey(ListView::ICON_KEY, $data[0], 'A row with a picture sends no icon.');
+        self::assertSame(Icon::make('file-earmark-pdf')->render(), $data[1][ListView::ICON_KEY]);
+        self::assertSame($default, $data[2][ListView::ICON_KEY]);
+        self::assertArrayNotHasKey('kind', $data[1], 'The icon is sent, not the field that names it.');
+
+        // One icon for every item.
+        $same = ListView::make('s')->title('title')->icon('star')->rows([['title' => 'A']])->render();
+        self::assertStringContainsString('caelrik-listview-icon caelrik-listview-icon-primary', $same);
+    }
+
     public function testRejectsBadConfiguration(): void
     {
         $cases = [
@@ -149,6 +197,8 @@ final class ListViewTest extends TestCase
             static fn () => ListView::make('l')->pageSize(0),
             static fn () => ListView::make('l')->sorts(['-no way' => 'X']),
             static fn () => ListView::make('l')->labels(['nope' => 'X']),
+            static fn () => ListView::make('l')->icon('star', color: 'light'),
+            static fn () => ListView::make('l')->icon(field: 'bad field'),
         ];
         foreach ($cases as $case) {
             try {

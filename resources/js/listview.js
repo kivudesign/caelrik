@@ -71,9 +71,15 @@ export function itemHtml(options, row) {
   }
 
   const src = item.image ? safeUrl(read(row, item.image)) : null;
-  const image = src
-    ? `<img class="caelrik-listview-image" src="${escapeHtml(src)}" alt="${escapeHtml(text(item.imageAlt))}" loading="lazy">`
-    : '';
+  // Its picture, or else its icon (the row's own from respond(), or the list's), or nothing.
+  // Both icons are SVG written by PHP (ListView::icon()).
+  const icon = typeof row._icon === 'string' && row._icon !== '' ? row._icon : item.icon;
+  let image = '';
+  if (src) {
+    image = `<img class="caelrik-listview-image" src="${escapeHtml(src)}" alt="${escapeHtml(text(item.imageAlt))}" loading="lazy">`;
+  } else if (icon && item.iconClass) {
+    image = `<span class="${escapeHtml(item.iconClass)}" aria-hidden="true">${icon}</span>`;
+  }
 
   const actions = (options.actions ?? [])
     .map((action) => actionHtml(action, row, `${action.label} ${title}`.trim()))
