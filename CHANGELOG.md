@@ -6,6 +6,10 @@ The same version is published on Packagist (`caelrik/ui`) and npm (`@caelrik/ui`
 
 ## [Unreleased]
 
+### Changed
+
+- **Documentation**: Chart explained from the start. How a chart is built (labels, and datasets that are series, not ECharts' `dataset`); the values each chart type takes, points and bubbles included; dataset options, how to read ECharts' documentation as PHP arrays, and the options used most; `fromRows()` with its rows; an endpoint's answer, in plain PHP, Laravel and Symfony, and what stays on the page; chart options and how they merge, with recipes; every method with its default.
+
 ## [0.8.5] - 2026-12-09
 
 Dark, and list icons colored by their row. Every color option takes `dark`, drawn in its light shade in dark mode. A list view colors each item's icon by a field of its row. The documentation's search box opens on a page loaded before a deploy.
