@@ -163,6 +163,33 @@ describe('chart option', () => {
     expect(needsExtras({ data: { datasets: [{ label: 'A', data: [1], type: 'line' }] } })).toBe(false);
   });
 
+  test('the series options of a dataset reach its series: the ECharts label, without renaming it', () => {
+    const [series] = buildSeries({
+      labels: ['Jan'],
+      datasets: [{ label: 'Sales', data: [3], stack: 'total', series: { label: { show: true, position: 'top' } } }],
+    }, 'bar');
+    expect(series).toMatchObject({ name: 'Sales', data: [3], stack: 'total', label: { show: true, position: 'top' } });
+    expect(needsExtras({ data: { datasets: [{ label: 'A', data: [1], series: { markPoint: { data: [] } } }] } })).toBe(true);
+  });
+
+  test('axis names take the text color of the page', () => {
+    const theme = { text: '#212529', grid: '#dee2e6', colors: ['#0d6efd'] };
+    const option = buildChartOption({ type: 'bar', data: { labels: ['A'], datasets: [{ label: 'X', data: [1] }] } }, { theme });
+    expect(option.yAxis.nameTextStyle).toEqual({ color: '#212529' });
+    expect(option.xAxis.nameTextStyle).toEqual({ color: '#212529' });
+  });
+
+  test('a remote scatter or bubble chart has a row per point, and no empty header', () => {
+    document.body.innerHTML = '<figure id="f"></figure>';
+    const table = renderDataTable(document.getElementById('f'), 'Cities', {
+      labels: ['Goma'],
+      datasets: [{ label: 'North', data: [[1, 2, 10]] }, { label: 'South', data: [{ x: 3, y: 4, r: 20 }] }],
+    }, 'bubble');
+    expect(table.querySelector('thead tr').innerHTML).toBe('<td></td><th scope="col">x</th><th scope="col">y</th><th scope="col">r</th>');
+    expect([...table.querySelectorAll('tbody tr')].map((tr) => tr.textContent)).toEqual(['North: Goma1210', 'South: Goma3420']);
+    expect(table.querySelector('th:empty')).toBeNull();
+  });
+
   test('renders an accessible data table for remote data', () => {
     document.body.innerHTML = '<figure id="f"></figure>';
     const table = renderDataTable(document.getElementById('f'), 'Signups', {
