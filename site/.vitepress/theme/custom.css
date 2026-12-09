@@ -145,6 +145,13 @@
   border-radius: var(--caelrik-docs-radius);
 }
 
+/* Code in a tip or a warning, a link's too: the box's text color, which contrasts with its
+   tinted background (the brand color does not, at 4.3:1). */
+.vp-doc .custom-block code,
+.vp-doc .custom-block a > code {
+  color: var(--vp-c-text-1);
+}
+
 /* On wide screens, a dotted grid fills the page around the content, and the article sits on
    a solid panel, so its text and demos keep a plain background. The sidebar and the top bar
    keep their own solid color. */

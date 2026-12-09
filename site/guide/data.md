@@ -146,6 +146,8 @@ Chart::make('signups')->type('bar')->title('Sign-ups per day')->url('/stats/sign
 echo json_encode(['data' => Chart::make()->labels($days)->dataset('Sign-ups', $counts)->toData()]);
 ```
 
+What the endpoint sends, what stays on the page, and the same endpoint in Laravel and Symfony: [Chart › Data from an endpoint](../components/chart#data-from-an-endpoint).
+
 ## Searchable select
 
 A select with `remote()` asks `GET /authors/options?search=ada` as the user types. `respond()` searches and sorts on the label field only, ignores any other parameter, and answers with the value and label of the first matches:
