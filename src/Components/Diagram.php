@@ -128,7 +128,10 @@ final class Diagram extends Component
     }
 
     /**
-     * The caption, and the image's name.
+     * The diagram's caption, and the start of the drawing's name ("{label}. The steps are written
+     * as text below."). Required: render() throws a LogicException without it.
+     *
+     * @param string $label The caption.
      */
     public function label(string $label): self
     {
@@ -138,7 +141,11 @@ final class Diagram extends Component
     }
 
     /**
-     * down (default) or right.
+     * Which way the steps follow each other.
+     *
+     * @param string $direction down (the default: top to bottom) or right (left to right; keep it
+     *     for short flows, as a wide drawing shrinks to fit).
+     * @throws InvalidArgumentException When $direction is unknown.
      */
     public function direction(string $direction): self
     {
@@ -151,8 +158,19 @@ final class Diagram extends Component
     }
 
     /**
-     * A step: a box (default), a terminal (start or end, rounded) or a decision (a diamond).
-     * With a url, the step is a link (relative, http or https).
+     * A step. Long texts wrap. A diagram needs one step at least: render() throws a
+     * LogicException without.
+     *
+     * @param string $id The step's id, unique in the diagram: arrows and state() name steps by it.
+     * @param string $text What the step says.
+     * @param string $shape box (the default), terminal (a start or an end, rounded) or decision (a
+     *     diamond).
+     * @param string|null $color primary, secondary, success, danger, warning, info or dark; null
+     *     (the default) for the page's colors.
+     * @param string|null $url Makes the step a link: a relative, http or https URL (others are left
+     *     out).
+     * @throws InvalidArgumentException When $id is empty or taken, $text is empty, or $shape or
+     *     $color is unknown.
      */
     public function node(
         string $id,
@@ -187,10 +205,11 @@ final class Diagram extends Component
     }
 
     /**
-     * Steps from arrays: ['id' => 'form', 'text' => 'Fill in the form', 'shape' => ..., 'color' => ...,
-     * 'url' => ...]; only id and text are needed.
+     * Steps from arrays, as node() takes them: ['id' => 'form', 'text' => 'Fill in the form',
+     * 'shape' => 'box', 'color' => 'primary', 'url' => '/form']. Only id and text are needed.
      *
-     * @param iterable<array<string, mixed>> $nodes
+     * @param iterable<array<string, mixed>> $nodes The steps.
+     * @throws InvalidArgumentException As node() does.
      */
     public function nodes(iterable $nodes): self
     {
@@ -208,9 +227,11 @@ final class Diagram extends Component
     }
 
     /**
-     * Arrows from arrays: ['from' => 'valid', 'to' => 'done', 'label' => 'Yes'].
+     * Arrows from arrays, as edge() takes them: ['from' => 'valid', 'to' => 'done', 'label' =>
+     * 'Yes']. The label is optional.
      *
-     * @param iterable<array<string, mixed>> $edges
+     * @param iterable<array<string, mixed>> $edges The arrows.
+     * @throws InvalidArgumentException As edge() does.
      */
     public function edges(iterable $edges): self
     {
@@ -227,11 +248,18 @@ final class Diagram extends Component
 
     /**
      * Steps and their arrows from rows (arrays, or objects with public properties), such as
-     * database rows. The next field holds the step(s) it leads to: an id, a list of ids, or
-     * labelled arrows as [id => label] (['done' => 'Yes', 'form' => 'No'], or [12 => 'Yes'] with
-     * numeric ids).
+     * database rows. A row may lead to a step of a later row.
      *
-     * @param iterable<array<string, mixed>|object> $rows
+     * @param iterable<array<string, mixed>|object> $rows The rows.
+     * @param string $id The field holding the step's id ('id').
+     * @param string $text The field holding its text ('text').
+     * @param string $next The field holding the step(s) it leads to ('next'): an id, a list of ids
+     *     (['ship', 'wait']), or labelled arrows as [id => label] (['done' => 'Yes', 'form' =>
+     *     'No']; [12 => 'Yes'] with numeric ids). Empty or missing: no arrow.
+     * @param string|null $shape The field holding its shape ('shape'); null for boxes.
+     * @param string|null $color The field holding its color ('color'); null for none.
+     * @param string|null $url The field holding its link; null (the default) for none.
+     * @throws InvalidArgumentException As node() and edge() do.
      */
     public function fromRows(
         iterable $rows,
@@ -282,9 +310,10 @@ final class Diagram extends Component
 
     /**
      * Where a process stands: the current step and the steps done. They are marked in the
-     * drawing (a thicker outline, a check mark) and written in the text.
+     * drawing (a thicker outline, a check mark) and written in the text ("Current step: Pay.").
      *
-     * @param list<string> $done
+     * @param string|null $current The current step's id; null for none.
+     * @param list<string> $done The ids of the steps done.
      */
     public function state(?string $current = null, array $done = []): self
     {
@@ -295,8 +324,12 @@ final class Diagram extends Component
     }
 
     /**
-     * An endpoint the diagram follows: it answers {"current": "valid", "done": ["form"]} when
-     * the state changes, or the diagram rendered again (HTML, the same id) when its steps do.
+     * An endpoint the diagram follows: it loads it when the page opens and, with refresh(),
+     * every few seconds. It answers JSON when the state changes, {"current": "valid", "done":
+     * ["form"]}, or the diagram rendered again (HTML, with the same id) when its steps change.
+     *
+     * @param string $url A relative, http or https URL.
+     * @throws InvalidArgumentException When $url is not.
      */
     public function url(string $url): self
     {
@@ -311,6 +344,9 @@ final class Diagram extends Component
 
     /**
      * Loads url() again every $seconds, not while the page is hidden.
+     *
+     * @param int $seconds 1 or more.
+     * @throws InvalidArgumentException When $seconds is below 1.
      */
     public function refresh(int $seconds): self
     {
@@ -323,8 +359,10 @@ final class Diagram extends Component
     }
 
     /**
-     * Steps without a url can be chosen: clicking one in the drawing, or its button in the text,
-     * sends caelrik:select ({id, text}) from the diagram.
+     * Lets the user choose steps that have no url: clicking one in the drawing, or its button in
+     * "Steps as text", sends a caelrik:select event from the diagram, with {id, text} in its detail.
+     *
+     * @param bool $selectable True to make steps selectable.
      */
     public function selectable(bool $selectable = true): self
     {
@@ -334,11 +372,17 @@ final class Diagram extends Component
     }
 
     /**
-     * Makes the steps changeable, and where a change is sent, e.g. '/flows/1/steps/{id}' ({id}
-     * is the step's id): a form-encoded POST with `text`, `shape`, `color`, `next[]` (the steps
-     * it leads to) and `arrow[<step id>]` (their labels), `_method` and the CSRF token. Read it
-     * with stepChange(); refuse it with a 422 and InvalidStepChange::toArray(). Each step gets
-     * a Change form (in Steps as text; with JavaScript, clicking the step opens it too).
+     * Makes the steps changeable. Each step gets a Change form (a pencil in "Steps as text";
+     * with JavaScript, clicking the step opens it too), sent as a form-encoded request with `text`,
+     * `shape`, `color`, `next[]` (the steps it leads to), `arrow[<step id>]` (their labels),
+     * `_method` and the CSRF token. Read it with stepChange(); refuse it with a 422 and
+     * InvalidStepChange::toArray().
+     *
+     * @param string $url Where a change is sent; {id} is replaced by the step's id:
+     *     '/flows/1/steps/{id}'.
+     * @param string $method PATCH (the default), PUT or POST. The form is sent with POST, and the
+     *     method in `_method`.
+     * @throws InvalidArgumentException When $method is another.
      */
     public function updateUrl(string $url, string $method = 'PATCH'): self
     {
@@ -354,8 +398,11 @@ final class Diagram extends Component
 
     /**
      * Adds an "Add a step" button, whose form is sent to this URL: a form-encoded POST with
-     * `text`, `shape`, `color`, `after` (the step it comes after) and `afterLabel`, `next[]` and
-     * `arrow[<step id>]`, and the CSRF token. Read it with newStep() and give the step an id.
+     * `text`, `shape`, `color`, `after` (the step it comes after), `afterLabel` (that arrow's
+     * label), `next[]`, `arrow[<step id>]` and the CSRF token. Read it with newStep(), then give the
+     * step an id.
+     *
+     * @param string $url Where a new step is sent.
      */
     public function createUrl(string $url): self
     {
@@ -365,9 +412,13 @@ final class Diagram extends Component
     }
 
     /**
-     * Adds a Delete button to each step's Change form, sent to this URL ({id} is the step's id)
-     * after a confirmation, with `_method` and the CSRF token: delete the step and its arrows.
-     * Needs updateUrl().
+     * Adds a Delete button to each step's Change form. After a confirmation, it is sent to this
+     * URL with `_method` and the CSRF token: delete the step and its arrows. render() throws a
+     * LogicException without updateUrl().
+     *
+     * @param string $url Where a deletion is sent; {id} is replaced by the step's id.
+     * @param string $method DELETE (the default) or POST.
+     * @throws InvalidArgumentException When $method is another.
      */
     public function deleteUrl(string $url, string $method = 'DELETE'): self
     {
@@ -381,6 +432,14 @@ final class Diagram extends Component
         return $this;
     }
 
+    /**
+     * Adds a CSRF token to the forms (a hidden field) and to the requests the script sends (a
+     * header).
+     *
+     * @param string $token The token: csrf_token() in Laravel, the token manager's in Symfony.
+     * @param string $field The hidden field's name: '_token' by default.
+     * @param string $header The request header's name: 'X-CSRF-TOKEN' by default.
+     */
     public function csrf(string $token, string $field = '_token', string $header = 'X-CSRF-TOKEN'): self
     {
         $this->csrfToken = $token;
@@ -499,7 +558,13 @@ final class Diagram extends Component
     }
 
     /**
-     * An arrow from one step to another, with an optional label ("Yes").
+     * An arrow from one step to another. Both steps must exist when the diagram renders: render()
+     * throws a LogicException for an arrow to an unknown step.
+     *
+     * @param string $from The id of the step it starts from.
+     * @param string $to The id of the step it leads to.
+     * @param string|null $label Written on the arrow ("Yes", "No"); null or '' for none.
+     * @throws InvalidArgumentException When $from and $to are the same step.
      */
     public function edge(string $from, string $to, ?string $label = null): self
     {
@@ -512,7 +577,13 @@ final class Diagram extends Component
     }
 
     /**
-     * @param array<string, string> $labels
+     * Translates the diagram's texts: the drawing's name ('image', with {label}), "Steps as text"
+     * ('text'), the state ('current', 'done', 'now' with {step}), the forms ('add', 'change',
+     * 'save', 'delete', 'cancel', the shape and color names…). Diagram::LABELS lists every key with
+     * its English text.
+     *
+     * @param array<string, string> $labels Text by key.
+     * @throws InvalidArgumentException When a key is unknown.
      */
     public function labels(array $labels): self
     {

@@ -66,7 +66,10 @@ final class Map extends Component
     }
 
     /**
-     * Names the map ("Our offices, map") and its list of places.
+     * Names the map ("Our offices": screen readers say "Our offices, map") and its list of
+     * places. Required: render() throws a LogicException without it.
+     *
+     * @param string $label The map's name.
      */
     public function label(string $label): self
     {
@@ -76,7 +79,14 @@ final class Map extends Component
     }
 
     /**
-     * Where the map opens; by default it fits its markers.
+     * Where the map opens. Without it, the map fits its markers (or centers on a single one).
+     * render() throws a LogicException with neither a center nor a marker.
+     *
+     * @param float $lat The latitude, -90 to 90.
+     * @param float $lng The longitude, -180 to 180.
+     * @param int|null $zoom The zoom, 0 (the whole world) to 20 (a building); 13 (a town) by
+     *     default.
+     * @throws InvalidArgumentException When a coordinate or the zoom is out of its range.
      */
     public function center(float $lat, float $lng, ?int $zoom = null): self
     {
@@ -89,6 +99,13 @@ final class Map extends Component
         return $this;
     }
 
+    /**
+     * The zoom the map opens at, with center() or a single marker; with several markers and
+     * no center, the map fits them instead.
+     *
+     * @param int $zoom 0 (the whole world) to 20 (a building); 13 (a town) by default.
+     * @throws InvalidArgumentException When $zoom is outside 0 to 20.
+     */
     public function zoom(int $zoom): self
     {
         if ($zoom < 0 || $zoom > 20) {
@@ -100,7 +117,19 @@ final class Map extends Component
     }
 
     /**
-     * A place: a marker named $name, with a description and a link in its popup and in the list.
+     * A place: a marker named $name, and an item in the list of places under the map. Its popup
+     * and its item show the name, the description and a "More about…" link. Call it once per place.
+     *
+     * @param float $lat The latitude, -90 to 90.
+     * @param float $lng The longitude, -180 to 180.
+     * @param string $name The place's name: the marker's accessible name.
+     * @param string|null $description A line of text about it (an address, opening hours).
+     * @param string|null $url Where "More about…" leads: a relative, http or https URL (others are
+     *     left out).
+     * @param string $color The marker's color: primary (the default), secondary, success, danger,
+     *     warning, info or dark.
+     * @throws InvalidArgumentException When $name is empty, a coordinate is out of its range, or
+     *     $color is unknown.
      */
     public function marker(
         float $lat,
@@ -129,7 +158,10 @@ final class Map extends Component
     }
 
     /**
-     * sm (15rem), md (22.5rem, default) or lg (30rem) high.
+     * The map's height.
+     *
+     * @param string $size sm (15rem), md (22.5rem, the default) or lg (30rem).
+     * @throws InvalidArgumentException When $size is unknown.
      */
     public function size(string $size): self
     {
@@ -142,7 +174,10 @@ final class Map extends Component
     }
 
     /**
-     * Zooms with the mouse wheel (off by default, so the page scrolls past the map).
+     * Lets the mouse wheel zoom the map. Off by default, so the page scrolls past the map
+     * instead of getting stuck in it.
+     *
+     * @param bool $scrollZoom True to zoom with the wheel.
      */
     public function scrollZoom(bool $scrollZoom = true): self
     {
@@ -152,8 +187,10 @@ final class Map extends Component
     }
 
     /**
-     * The list of places under the map (shown by default). Hide it only when the same
-     * places are written elsewhere on the page.
+     * Shows the list of places under the map (the default): the map's text alternative, which
+     * works without JavaScript. Hide it only when the same places are written elsewhere on the page.
+     *
+     * @param bool $places False to hide it.
      */
     public function places(bool $places = true): self
     {
@@ -163,7 +200,14 @@ final class Map extends Component
     }
 
     /**
-     * The tile server ("https://…/{z}/{x}/{y}.png") and the attribution its licence asks for.
+     * Another tile server than OpenStreetMap's, with the attribution its licence asks for.
+     *
+     * @param string $url The tiles' URL, with {z}, {x} and {y} (and {s}, {r} if the server uses
+     *     them): "https://tiles.example.com/{z}/{x}/{y}.png". Relative, http or https.
+     * @param string $attribution The credit written on the map ("© Example Maps").
+     * @param string|null $attributionUrl Where the credit links to.
+     * @param int $maxZoom The server's highest zoom: 19 by default.
+     * @throws InvalidArgumentException When $url is not relative, http or https.
      */
     public function tiles(string $url, string $attribution, ?string $attributionUrl = null, int $maxZoom = 19): self
     {
@@ -179,7 +223,13 @@ final class Map extends Component
     }
 
     /**
-     * @param array<string, string> $labels
+     * Translates the map's texts.
+     *
+     * @param array<string, string> $labels Text by key: 'map' (said after the label: "map"),
+     *     'places' (the list's heading), 'show' (its buttons: "Show on map"), 'more' ("More about
+     *     {name}"), 'keys' (how to use the map with the keyboard), 'zoomIn', 'zoomOut', 'close',
+     *     'noscript' (shown without JavaScript).
+     * @throws InvalidArgumentException When a key is unknown.
      */
     public function labels(array $labels): self
     {

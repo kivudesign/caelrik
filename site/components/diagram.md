@@ -131,6 +131,29 @@ The steps are placed in ranks: each step comes after every step that leads to it
 
 Very large graphs are easier to read split into several diagrams.
 
+## Methods
+
+| Method | Default | Use |
+|---|---|---|
+| `Diagram::make($id)` | an id of its own | The element's `id`. |
+| `label($label)` | **required** | The caption, and the drawing's name. |
+| `node($id, $text, $shape = 'box', $color = null, $url = null)` | **one step at least** | A step. `$id` is unique and names it in arrows. `$shape`: `box`, `terminal` or `decision`. `$color`: `primary`, `secondary`, `success`, `danger`, `warning`, `info` or `dark`, or `null` for the page's colors. `$url` makes it a link. |
+| `edge($from, $to, $label = null)` | none | An arrow between two steps' ids, with an optional label ("Yes"). Both steps must exist; a step cannot lead to itself. |
+| `nodes($nodes)`, `edges($edges)` | | Steps and arrows from arrays with the same keys: `id`, `text`, `shape`, `color`, `url`; `from`, `to`, `label`. |
+| `fromRows($rows, $id = 'id', $text = 'text', $next = 'next', $shape = 'shape', $color = 'color', $url = null)` | | Steps and arrows from rows: each argument names the row's field. See [From data](#from-data). |
+| `direction($direction)` | `down` | `down` or `right`. |
+| `state($current = null, $done = [])` | none | The current step's id and the ids of the steps done. |
+| `url($url)`, `refresh($seconds)` | none | Follows an endpoint, again every `$seconds` (1 or more). See [State and live data](#state-and-live-data). |
+| `selectable($selectable = true)` | off | Steps without a URL can be chosen: each choice sends `caelrik:select` with `{id, text}`. |
+| `updateUrl($url, $method = 'PATCH')` | none | A Change form for each step, sent to `$url` (`{id}` is the step's id) with `PATCH`, `PUT` or `POST`. |
+| `createUrl($url)` | none | An Add a step button, whose form is sent to `$url`. |
+| `deleteUrl($url, $method = 'DELETE')` | none | A Delete button in the Change form, sent with `DELETE` or `POST`. Needs `updateUrl()`. |
+| `csrf($token, $field = '_token', $header = 'X-CSRF-TOKEN')` | none | The CSRF token, in each form and in the requests' header. |
+| `stepChange($input, $id = null)`, `newStep($input)` | | Read and check a Change or Add form on the server: see [Editing](#editing). |
+| `labels($labels)` | English | Translates the texts; `Diagram::LABELS` lists every key with its English text. |
+
+A diagram without a label or a step, or with an arrow to an unknown step, throws a `LogicException` when it renders. An unknown shape, color or direction, or an empty or repeated step id, throws an `InvalidArgumentException`.
+
 ## Accessibility
 
 - **The drawing is an image** named by its caption ("Sign-up. The steps are written as text below.").

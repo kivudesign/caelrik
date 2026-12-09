@@ -52,6 +52,34 @@ A list with 1 to 6 columns on large screens, two on tablets and one on phones. S
 - **`heading('This month', level: 2)`** shows a heading (h2 to h6) before the list, and the heading names it.
 - **`label('This month')`** names it for screen readers only, when the page already says what the stats are.
 
+## Methods
+
+### Stat
+
+| Method | Default | Use |
+|---|---|---|
+| `Stat::make($id)` | an id of its own | The tile's `id`; its sparkline's is `{id}-sparkline`. |
+| `label($label)` | **required** | What the figure is ("Revenue"), above it. |
+| `value($value, $inline = false)` | none | The figure: a string as it is (`'$12,400'`), or a number written with thousands separators and up to 2 decimals. `inline: true` puts it on the label's row. |
+| `trend($change, $text = '', $suffix = '%')` | none | The change against a previous period: `12.5` for +12.5%, negative for a fall. `$text` says what it compares with ("vs last month"), `$suffix` its unit (`''` for a count, `' pts'` for points). |
+| `goodWhen($direction)` | `'up'` | `'up'`: a rise is green. `'down'`: a fall is green (costs, churn, waiting times). |
+| `sparkline($values, $bar = false, $inline = false)` | none | Two or more numbers, oldest first: an area, or bars with `bar: true`. `inline: true` puts it beside the text. |
+| `color($color)` | `primary` | The sparkline's and the icon's color: `primary`, `secondary`, `success`, `danger`, `warning`, `info` or `dark`. |
+| `icon($icon)` | none | An icon before the label: a [Bootstrap icon](../guide/icons)'s name, an `Icon`, or HTML you trust. |
+| `description($description)` | none | A short text under the figure. |
+| `link($url)` | none | Makes the label a link covering the tile: a relative, `http` or `https` URL (others are left out). |
+| `labels($labels)` | English | Translates `up`, `down`, `flat` and `sparkline` (the sparkline's name, with `{label}`, `{count}`, `{first}`, `{last}`, `{min}`, `{max}`). |
+
+### Stats
+
+| Method | Default | Use |
+|---|---|---|
+| `Stats::make($id)` | an id of its own | The list's `id`. |
+| `add(...$stats)` | **at least one** | Adds `Stat` tiles, in order. |
+| `columns($columns)` | `4` | Stats per row on large screens: 1 to 6. Two on tablets, one on phones. |
+| `heading($heading, $level = 2)` | none | A visible heading before the list, which names it: h2 to h6. |
+| `label($label)` | none | Names the list for screen readers only. |
+
 ## Dashboard widgets
 
 A dashboard is a [tile layout](./tilelayout) whose tiles hold any component: a `Chart`, a `Grid`, a `Stat`, a `RecordView`.

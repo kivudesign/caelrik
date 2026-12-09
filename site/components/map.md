@@ -25,6 +25,23 @@ Map::make('offices')
 - **`tiles($url, $attribution, $attributionUrl, $maxZoom)`**: another tile server, with the attribution its licence asks for. OpenStreetMap's tiles are the default; read its [tile usage policy](https://operations.osmfoundation.org/policies/tiles/) before heavy use, or use your own server or a provider.
 - **`labels()`** translates the texts (`map`, `places`, `show`, `more`, `keys`, `zoomIn`, `zoomOut`, `close`, `noscript`).
 
+## Methods
+
+| Method | Default | Use |
+|---|---|---|
+| `Map::make($id)` | an id of its own | The element's `id`. |
+| `label($label)` | **required** | The map's name ("Our offices"), said as "Our offices, map", and its list's. |
+| `marker($lat, $lng, $name, $description = null, $url = null, $color = 'primary')` | a center or **a marker** | A place. `$lat` is -90 to 90, `$lng` -180 to 180. `$name` is required; `$description` is a line of text; `$url` (relative, `http` or `https`) is the "More about…" link. Call it once per place. |
+| `center($lat, $lng, $zoom = null)` | fits the markers | Where the map opens, instead of fitting its markers. |
+| `zoom($zoom)` | `13` | 0 (the world) to 20 (a building), with `center()` or a single marker. With several markers and no center, the map fits them. |
+| `size($size)` | `md` | The height: `sm` (15rem), `md` (22.5rem) or `lg` (30rem). |
+| `scrollZoom($scrollZoom = true)` | off | Zooms with the mouse wheel. |
+| `places($places = true)` | shown | The list of places under the map; `places(false)` hides it. |
+| `tiles($url, $attribution, $attributionUrl = null, $maxZoom = 19)` | OpenStreetMap | Another tile server: a URL with `{z}`, `{x}` and `{y}`, and the credit its licence asks for. |
+| `labels($labels)` | English | Translates `map`, `places`, `show`, `more` (with `{name}`), `keys`, `zoomIn`, `zoomOut`, `close`, `noscript`. |
+
+Marker colors are `primary`, `secondary`, `success`, `danger`, `warning`, `info` and `dark`. A coordinate out of range, an empty name or an unknown color throws an `InvalidArgumentException`; a map without a label, or without a center or a marker, throws a `LogicException` when it renders.
+
 ## Accessibility
 
 - **The list of places is the text alternative**: every name, description and link is written under the map, and works without JavaScript. Its "Show on map" buttons bring the marker into view, open its popup and move focus to the marker.

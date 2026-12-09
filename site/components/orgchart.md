@@ -113,6 +113,29 @@ $change = $chart->personChange($_POST, $id);  // PersonChange: name, title, pare
 
 The plain PHP example in the repository shows a company kept in the session four ways: a simple chart, a chart with a search and controls, a chart whose teams are loaded when opened, and an editable chart. The endpoints are in `examples/plain/orgchart.php`, the page in `examples/plain/pages/orgchart.php`. Run `php -S localhost:8000 examples/plain/index.php` and open `/org-chart`. This site has no server to save changes, so its demo has no editing.
 
+## Methods
+
+| Method | Default | Use |
+|---|---|---|
+| `OrgChart::make($id)` | an id of its own | The element's `id`. |
+| `label($label)` | **required** | The chart's name: its region and its top list. |
+| `node($id, $name, $title = null, $parent = null, $image = null, $url = null, $teamSize = null)` | **one person at least** | A person. `$id` is unique; `$parent` is their manager's id, `null` at the top. `$image` is a picture's URL (initials without one), `$url` links their name. `$teamSize`: see [Teams loaded when opened](#teams-loaded-when-opened). |
+| `fromRows($rows, $id = 'id', $parent = 'parent_id', $name = 'name', $title = 'title', $image = null, $url = null, $teamSize = null)` | | People from rows (arrays or objects): each argument names the row's field. |
+| `collapsible($collapsible = true)` | off | A button on each manager shows or hides their team. |
+| `expandLevels($levels)` | all | Levels open at first: 1 (the top people) or more. |
+| `search($search = true)` | off | A field that finds people by name or job title. |
+| `controls($controls = true)` | off | Show or hide every team, and show one team only. |
+| `selectable($selectable = true)` | off | Choosing a person sends `caelrik:select` with `{id, name, title}`. |
+| `teamUrl($url)`, `team($managerId, $managerName = null)` | none | Teams loaded when opened (`{id}` is the manager's id), and the chart such an endpoint answers. |
+| `createUrl($url)` | none | An Add a person button, whose form is sent to `$url`. |
+| `updateUrl($url, $method = 'PATCH')` | none | A Change form for each person, sent to `$url` (`{id}` is the person's id) with `PATCH`, `PUT` or `POST`. |
+| `deleteUrl($url, $method = 'DELETE')` | none | A Remove button in the Change form, sent with `DELETE` or `POST`. Needs `updateUrl()`. |
+| `csrf($token, $field = '_token', $header = 'X-CSRF-TOKEN')` | none | The CSRF token, in each form and in the requests' header. |
+| `personChange($input, $id)`, `newPerson($input)` | | Read and check a Change or Add form on the server: see [Editing](#editing). |
+| `labels($labels)` | English | Translates the texts; `OrgChart::LABELS` lists every key with its English text. |
+
+A chart without a label or a person, or where someone reports to an unknown person, throws a `LogicException` when it renders. A repeated id or an empty name throws an `InvalidArgumentException`.
+
 ## Accessibility
 
 - **Nested lists** named by the chart's label: screen readers say how many people each team has and how deep they are ("list, 3 items, level 2"). Pictures are decorative, as the name is written next to them.
