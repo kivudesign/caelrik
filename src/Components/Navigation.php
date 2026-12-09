@@ -43,7 +43,9 @@ final class Navigation extends Component
     }
 
     /**
-     * The landmark's name, e.g. 'Main'. Name each navigation when a page has more than one.
+     * The landmark's name ("Main"). Name each navigation when a page has more than one.
+     *
+     * @param string $label The name.
      */
     public function label(string $label): self
     {
@@ -53,7 +55,13 @@ final class Navigation extends Component
     }
 
     /**
-     * A link. `$badge` is a short text after it, e.g. a count ('3').
+     * A link. The one whose URL is current() is marked as the current page.
+     *
+     * @param string $label Its text.
+     * @param string $url Its URL.
+     * @param string|null $badge A short text after it: a count ('3'); null for none.
+     * @param string|Stringable|null $icon Before the label: a Bootstrap icon's name ('house'), an Icon, HTML you
+     *     trust, or null for none.
      */
     public function item(string $label, string $url, ?string $badge = null, string|Stringable|null $icon = null): self
     {
@@ -63,9 +71,14 @@ final class Navigation extends Component
     }
 
     /**
-     * A group of links that opens and closes, e.g. a section's pages.
+     * A group of links that opens and closes: a section's pages. In a column, it is open when it
+     * holds the current page; in a horizontal bar, it drops down when chosen.
      *
-     * @param callable(Navigation): mixed $build
+     * @param string $label Its name, the button that opens it.
+     * @param callable(Navigation): mixed $build Adds its links: fn (Navigation $group) =>
+     *     $group->item('Users', '/users')->item('Roles', '/roles').
+     * @param string|Stringable|null $icon Before the label: a Bootstrap icon's name ('house'), an Icon, HTML you
+     *     trust, or null for none.
      */
     public function group(string $label, callable $build, string|Stringable|null $icon = null): self
     {
@@ -78,8 +91,10 @@ final class Navigation extends Component
 
     /**
      * A bar of links across the page (a site's menu), its groups opening below their names,
-     * instead of a column. With JavaScript, an open group closes with Escape, when another
-     * opens, and when focus or a click leaves it.
+     * instead of a column. With JavaScript, an open group closes with Escape, when another opens,
+     * and when focus or a click leaves it.
+     *
+     * @param bool $horizontal True for a bar.
      */
     public function horizontal(bool $horizontal = true): self
     {
@@ -89,7 +104,10 @@ final class Navigation extends Component
     }
 
     /**
-     * The current page's URL or path, e.g. $_SERVER['REQUEST_URI'] (its query is ignored).
+     * The current page, whose link is marked (aria-current="page").
+     *
+     * @param string|null $url Its URL or path: $_SERVER['REQUEST_URI'], $request->getPathInfo().
+     *     Its query is ignored.
      */
     public function current(?string $url): self
     {

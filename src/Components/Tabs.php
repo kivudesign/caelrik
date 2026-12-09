@@ -53,8 +53,16 @@ final class Tabs extends Component
     }
 
     /**
-     * @param string|Stringable|null $icon Before the label: a Bootstrap icon's name, an Icon,
-     *                                     or trusted HTML.
+     * A tab and its panel. Tabs needs one at least: render() throws an InvalidArgumentException
+     * without.
+     *
+     * @param string $id The tab's id: a letter, then letters, digits, - and _; unique. It is the
+     *     panel's id, and the URL hash with rememberInHash().
+     * @param string $label The tab's text.
+     * @param string|Stringable $content The panel: a text (escaped), or a component, Html::raw().
+     * @param string|Stringable|null $icon Before the label: a Bootstrap icon's name ('house'), an Icon, HTML you
+     *     trust, or null for none.
+     * @throws InvalidArgumentException When $id is invalid or taken.
      */
     public function tab(
         string $id,
@@ -76,7 +84,9 @@ final class Tabs extends Component
     }
 
     /**
-     * Initially selected tab (defaults to the first one).
+     * The tab selected first; the first one by default.
+     *
+     * @param string $id Its id. render() throws an InvalidArgumentException when no tab has it.
      */
     public function active(string $id): self
     {
@@ -86,7 +96,10 @@ final class Tabs extends Component
     }
 
     /**
-     * "tabs" (default), "pills" or "underline".
+     * The tabs' look.
+     *
+     * @param string $style tabs (the default), pills or underline.
+     * @throws InvalidArgumentException When $style is another.
      */
     public function style(string $style): self
     {
@@ -104,7 +117,9 @@ final class Tabs extends Component
     }
 
     /**
-     * Tabs share the full width, each as wide as its label needs.
+     * The tabs share the full width, each as wide as its label needs.
+     *
+     * @param bool $fill True to fill the width.
      */
     public function fill(bool $fill = true): self
     {
@@ -115,7 +130,9 @@ final class Tabs extends Component
     }
 
     /**
-     * Tabs share the full width, all as wide as each other.
+     * The tabs share the full width, all as wide as each other.
+     *
+     * @param bool $justified True to justify them.
      */
     public function justified(bool $justified = true): self
     {
@@ -126,8 +143,11 @@ final class Tabs extends Component
     }
 
     /**
-     * Where the tabs are in their row: "start" (default), "center" or "end". A vertical
-     * list, or tabs across the width, have no alignment.
+     * Where the tabs sit in their row. Vertical tabs, and tabs across the width, have no
+     * alignment.
+     *
+     * @param string $align start (the default), center or end.
+     * @throws InvalidArgumentException When $align is another.
      */
     public function align(string $align): self
     {
@@ -145,9 +165,10 @@ final class Tabs extends Component
     }
 
     /**
-     * The tabs in a column beside their panels (aria-orientation="vertical"): the arrow keys
-     * Up and Down move between them too. Where there is no room beside the column, the
-     * panels go under it.
+     * The tabs in a column beside their panels: the arrow keys Up and Down move between them too.
+     * Where there is no room beside the column, the panels go under it.
+     *
+     * @param bool $vertical True for a column.
      */
     public function vertical(bool $vertical = true): self
     {
@@ -157,7 +178,9 @@ final class Tabs extends Component
     }
 
     /**
-     * Keeps the selected tab in the URL hash (#profile), so links and reloads open it.
+     * Keeps the selected tab in the URL hash (#security), so links and reloads open it.
+     *
+     * @param bool $remember True to keep it.
      */
     public function rememberInHash(bool $remember = true): self
     {
@@ -167,7 +190,9 @@ final class Tabs extends Component
     }
 
     /**
-     * Accessible name of the tab list (aria-label), e.g. "Account settings".
+     * The tab list's accessible name ("Account settings").
+     *
+     * @param string $label The name.
      */
     public function label(string $label): self
     {

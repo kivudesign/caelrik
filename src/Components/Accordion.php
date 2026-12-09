@@ -36,7 +36,11 @@ final class Accordion extends Component
     }
 
     /**
-     * A panel: its heading, and its content (a component or Html::raw(); a string is text).
+     * Adds a panel. An accordion needs one at least: render() throws a LogicException without.
+     *
+     * @param string $title Its heading, which holds the button that opens it.
+     * @param string|Stringable $content A component, or Html::raw(); a string is escaped text.
+     * @param bool $open True: open at first.
      */
     public function panel(string $title, string|Stringable $content, bool $open = false): self
     {
@@ -46,7 +50,9 @@ final class Accordion extends Component
     }
 
     /**
-     * Panels open and close on their own; by default, opening one closes the others.
+     * Lets panels open and close on their own; by default, opening one closes the others.
+     *
+     * @param bool $multiple True to let several be open.
      */
     public function multiple(bool $multiple = true): self
     {
@@ -56,7 +62,10 @@ final class Accordion extends Component
     }
 
     /**
-     * The headings' level, 2 to 6: one below the heading above the accordion.
+     * The headings' level.
+     *
+     * @param int $level 2 to 6; 3 by default: one below the heading above the accordion.
+     * @throws InvalidArgumentException When $level is outside 2 to 6.
      */
     public function headingLevel(int $level): self
     {

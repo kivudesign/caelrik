@@ -16,14 +16,17 @@ MenuButton::make('export')->label('Export')
     ->action(Action::request('email', 'E-mail me the list', '/members/email')->csrf($token));
 ```
 
-| Method | Use |
-|---|---|
-| `label($label)` | The button's text. |
-| `link($label, $url, $disabled = false)` | A link. A disabled one is shown, and cannot be chosen. |
-| `action(Action $action)` | An [action](./actions): a link, or a request with its confirmation or its form. |
-| `divider()` | A line between groups of items. |
-| `variant('secondary', $solid = false)`, `small()` | The button's color and size. |
-| `align('start' \| 'end')` | The menu's left edge under the button's, or right edges aligned. |
+| Method | Default | Use |
+|---|---|---|
+| `MenuButton::make($id)` | an id of its own | The element's `id`. |
+| `label($label)` | **required** | The button's text. |
+| `icon($icon)` | none | An icon before the label: a [Bootstrap icon](../guide/icons)'s name, an `Icon`, or HTML you trust. |
+| `link($label, $url, $disabled = false, $icon = null)` | **one item at least** | A link. A disabled one is shown, and cannot be chosen. |
+| `action($action)` | | An [action](./actions): a link, or a request with its confirmation or its form. |
+| `divider()` | | A line between groups of items. |
+| `variant($variant, $solid = false)` | `secondary`, outlined | The button's color: `primary`, `secondary`, `success`, `danger`, `warning`, `info`, `light` or `dark`; `solid: true` fills it. |
+| `small($small = true)` | off | A small button. |
+| `align($align)` | `start` | `start`: the menu's left edge under the button's; `end`: right edges aligned. |
 
 **From the keyboard**: Enter, Space or Down open the menu on its first item, Up on its last. Down, Up, Home, End and a letter move between items; Enter and Space choose; Escape closes and returns focus to the button, and Tab closes. Choosing an action gives focus back to the button first, so its confirmation returns focus there.
 
@@ -41,6 +44,13 @@ SplitButton::make('save')
 
 The main action is any `Action`; the arrow beside it is a menu button named "More options" (`labels(['more' => ...])`), with the same items and keys as a `MenuButton`.
 
+| Method | Default | Use |
+|---|---|---|
+| `main($action)` | **required** | The main `Action`: the button's own click. |
+| `link()`, `action()`, `divider()` | **one item at least** | The arrow's menu items, as a `MenuButton`'s. |
+| `variant($variant, $solid = false)` | `secondary`, outlined | The arrow's color: give it the main action's. |
+| `labels($labels)` | English | Translates `more`: `'More options'`. |
+
 ## Toolbar
 
 ```php
@@ -51,6 +61,12 @@ Toolbar::make('member-tools')->label('Member')
 ```
 
 A named row of controls (`role="toolbar"`): components, or `Html::raw()` for your own. It is one tab stop: Left, Right, Home and End move between its controls, while a field keeps its own Left and Right, and a menu button its own keys.
+
+| Method | Default | Use |
+|---|---|---|
+| `label($label)` | **required** | The toolbar's accessible name ("Member"). |
+| `add(...$items)` | | Controls: components (`Action`, `MenuButton`, `SplitButton`…) or `Html::raw()`; a string is escaped. |
+| `separator()` | | A line between groups of controls. |
 
 ## ContextMenu
 
@@ -65,6 +81,14 @@ ContextMenu::make('file-menu')->for('#files [data-id]')->label('File actions')
 - **`{field}`** in its links, texts, URLs and confirmations takes the element's `data-field` value: `data-id="7"` fills `{id}`. Values are URL-encoded in URLs and escaped in texts.
 - **Escape** closes it and returns focus to the element.
 - **A context menu is a shortcut.** Offer the same actions another way too, a row's buttons or a `MenuButton`, for users who never right-click and on touch screens. Actions that open a form are not supported here.
+
+| Method | Default | Use |
+|---|---|---|
+| `for($selector)` | **required** | A CSS selector for the elements it opens on: `'#files [data-id]'`. |
+| `label($label)` | `'Actions'` | The menu's accessible name. |
+| `link($label, $url, $icon = null)` | **one item at least** | A link; `{field}` takes the element's `data-field`. |
+| `action($action)` | | An `Action::link()` or `Action::request()`, with its confirmation. Not one with a form. |
+| `divider()` | | A line between groups of items. |
 
 ## A horizontal navigation
 

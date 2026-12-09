@@ -23,14 +23,17 @@ echo AdminLayout::make('app')
 - **Without JavaScript**, the sidebar is shown above the content on small screens.
 - **A skip link** is the page's first tab stop; it moves focus to the main content.
 
-| Method | Use |
-|---|---|
-| `brand($name, $url = null, $logo = null)` | The application's name, a link home, after its logo (an image URL, shown 2rem high). |
-| `navigation(Navigation)`, `userMenu(UserMenu)`, `breadcrumb(Breadcrumb)` | The parts below. |
-| `title($title)` | The page's `h1`, under the breadcrumb. |
-| `appBar(...$items)` | More in the app bar, before the user menu: components or `Html::raw()`. |
-| `content($content)` | The page: components or `Html::raw()`. |
-| `labels([...])` | Translates `skip`, `openNavigation`, `navigation` and `close`. |
+| Method | Default | Use |
+|---|---|---|
+| `AdminLayout::make($id)` | an id of its own | The layout's `id`. |
+| `brand($name, $url = null, $logo = null)` | none | The application's name, a link to `$url` (home), after its logo: an image URL, shown 2rem high. |
+| `navigation($navigation)` | none | The side `Navigation`: a column on wide screens, a drawer on small ones. |
+| `userMenu($userMenu)` | none | The signed-in user's `UserMenu`, at the end of the app bar. |
+| `breadcrumb($breadcrumb)` | none | The `Breadcrumb` above the title. |
+| `title($title)` | none | The page's `h1`, under the breadcrumb. |
+| `appBar(...$items)` | none | More in the app bar, before the user menu: components or `Html::raw()`. |
+| `content($content)` | | The page: components or `Html::raw()`; a string is escaped. |
+| `labels($labels)` | English | Translates `skip`, `openNavigation`, `navigation` and `close`. |
 
 ## Navigation
 
@@ -49,6 +52,14 @@ $navigation = Navigation::make('main')->label('Main')
 - **Name each navigation** with `label()` when a page has more than one.
 - **`horizontal()`** makes it a bar across the page, a site's menu: its groups drop down below their names, closed at first, and close with Escape, when another opens, or when focus or a click leaves.
 
+| Method | Default | Use |
+|---|---|---|
+| `label($label)` | none | The landmark's name ("Main"). |
+| `item($label, $url, $badge = null, $icon = null)` | **one link at least** | A link. `$badge` is a short text after it (a count); `$icon` is a [Bootstrap icon](../guide/icons)'s name, an `Icon`, or HTML you trust. |
+| `group($label, $build, $icon = null)` | | A group that opens and closes: `$build` adds its links, `fn (Navigation $group) => $group->item(...)`. |
+| `current($url)` | none | The current page's URL or path: `$_SERVER['REQUEST_URI']`. |
+| `horizontal($horizontal = true)` | column | A bar across the page instead of a column. |
+
 ## Breadcrumb
 
 ```php
@@ -56,6 +67,11 @@ $breadcrumb = Breadcrumb::make()->item('Home', '/')->item('Members', '/members')
 ```
 
 A navigation landmark named "Breadcrumb" (`label()` translates it) with an ordered list. The last item is the current page: `aria-current="page"`, and not a link.
+
+| Method | Default | Use |
+|---|---|---|
+| `label($label)` | `'Breadcrumb'` | The landmark's name. |
+| `item($label, $url = null, $icon = null)` | | A step; the last is the current page, not linked. `$icon` is a [Bootstrap icon](../guide/icons)'s name, an `Icon`, or HTML you trust. |
 
 ## UserMenu
 
@@ -70,6 +86,13 @@ $userMenu = UserMenu::make('account')
 - **A disclosure** (`<details>`), not an ARIA menu: it opens without JavaScript, and its links are read and reached as links. With JavaScript, Escape closes it and returns focus to its button, and it closes when focus or a click leaves it.
 - **The picture**: a relative, `http` or `https` URL, or the user's initials. It is decorative: the user's name is the button's text (hidden on phones, still read).
 - **Actions** such as Sign out are [request actions](./actions): a form that posts, with a confirmation if you want one.
+
+| Method | Default | Use |
+|---|---|---|
+| `user($name, $detail = null, $avatar = null)` | **required** | The user: their name (the button), a line under it in the menu (an e-mail), their picture's URL. |
+| `link($label, $url, $icon = null)` | | A link in the menu. `$icon` is a [Bootstrap icon](../guide/icons)'s name, an `Icon`, or HTML you trust. |
+| `action($action)` | | An [action](./actions): Sign out is `Action::request('logout', 'Sign out', '/logout')`. |
+| `divider()` | | A line between groups of items. |
 
 ## Accessibility
 

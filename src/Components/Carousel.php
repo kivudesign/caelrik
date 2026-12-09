@@ -71,7 +71,9 @@ final class Carousel extends Component
     }
 
     /**
-     * Names the carousel ("Highlights, carousel").
+     * Names the carousel: screen readers say "Highlights, carousel".
+     *
+     * @param string $label The name.
      */
     public function label(string $label): self
     {
@@ -81,8 +83,11 @@ final class Carousel extends Component
     }
 
     /**
-     * Adds a slide: text (escaped) or HTML (a component, Html::raw()). The label names the
-     * slide and its button ("Spring sale"); "2 of 5" and "Slide 2" otherwise.
+     * Adds a slide. A carousel needs one at least: render() throws a LogicException without.
+     *
+     * @param string|Stringable $content A text (escaped), or HTML: a component, Html::raw().
+     * @param string|null $label Names the slide and its button ("Spring sale"); "2 of 5" and "Slide
+     *     2" otherwise.
      */
     public function slide(string|Stringable $content, ?string $label = null): self
     {
@@ -92,8 +97,14 @@ final class Carousel extends Component
     }
 
     /**
-     * Adds a picture slide, cropped to the carousel's ratio. The alternative text describes
-     * the picture; the caption is shown under it.
+     * Adds a picture slide, cropped to the carousel's ratio(). Pictures after the first load
+     * lazily.
+     *
+     * @param string $src The picture: a relative, http or https URL.
+     * @param string $alt Its alternative text: what it shows.
+     * @param string|null $caption A caption under it.
+     * @param string|null $label Names the slide and its button.
+     * @throws InvalidArgumentException When $src is not relative, http or https.
      */
     public function image(string $src, string $alt, ?string $caption = null, ?string $label = null): self
     {
@@ -119,7 +130,12 @@ final class Carousel extends Component
     }
 
     /**
-     * Shows the next slide every $seconds (2 to 60), with a Stop button; 0 turns it off.
+     * Shows the next slide every $seconds, with a Stop button first. Rotation pauses while the
+     * pointer or focus is in the carousel, stops once the user picks a slide, and does not start for
+     * users who prefer reduced motion.
+     *
+     * @param int $seconds 2 to 60; 5 when called without it; 0 (the default) turns it off.
+     * @throws InvalidArgumentException When $seconds is not 0 or 2 to 60.
      */
     public function autoplay(int $seconds = 5): self
     {
@@ -132,7 +148,10 @@ final class Carousel extends Component
     }
 
     /**
-     * After the last slide comes the first (true by default); otherwise the buttons stop at the ends.
+     * After the last slide comes the first (the default). Otherwise Previous and Next stop at
+     * the ends, and rotation stops at the last slide.
+     *
+     * @param bool $loop False to stop at the ends.
      */
     public function loop(bool $loop = true): self
     {
@@ -142,7 +161,9 @@ final class Carousel extends Component
     }
 
     /**
-     * A button per slide (true by default).
+     * A button per slide, under them (the default).
+     *
+     * @param bool $picker False to leave them out.
      */
     public function picker(bool $picker = true): self
     {
@@ -152,7 +173,10 @@ final class Carousel extends Component
     }
 
     /**
-     * The pictures' shape: 16x9 (default), 4x3, 3x2, 21x9 or 1x1.
+     * The shape picture slides are cropped to.
+     *
+     * @param string $ratio 16x9 (the default), 4x3, 3x2, 21x9 or 1x1.
+     * @throws InvalidArgumentException When $ratio is another.
      */
     public function ratio(string $ratio): self
     {
@@ -165,7 +189,12 @@ final class Carousel extends Component
     }
 
     /**
-     * @param array<string, string> $labels
+     * Translates the buttons and slide names: 'previous', 'next', 'start', 'stop', 'slides' (the
+     * picker's name), 'slide' ("{index} of {count}", a slide's name) and 'show' ("Slide {index}", a
+     * picker button's name).
+     *
+     * @param array<string, string> $labels Text by key.
+     * @throws InvalidArgumentException When a key is unknown.
      */
     public function labels(array $labels): self
     {

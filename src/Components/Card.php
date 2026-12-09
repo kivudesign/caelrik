@@ -53,6 +53,13 @@ final class Card extends Component
         return 'card';
     }
 
+    /**
+     * The card's title, as a heading.
+     *
+     * @param string $title The title.
+     * @param int $level Its heading level: 2 to 6; 3 by default.
+     * @throws InvalidArgumentException When $level is outside 2 to 6.
+     */
     public function title(string $title, int $level = 3): self
     {
         if ($level < 2 || $level > 6) {
@@ -64,6 +71,11 @@ final class Card extends Component
         return $this;
     }
 
+    /**
+     * A line under the title, muted.
+     *
+     * @param string|null $subtitle The text; null for none.
+     */
     public function subtitle(?string $subtitle): self
     {
         $this->subtitle = $subtitle;
@@ -73,6 +85,8 @@ final class Card extends Component
 
     /**
      * A paragraph of text under the title.
+     *
+     * @param string|null $text The text, escaped; null for none.
      */
     public function text(?string $text): self
     {
@@ -82,7 +96,9 @@ final class Card extends Component
     }
 
     /**
-     * Content under the text: a component (a chart, a list) or Html::raw(); a string is text.
+     * Content under the text: a chart, a list, a form.
+     *
+     * @param string|Stringable|null $body A component, or Html::raw(); a string is escaped text.
      */
     public function body(string|Stringable|null $body): self
     {
@@ -92,8 +108,10 @@ final class Card extends Component
     }
 
     /**
-     * A picture on top: relative, http or https (others are left out). `$alt` describes it;
-     * empty, it is decorative.
+     * A picture at the top of the card.
+     *
+     * @param string|null $url A relative, http or https URL; any other is left out; null for none.
+     * @param string $alt What it shows; empty (the default) when it is decorative.
      */
     public function image(?string $url, string $alt = ''): self
     {
@@ -104,7 +122,9 @@ final class Card extends Component
     }
 
     /**
-     * Makes the title a link, its click area covering the card.
+     * Makes the title a link, whose click area covers the card. Actions keep their own clicks.
+     *
+     * @param string|null $url A relative, http or https URL; any other is left out; null for none.
      */
     public function link(?string $url): self
     {
@@ -113,6 +133,11 @@ final class Card extends Component
         return $this;
     }
 
+    /**
+     * Buttons and links at the bottom of the card, above the link's area.
+     *
+     * @param Action ...$actions The actions, in order.
+     */
     public function actions(Action ...$actions): self
     {
         array_push($this->actions, ...$actions);
@@ -121,9 +146,14 @@ final class Card extends Component
     }
 
     /**
-     * Puts the title and subtitle in a header box at the top of the card. `$color` tints it
-     * softly (Bootstrap's subtle background and emphasis text), or fills it with `$solid`;
-     * both keep 4.5:1 contrast in light and dark mode.
+     * Puts the title and subtitle in a header box at the top of the card. Needs a title():
+     * render() throws an InvalidArgumentException without.
+     *
+     * @param string|null $color Tints it: primary, secondary, success, danger, warning, info or dark;
+     *     null for the page's colors.
+     * @param bool $solid False (the default): a soft tint (Bootstrap's subtle background and
+     *     emphasis text). True: filled with the color. Both keep a 4.5:1 contrast.
+     * @throws InvalidArgumentException When $color is unknown.
      */
     public function header(?string $color = null, bool $solid = false): self
     {
@@ -135,8 +165,12 @@ final class Card extends Component
     }
 
     /**
-     * A footer under the card's body: text, or a component or Html::raw(). `$color` and
-     * `$solid` tint it as header() does.
+     * A footer under the card's body.
+     *
+     * @param string|Stringable|null $footer A text, a component or Html::raw(); null for none.
+     * @param string|null $color Tints it, as header() does.
+     * @param bool $solid True: filled with the color.
+     * @throws InvalidArgumentException When $color is unknown.
      */
     public function footer(string|Stringable|null $footer, ?string $color = null, bool $solid = false): self
     {
@@ -149,6 +183,10 @@ final class Card extends Component
 
     /**
      * The card's border in a color, e.g. with a header of the same color.
+     *
+     * @param string|null $color primary, secondary, success, danger, warning, info or dark; null for
+     *     the page's.
+     * @throws InvalidArgumentException When $color is unknown.
      */
     public function border(?string $color): self
     {

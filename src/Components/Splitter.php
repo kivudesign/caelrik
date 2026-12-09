@@ -41,7 +41,11 @@ final class Splitter extends Component
     }
 
     /**
-     * 'horizontal': panes side by side; 'vertical': one above the other.
+     * How the panes are laid out.
+     *
+     * @param string $orientation horizontal (the default: side by side) or vertical (one above the
+     *     other).
+     * @throws InvalidArgumentException When $orientation is another.
      */
     public function orientation(string $orientation): self
     {
@@ -54,8 +58,16 @@ final class Splitter extends Component
     }
 
     /**
-     * A pane: its content, its size and limits in percent of the splitter, and its name (the
-     * divider after it is named after it). A pane without a size shares what is left.
+     * Adds a pane. A splitter needs two at least: render() throws a LogicException otherwise.
+     * Between two panes is a divider the user drags, or moves with the arrow keys.
+     *
+     * @param string|Stringable $content A component, or Html::raw(); a string is escaped text.
+     * @param float|null $size Its size, in percent of the splitter; null shares what is left.
+     * @param float $min The smallest it can be made, in percent: 10 by default.
+     * @param float $max The largest, in percent: 90 by default.
+     * @param string $label Its name: the divider after it is "Resize {label}".
+     * @throws InvalidArgumentException When $size is not between $min and $max, or they are outside
+     *     0 to 100.
      */
     public function pane(
         string|Stringable $content,
@@ -74,6 +86,8 @@ final class Splitter extends Component
 
     /**
      * Keeps the user's sizes in the browser (localStorage), per splitter id.
+     *
+     * @param bool $remember True to keep them.
      */
     public function remember(bool $remember = true): self
     {
@@ -83,7 +97,10 @@ final class Splitter extends Component
     }
 
     /**
-     * @param array<string, string> $labels
+     * Translates the dividers' name.
+     *
+     * @param array<string, string> $labels 'resize': "Resize {pane}" by default.
+     * @throws InvalidArgumentException When a key is unknown.
      */
     public function labels(array $labels): self
     {

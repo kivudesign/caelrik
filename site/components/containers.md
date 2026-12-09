@@ -87,3 +87,42 @@ Splitter::make('mail')
 - **Pointer**: drag the divider with a mouse, pen or finger. Its target is 24px wide.
 - **The splitter fires `caelrik:resize`** with the panes' sizes.
 - **No inline styles**: sizes are set from JavaScript, so pages keep a strict Content Security Policy. Without JavaScript the panes share the space and the dividers are hidden.
+
+## Methods
+
+Contents (`$content`, `body()`, `footer()`) are a component or `Html::raw()`; a string is escaped text. Colors are `primary`, `secondary`, `success`, `danger`, `warning`, `info` and `dark`.
+
+### Accordion
+
+| Method | Default | Use |
+|---|---|---|
+| `Accordion::make($id)` | an id of its own | The element's `id`. |
+| `panel($title, $content, $open = false)` | **one panel at least** | A panel: its heading, its content, and whether it is open at first. |
+| `multiple($multiple = true)` | off | Panels open and close on their own; by default, opening one closes the others. |
+| `headingLevel($level)` | `3` | The headings' level: 2 to 6. |
+
+### Card
+
+| Method | Default | Use |
+|---|---|---|
+| `Card::make($id)` | an id of its own | The element's `id`. |
+| `title($title, $level = 3)` | none | The title, a heading of level 2 to 6. |
+| `subtitle($subtitle)` | none | A muted line under the title. |
+| `text($text)` | none | A paragraph under the title. |
+| `body($body)` | none | Content under the text: a chart, a list, a form. |
+| `image($url, $alt = '')` | none | A picture on top: relative, `http` or `https`. Empty `$alt`: decorative. |
+| `link($url)` | none | Makes the title a link covering the card. |
+| `actions(...$actions)` | none | `Action` buttons and links at the bottom. |
+| `header($color = null, $solid = false)` | off | The title and subtitle in a header box, tinted or filled. Needs `title()`. |
+| `footer($footer, $color = null, $solid = false)` | none | A footer, tinted or filled. |
+| `border($color)` | the page's | The border's color. |
+
+### Splitter
+
+| Method | Default | Use |
+|---|---|---|
+| `Splitter::make($id)` | an id of its own | The element's `id`: `remember()` saves per id. |
+| `pane($content, $size = null, $min = 10, $max = 90, $label = '')` | **two panes at least** | A pane. Sizes are percentages of the splitter; without `$size`, panes share what is left. `$label` names the divider after it. |
+| `orientation($orientation)` | `horizontal` | `horizontal` (side by side) or `vertical`. |
+| `remember($remember = true)` | off | Keeps the user's sizes in the browser. |
+| `labels($labels)` | English | Translates `resize`: `'Resize {pane}'`. |

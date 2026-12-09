@@ -42,6 +42,11 @@ final class MenuButton extends Component
         return 'menubutton';
     }
 
+    /**
+     * The button's text. Required, with items: render() throws a LogicException otherwise.
+     *
+     * @param string $label The text ("Export").
+     */
     public function label(string $label): self
     {
         $this->label = $label;
@@ -50,7 +55,10 @@ final class MenuButton extends Component
     }
 
     /**
-     * An icon before the label: a Bootstrap icon's name ('download'), an Icon, or trusted HTML.
+     * An icon before the label.
+     *
+     * @param string|Stringable|null $icon a Bootstrap icon's name ('house'), an Icon, HTML you
+     *     trust, or null for none.
      */
     public function icon(string|Stringable|null $icon): self
     {
@@ -61,6 +69,11 @@ final class MenuButton extends Component
 
     /**
      * The button's color, outlined unless solid.
+     *
+     * @param string $variant secondary (the default), primary, success, danger, warning, info, light
+     *     or dark.
+     * @param bool $solid True: a filled button.
+     * @throws InvalidArgumentException When $variant is unknown.
      */
     public function variant(string $variant, bool $solid = false): self
     {
@@ -73,6 +86,11 @@ final class MenuButton extends Component
         return $this;
     }
 
+    /**
+     * A small button, for toolbars and table rows.
+     *
+     * @param bool $small True for a small one.
+     */
     public function small(bool $small = true): self
     {
         $this->small = $small;
@@ -81,7 +99,11 @@ final class MenuButton extends Component
     }
 
     /**
-     * 'start' (the menu's left edge under the button's) or 'end' (right edges aligned).
+     * How the menu lines up with the button.
+     *
+     * @param string $align start (the default: the menu's left edge under the button's) or end
+     *     (their right edges aligned).
+     * @throws InvalidArgumentException When $align is another.
      */
     public function align(string $align): self
     {
