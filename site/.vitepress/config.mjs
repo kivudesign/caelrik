@@ -12,6 +12,50 @@ const reference = existsSync(referenceFile) ? JSON.parse(readFileSync(referenceF
 // links are relative to the repository root. Root documents are linked to their page on
 // this site, other paths (theme/presets/, tests/…) to GitHub.
 const REPOSITORY = 'https://github.com/kivudesign/caelrik';
+
+// The guide's sidebar: start, set up, use, test, and the project's history and plans.
+const guide = [
+  {
+    text: 'Introduction',
+    items: [
+      { text: 'Getting started', link: '/guide/getting-started' },
+      { text: 'How it works', link: '/guide/how-it-works' },
+    ],
+  },
+  {
+    text: 'Setup',
+    items: [
+      { text: 'Plain PHP', link: '/guide/plain-php' },
+      { text: 'Laravel', link: '/guide/laravel' },
+      { text: 'Symfony', link: '/guide/symfony' },
+      { text: 'Content Security Policy', link: '/guide/csp' },
+    ],
+  },
+  {
+    text: 'Working with Caelrik',
+    items: [
+      { text: 'Data endpoints', link: '/guide/data' },
+      { text: 'Icons', link: '/guide/icons' },
+      { text: 'Theming', link: '/guides/theming' },
+      { text: 'Accessibility', link: '/guides/accessibility' },
+      { text: 'Security', link: '/guides/security' },
+    ],
+  },
+  {
+    text: 'Testing',
+    items: [
+      { text: 'Testing Caelrik', link: '/guides/testing' },
+      { text: 'Testing an integration', link: '/guides/integration-testing' },
+    ],
+  },
+  {
+    text: 'Project',
+    items: [
+      { text: 'Roadmap', link: '/guides/roadmap' },
+      { text: 'Changelog', link: '/guides/changelog' },
+    ],
+  },
+];
 const ROOT_PAGES = {
   'THEMING.md': '/guides/theming',
   'ACCESSIBILITY.md': '/guides/accessibility',
@@ -81,29 +125,16 @@ export default defineConfig({
   themeConfig: {
     logo: '/logo.svg',
     nav: [
-      { text: 'Guide', link: '/guide/getting-started', activeMatch: '/guide/' },
+      // One guide: its pages are under /guide/ and, for those that include a repository file
+      // (THEMING.md…) or the changelog, under /guides/. Both show the same sidebar.
+      { text: 'Guide', link: '/guide/getting-started', activeMatch: '^/guides?/' },
       { text: 'Components', link: '/components/', activeMatch: '/components/' },
-      { text: 'Guides', link: '/guides/theming', activeMatch: '/guides/' },
       { text: 'Reference', link: '/reference/', activeMatch: '/reference/' },
       { text: 'GitHub', link: 'https://github.com/kivudesign/caelrik' },
     ],
 
     sidebar: {
       '/reference/': [{ text: 'API reference', link: '/reference/' }, ...reference],
-      '/guides/': [
-        {
-          text: 'Guides',
-          items: [
-            { text: 'Theming', link: '/guides/theming' },
-            { text: 'Security', link: '/guides/security' },
-            { text: 'Accessibility', link: '/guides/accessibility' },
-            { text: 'Testing', link: '/guides/testing' },
-            { text: 'Testing an integration', link: '/guides/integration-testing' },
-            { text: 'Roadmap', link: '/guides/roadmap' },
-            { text: 'Changelog', link: '/guides/changelog' },
-          ],
-        },
-      ],
       // Grouped by kind, in the order of the plain PHP example's menu (examples/plain/pages.php).
       // Markdown, code and the image editor are fields: their links open the section that
       // documents them.
@@ -191,26 +222,8 @@ export default defineConfig({
           ],
         },
       ],
-      '/guide/': [
-        {
-          text: 'Introduction',
-          items: [
-            { text: 'Getting started', link: '/guide/getting-started' },
-            { text: 'How it works', link: '/guide/how-it-works' },
-            { text: 'Data endpoints', link: '/guide/data' },
-            { text: 'Icons', link: '/guide/icons' },
-          ],
-        },
-        {
-          text: 'Setup',
-          items: [
-            { text: 'Plain PHP', link: '/guide/plain-php' },
-            { text: 'Laravel', link: '/guide/laravel' },
-            { text: 'Symfony', link: '/guide/symfony' },
-            { text: 'Content Security Policy', link: '/guide/csp' },
-          ],
-        },
-      ],
+      '/guide/': guide,
+      '/guides/': guide,
     },
 
     search: { provider: 'local' },

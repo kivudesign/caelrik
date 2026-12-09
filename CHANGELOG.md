@@ -6,6 +6,10 @@ The same version is published on Packagist (`caelrik/ui`) and npm (`@caelrik/ui`
 
 ## [Unreleased]
 
+### Changed
+
+- **Documentation**: one Guide menu instead of Guide and Guides, which split the same guide by where its pages are stored. Its sidebar: Introduction, Setup, Working with Caelrik (data endpoints, icons, theming, accessibility, security), Testing, and Project (roadmap, changelog). The pages keep their URLs.
+
 ## [0.8.5] - 2026-12-09
 
 Dark, and list icons colored by their row. Every color option takes `dark`, drawn in its light shade in dark mode. A list view colors each item's icon by a field of its row. The documentation's search box opens on a page loaded before a deploy.
