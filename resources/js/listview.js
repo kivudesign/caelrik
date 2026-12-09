@@ -78,7 +78,11 @@ export function itemHtml(options, row) {
   if (src) {
     image = `<img class="caelrik-listview-image" src="${escapeHtml(src)}" alt="${escapeHtml(text(item.imageAlt))}" loading="lazy">`;
   } else if (icon && item.iconClass) {
-    image = `<span class="${escapeHtml(item.iconClass)}" aria-hidden="true">${icon}</span>`;
+    // The row's own color from respond() (a name PHP checked), or else the list's.
+    const iconClass = typeof row._iconColor === 'string' && /^[a-z]+$/.test(row._iconColor)
+      ? `caelrik-listview-icon caelrik-listview-icon-${row._iconColor}`
+      : item.iconClass;
+    image = `<span class="${escapeHtml(iconClass)}" aria-hidden="true">${icon}</span>`;
   }
 
   const actions = (options.actions ?? [])

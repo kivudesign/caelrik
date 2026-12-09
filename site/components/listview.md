@@ -51,7 +51,7 @@ echo json_encode($list->respond(new EloquentDataSource(Article::query()), $reque
 
 ## Icons
 
-`icon($icon, $field = null, $color = 'primary')` shows an icon where an item has no picture: centred in a tinted square with rounded corners, in the color's shade on its light tint. An item shows its picture or its icon, never both.
+`icon($icon, $field = null, $color = 'primary', $colorField = null)` shows an icon where an item has no picture: centred in a tinted square with rounded corners, in the color's shade on its light tint. An item shows its picture or its icon, never both.
 
 <Demo name="listview-icons" :min-height="640" />
 
@@ -59,10 +59,11 @@ echo json_encode($list->respond(new EloquentDataSource(Article::query()), $reque
 
 - **One icon for every item**: `icon('bell')`. It takes a [Bootstrap icon](../guide/icons)'s name, an `Icon`, or HTML you trust.
 - **An icon per row**: `icon('file-earmark', field: 'icon')`. The row's field names its icon (`'file-earmark-pdf'`, or `'prefix:name'` for a [registered set](../guide/icons)). When the field is empty or names no icon, the item takes `$icon`; without `$icon`, it has none.
+- **A color per row**: `icon('file-earmark', field: 'icon', colorField: 'color')`. The row's field names its color (`'danger'`); when the field is empty or names no color, the item takes `$color`. The colors are primary, secondary, success, danger, warning, info and dark.
 - **With pictures**: with both `image()` and `icon()`, an item with a picture shows it, and an item without one (an empty field, or a URL that is not relative, `http` or `https`) shows its icon instead.
 - **Colors**: `primary` (the default), `secondary`, `success`, `danger`, `warning`, `info` and `dark`. Warning and info take their darker shade, as their own is too light on their tint; dark is light in dark mode.
 - **Its size**: a 48px square with a 24px icon; in a list that also has pictures, a 72px square, the pictures' size, so the items' texts line up.
-- **Server-side**: `respond()` writes each row's icon (its SVG) in the row's `_icon`, only for rows without a picture; the list's own icon is in its options, once. The field that names the icon is not sent.
+- **Server-side**: `respond()` writes each row's icon (its SVG) in the row's `_icon`, only for rows without a picture; the list's own icon is in its options, once. With `$colorField`, it also writes the row's color in `_iconColor`. The fields that name the icon and its color are not sent.
 - **Accessibility**: the icon is decorative (`aria-hidden`): the title says what the item is. In forced-colors mode, its square keeps a border.
 
 ## Options
@@ -75,7 +76,7 @@ echo json_encode($list->respond(new EloquentDataSource(Article::query()), $reque
 | `description($field)` | A paragraph under the title. |
 | `meta($field, ...)` | Short texts under it, e.g. the author and the date. |
 | `image($field, $altField = null)` | A picture from a URL field: relative, `http` or `https` only. Without `$altField`, it is decorative. See [Pictures](#pictures). |
-| `icon($icon, $field = null, $color = 'primary')` | An icon where an item has no picture: the same for every item, or named by a field. See [Icons](#icons). |
+| `icon($icon, $field = null, $color = 'primary', $colorField = null)` | An icon where an item has no picture: the same for every item, or named by a field; its color too. See [Icons](#icons). |
 | `headingLevel(3)` | The titles' heading level, 2 to 6: one below the heading above the list. |
 | `layout('list')`, `layout('cards', 3)` | One item per line, or cards: one column on phones, two on small screens, `$columns` on large ones. |
 | `rows(iterable $rows)` | Client-side items. |
