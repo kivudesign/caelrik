@@ -31,6 +31,12 @@ final class Tooltip extends Component
         return 'tooltip';
     }
 
+    /**
+     * The tooltip's text: a short hint about the control, said with it (aria-describedby).
+     * Required: render() throws a LogicException without it.
+     *
+     * @param string $text The text.
+     */
     public function text(string $text): self
     {
         $this->text = $text;
@@ -39,7 +45,10 @@ final class Tooltip extends Component
     }
 
     /**
-     * The control it describes: a component, Html::raw(), or escaped text (then focusable).
+     * The control the tooltip describes. It shows on hover and on focus.
+     *
+     * @param string|Stringable $trigger A component (an Action…), Html::raw(), or a text, which is
+     *     escaped and made focusable so keyboard users reach it too.
      */
     public function trigger(string|Stringable $trigger): self
     {
@@ -49,7 +58,10 @@ final class Tooltip extends Component
     }
 
     /**
-     * 'top' (the default) or 'bottom'; it flips when there is no room.
+     * Where it shows; it flips when there is no room.
+     *
+     * @param string $placement top (the default) or bottom.
+     * @throws InvalidArgumentException When $placement is another.
      */
     public function placement(string $placement): self
     {

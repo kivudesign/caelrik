@@ -46,6 +46,11 @@ final class Modal extends Component
         return 'modal';
     }
 
+    /**
+     * The dialog's heading, which also names it for screen readers ("Contact us").
+     *
+     * @param string $title The heading.
+     */
     public function title(string $title): self
     {
         $this->title = $title;
@@ -53,6 +58,12 @@ final class Modal extends Component
         return $this;
     }
 
+    /**
+     * What the dialog holds.
+     *
+     * @param string|Stringable $body A text (escaped), or a Stringable: a Form, another component,
+     *     Html::raw().
+     */
     public function body(string|Stringable $body): self
     {
         $this->body = $body;
@@ -61,10 +72,15 @@ final class Modal extends Component
     }
 
     /**
-     * Adds a footer button. Extra attributes, e.g. ['form' => 'contact', 'type' => 'submit'],
-     * let a footer button submit a form placed in the body.
+     * Adds a footer button, after the others.
      *
-     * @param array<string, string|bool|null> $attributes
+     * @param string $label Its text.
+     * @param string $variant primary (the default), secondary, success, danger, warning, info,
+     *     light, dark or link.
+     * @param bool $dismiss True: it closes the dialog.
+     * @param array<string, string|bool|null> $attributes Its other attributes: ['type' => 'submit',
+     *     'form' => 'contact'] submits a form placed in the body.
+     * @throws InvalidArgumentException When $variant is unknown.
      */
     public function button(
         string $label,
@@ -87,13 +103,21 @@ final class Modal extends Component
     }
 
     /**
-     * A secondary footer button that closes the modal.
+     * A secondary footer button that closes the dialog.
+     *
+     * @param string $label Its text: "Cancel" by default.
      */
     public function cancelButton(string $label = 'Cancel'): self
     {
         return $this->button($label, 'secondary', true);
     }
 
+    /**
+     * The dialog's width; Bootstrap's medium by default.
+     *
+     * @param string $size sm, lg, xl or fullscreen.
+     * @throws InvalidArgumentException When $size is unknown.
+     */
     public function size(string $size): self
     {
         if (!isset(self::SIZES[$size])) {
@@ -110,8 +134,10 @@ final class Modal extends Component
     }
 
     /**
-     * Clicking outside does not close the modal (use for forms, to avoid losing input).
-     * Escape and the close button still do.
+     * Clicking outside does not close the dialog: for forms, so input is not lost. Escape and the
+     * close button still do.
+     *
+     * @param bool $static True to keep it open on outside clicks.
      */
     public function staticBackdrop(bool $static = true): self
     {
@@ -120,6 +146,12 @@ final class Modal extends Component
         return $this;
     }
 
+    /**
+     * Scrolls the body inside the dialog, which then fits the screen's height, instead of
+     * scrolling the page.
+     *
+     * @param bool $scrollable True to scroll the body.
+     */
     public function scrollable(bool $scrollable = true): self
     {
         $this->scrollable = $scrollable;
@@ -127,6 +159,11 @@ final class Modal extends Component
         return $this;
     }
 
+    /**
+     * Centers the dialog on the screen's height, instead of near the top.
+     *
+     * @param bool $centered True to center it.
+     */
     public function centered(bool $centered = true): self
     {
         $this->centered = $centered;
@@ -135,7 +172,9 @@ final class Modal extends Component
     }
 
     /**
-     * Opens the modal when the page loads, e.g. to show a form again with server errors.
+     * Opens the dialog when the page loads: to show a form again with its server errors.
+     *
+     * @param bool $open True to open it.
      */
     public function open(bool $open = true): self
     {
@@ -145,7 +184,9 @@ final class Modal extends Component
     }
 
     /**
-     * Accessible label of the × close button.
+     * The accessible name of the × close button: "Close" by default.
+     *
+     * @param string $label The name ("Fermer").
      */
     public function closeLabel(string $label): self
     {
@@ -155,9 +196,14 @@ final class Modal extends Component
     }
 
     /**
-     * A button that opens this modal.
+     * A button that opens this dialog, to print where it belongs. Its HTML is returned: the
+     * dialog itself is printed with render().
      *
-     * @param array<string, string|bool|null> $attributes
+     * @param string $label Its text.
+     * @param string $variant primary (the default), secondary, success, danger, warning, info,
+     *     light, dark or link.
+     * @param array<string, string|bool|null> $attributes Its other attributes.
+     * @throws InvalidArgumentException When $variant is unknown.
      */
     public function trigger(string $label, string $variant = 'primary', array $attributes = []): string
     {

@@ -49,7 +49,10 @@ final class Avatar extends Component
     }
 
     /**
-     * The person's name: the image's name, and where the initials come from.
+     * The person's name: it names the image, and the initials come from it ("Ada Lovelace" shows
+     * "AL"). Their color is picked from the name, so a person keeps theirs.
+     *
+     * @param string $name The name.
      */
     public function person(string $name): self
     {
@@ -59,7 +62,10 @@ final class Avatar extends Component
     }
 
     /**
-     * A picture (relative, http or https; otherwise the initials are shown).
+     * A picture of the person, in the avatar's shape. Without one, the initials are shown.
+     *
+     * @param string|null $url A relative, http or https URL; any other is left out (the initials
+     *     then show); null for none.
      */
     public function image(?string $url): self
     {
@@ -68,6 +74,12 @@ final class Avatar extends Component
         return $this;
     }
 
+    /**
+     * The avatar's size.
+     *
+     * @param string $size sm, md (the default), lg or xl.
+     * @throws InvalidArgumentException When $size is unknown.
+     */
     public function size(string $size): self
     {
         if (!in_array($size, self::SIZES, true)) {
@@ -78,6 +90,12 @@ final class Avatar extends Component
         return $this;
     }
 
+    /**
+     * A dot on the avatar, said with the name ("Ada Lovelace, online").
+     *
+     * @param string|null $status online, away, busy or offline; null (the default) for none.
+     * @throws InvalidArgumentException When $status is unknown.
+     */
     public function status(?string $status): self
     {
         if ($status !== null && !in_array($status, self::STATUSES, true)) {
@@ -89,7 +107,9 @@ final class Avatar extends Component
     }
 
     /**
-     * Hidden from screen readers, when the name is written next to it.
+     * Hides the avatar from screen readers, when the name is written next to it.
+     *
+     * @param bool $decorative True to hide it.
      */
     public function decorative(bool $decorative = true): self
     {
@@ -99,7 +119,9 @@ final class Avatar extends Component
     }
 
     /**
-     * Rounded corners instead of a circle (teams, companies).
+     * Rounded corners instead of a circle: for teams and companies.
+     *
+     * @param bool $square True for a square.
      */
     public function square(bool $square = true): self
     {
@@ -109,7 +131,11 @@ final class Avatar extends Component
     }
 
     /**
-     * @param array<string, string> $labels
+     * Translates what the status adds to the name.
+     *
+     * @param array<string, string> $labels 'online', 'away', 'busy', 'offline', each with {name}:
+     *     "{name}, online" by default.
+     * @throws InvalidArgumentException When a key is unknown.
      */
     public function labels(array $labels): self
     {

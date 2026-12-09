@@ -33,6 +33,11 @@ final class Badge extends Component
         return 'badge';
     }
 
+    /**
+     * The badge's text: a word ("New") or a count (3).
+     *
+     * @param string|int $text The text.
+     */
     public function text(string|int $text): self
     {
         $this->text = (string) $text;
@@ -40,6 +45,13 @@ final class Badge extends Component
         return $this;
     }
 
+    /**
+     * The badge's color, with a text color that contrasts with it.
+     *
+     * @param string $color secondary (the default), primary, success, danger, warning, info, light
+     *     or dark.
+     * @throws InvalidArgumentException When $color is unknown.
+     */
     public function color(string $color): self
     {
         if (!in_array($color, self::COLORS, true)) {
@@ -50,6 +62,11 @@ final class Badge extends Component
         return $this;
     }
 
+    /**
+     * Fully rounded ends, instead of rounded corners.
+     *
+     * @param bool $pill True for a pill; false (the default) for a badge.
+     */
     public function pill(bool $pill = true): self
     {
         $this->pill = $pill;
@@ -58,7 +75,10 @@ final class Badge extends Component
     }
 
     /**
-     * Read after the text by screen readers only: what the badge counts or means.
+     * Read after the text by screen readers only: what the badge counts or means ("3" and
+     * "unread messages").
+     *
+     * @param string|null $text The text; null or '' for none.
      */
     public function hiddenText(?string $text): self
     {
@@ -73,7 +93,10 @@ final class Badge extends Component
     }
 
     /**
-     * An icon before the text: a Bootstrap icon's name ('check-circle'), an Icon, or trusted HTML.
+     * An icon before the text, decorative.
+     *
+     * @param string|Stringable|null $icon A Bootstrap icon's name ('check-circle'), an Icon, HTML
+     *     you trust, or null for none.
      */
     public function icon(string|Stringable|null $icon): self
     {

@@ -29,13 +29,16 @@ Caelrik.notify(response.ok ? 'success' : 'error', response.ok ? 'Saved.' : 'Coul
 
 ## Options
 
-| Method | Use |
-|---|---|
-| `success()`, `error()`, `info()`, `warning()`, `add($type, $message)` | Messages, always shown as text. |
-| `duration($ms)` | How long success, info and warning toasts stay (default 5000). |
-| `errorDuration($ms)` | For errors; 0 (default) keeps them until dismissed. |
-| `position('right', 'top')` | x `left`, `center` or `right`; y `top` or `bottom`. |
-| `dismissible()`, `dismissLabel($label)` | Dismiss buttons, and their accessible name. |
+| Method | Default | Use |
+|---|---|---|
+| `success($message)`, `error()`, `info()`, `warning()` | | Adds a message of that type, always shown as text. |
+| `add($type, $message)` | | The same, with the type: `success`, `error`, `info` or `warning`. |
+| `fromFlash($flash)` | | Adds a framework's flash messages: key => message (or list). `status` is a success, `danger` an error, `message` and `notice` are info; other keys are left out. |
+| `duration($milliseconds)` | `5000` | How long success, info and warning toasts stay; `0` until dismissed. |
+| `errorDuration($milliseconds)` | `0` | How long error toasts stay; `0` until dismissed. |
+| `position($x, $y)` | `'right'`, `'top'` | `$x`: `left`, `center` or `right`; `$y`: `top` or `bottom`. |
+| `dismissible($dismissible = true)` | on | A dismiss button on each toast. |
+| `dismissLabel($label)` | `'Dismiss notification'` | The dismiss buttons' accessible name. |
 
 ## Accessibility
 

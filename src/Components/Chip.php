@@ -40,6 +40,11 @@ final class Chip extends Component
         return 'chip';
     }
 
+    /**
+     * The chip's text, which names it. Required: render() throws a LogicException without it.
+     *
+     * @param string $label The text.
+     */
     public function label(string $label): self
     {
         $this->label = $label;
@@ -48,7 +53,9 @@ final class Chip extends Component
     }
 
     /**
-     * A small picture before the label (decorative: the label names the chip).
+     * A small picture before the label; decorative, as the label names the chip.
+     *
+     * @param Avatar|null $avatar An Avatar; null for none.
      */
     public function avatar(?Avatar $avatar): self
     {
@@ -58,7 +65,12 @@ final class Chip extends Component
     }
 
     /**
-     * A Remove button; with a field name, a hidden field posts the value while the chip stays.
+     * A Remove button ("Remove {label}"); the chip goes and "{label} removed." is said. With a
+     * field name, a hidden field posts the value while the chip is there, so a form sends the chips
+     * left.
+     *
+     * @param string|null $name The hidden field's name ('tags[]'); null for none.
+     * @param string|null $value The value it posts; by default the label given before.
      */
     public function removable(?string $name = null, ?string $value = null): self
     {
@@ -71,7 +83,11 @@ final class Chip extends Component
     }
 
     /**
-     * A filter chip: a checkbox named $name, posting $value when checked.
+     * A filter chip: a checkbox, drawn as a chip, that a form sends when checked.
+     *
+     * @param string $name The field's name ('status[]').
+     * @param string $value The value posted when checked.
+     * @param bool $checked True: checked at first.
      */
     public function checkbox(string $name, string $value, bool $checked = false): self
     {
@@ -85,7 +101,11 @@ final class Chip extends Component
     }
 
     /**
-     * @param array<string, string> $labels
+     * Translates the chip's texts.
+     *
+     * @param array<string, string> $labels 'remove' ("Remove {label}", the button's name) and
+     *     'removed' ("{label} removed.", said when it goes).
+     * @throws InvalidArgumentException When a key is unknown.
      */
     public function labels(array $labels): self
     {
