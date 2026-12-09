@@ -57,6 +57,9 @@ final class MediaPlayer extends Component
         return 'mediaplayer';
     }
 
+    /**
+     * A video player (the default).
+     */
     public function video(): self
     {
         $this->type = 'video';
@@ -64,6 +67,10 @@ final class MediaPlayer extends Component
         return $this;
     }
 
+    /**
+     * An audio player: controls without a picture. Captions, subtitles and descriptions are for
+     * video; give an audio player a transcript().
+     */
     public function audio(): self
     {
         $this->type = 'audio';
@@ -72,7 +79,10 @@ final class MediaPlayer extends Component
     }
 
     /**
-     * What is played ("Getting started"): it names the player and its controls.
+     * What is played ("Getting started"): it names the player and its controls. Required:
+     * render() throws a LogicException without it.
+     *
+     * @param string $label The name.
      */
     public function label(string $label): self
     {
@@ -82,8 +92,13 @@ final class MediaPlayer extends Component
     }
 
     /**
-     * A file to play, with its MIME type ("video/mp4"). Several sources let the browser pick the
-     * first format it plays.
+     * A file to play. Give several formats (WebM, then MP4): the browser plays the first it can.
+     * render() throws a LogicException without one.
+     *
+     * @param string $url A relative, http or https URL.
+     * @param string|null $type Its MIME type ("video/mp4", "audio/mpeg"), so the browser skips the
+     *     formats it cannot play without downloading them.
+     * @throws InvalidArgumentException When $url is not relative, http or https.
      */
     public function source(string $url, ?string $type = null): self
     {
@@ -94,6 +109,9 @@ final class MediaPlayer extends Component
 
     /**
      * The picture shown before a video plays.
+     *
+     * @param string $url A relative, http or https URL.
+     * @throws InvalidArgumentException When $url is not.
      */
     public function poster(string $url): self
     {
@@ -103,8 +121,14 @@ final class MediaPlayer extends Component
     }
 
     /**
-     * Captions (WebVTT): the words and sounds, for people who do not hear them. A default track
-     * is on from the start.
+     * Captions: the words and sounds, for people who do not hear them (WCAG 1.2.2). Call it once
+     * per language.
+     *
+     * @param string $url A WebVTT file (.vtt): a relative, http or https URL.
+     * @param string $language Its language tag: "en", "fr", "pt-BR".
+     * @param string $label Its name in the captions menu ("English").
+     * @param bool $default True: on from the start.
+     * @throws InvalidArgumentException When $url or $language is invalid.
      */
     public function captions(string $url, string $language, string $label, bool $default = false): self
     {
@@ -112,7 +136,13 @@ final class MediaPlayer extends Component
     }
 
     /**
-     * Subtitles (WebVTT): a translation of the words.
+     * Subtitles: a translation of the words, for people who do not speak the language.
+     *
+     * @param string $url A WebVTT file (.vtt): a relative, http or https URL.
+     * @param string $language Its language tag: "fr".
+     * @param string $label Its name in the captions menu ("Français").
+     * @param bool $default True: on from the start.
+     * @throws InvalidArgumentException When $url or $language is invalid.
      */
     public function subtitles(string $url, string $language, string $label, bool $default = false): self
     {
@@ -120,8 +150,13 @@ final class MediaPlayer extends Component
     }
 
     /**
-     * Audio descriptions (WebVTT): what is seen, for people who do not see it. Browsers expose
-     * them to screen readers, which may read them.
+     * Audio descriptions: what is seen, for people who do not see it (WCAG 1.2.5). Browsers
+     * expose them to screen readers, which may read them.
+     *
+     * @param string $url A WebVTT file (.vtt): a relative, http or https URL.
+     * @param string $language Its language tag.
+     * @param string $label Its name ("English descriptions").
+     * @throws InvalidArgumentException When $url or $language is invalid.
      */
     public function descriptions(string $url, string $language, string $label): self
     {
@@ -129,10 +164,13 @@ final class MediaPlayer extends Component
     }
 
     /**
-     * The words under the player, each with a time that plays the media from there: a list of
-     * [time, text] or [time, text, speaker], the time in seconds or as "1:05" / "1:02:03".
+     * The words under the player (WCAG 1.2.1 for audio), each with a button that plays the media
+     * from its time.
      *
-     * @param list<array{0: int|float|string, 1: string, 2?: string|null}> $cues
+     * @param list<array{0: int|float|string, 1: string, 2?: string|null}> $cues The lines, in order:
+     *     [time, text] or [time, text, speaker]. The time is in seconds (65) or written "1:05" or
+     *     "1:02:03".
+     * @throws InvalidArgumentException When a line or a time is invalid.
      */
     public function transcript(array $cues): self
     {
@@ -147,6 +185,11 @@ final class MediaPlayer extends Component
         return $this;
     }
 
+    /**
+     * Plays again from the start at the end.
+     *
+     * @param bool $loop True to loop; false (the default) not to.
+     */
     public function loop(bool $loop = true): self
     {
         $this->loop = $loop;
@@ -155,8 +198,10 @@ final class MediaPlayer extends Component
     }
 
     /**
-     * Starts muted (a background video). The player never plays on its own: autoplay moves and
+     * Starts muted, for a background video. The player never plays on its own: autoplay moves and
      * sounds without warning (WCAG 1.4.2, 2.2.2).
+     *
+     * @param bool $muted True to start muted.
      */
     public function muted(bool $muted = true): self
     {
@@ -166,7 +211,12 @@ final class MediaPlayer extends Component
     }
 
     /**
-     * @param array<string, string> $labels
+     * Translates the player's texts: 'transcript' (the transcript's heading), 'playFrom' (its
+     * buttons, with {time}), 'unsupported' and 'download' (shown when the browser cannot play it).
+     * Plyr's own texts are translated with options(['i18n' => [...]]).
+     *
+     * @param array<string, string> $labels Text by key.
+     * @throws InvalidArgumentException When a key is unknown.
      */
     public function labels(array $labels): self
     {

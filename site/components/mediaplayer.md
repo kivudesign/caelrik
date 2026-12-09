@@ -37,6 +37,28 @@ MediaPlayer::make('intro')
 
 Plyr's icons come from the bundle, never from its servers. Under a Content Security Policy, allow `media-src` for your media. Plyr writes caption text as HTML: use caption files you trust.
 
+## Methods
+
+URLs are relative, `http` or `https`; others throw an `InvalidArgumentException`.
+
+| Method | Default | Use |
+|---|---|---|
+| `MediaPlayer::make($id)` | an id of its own | The element's `id`. |
+| `video()`, `audio()` | `video` | A video player, or an audio one (no picture). |
+| `label($label)` | **required** | What is played: it names the player and its controls. |
+| `source($url, $type = null)` | **one at least** | A file to play, with its MIME type (`'video/mp4'`). Give several formats: the browser plays the first it can. |
+| `poster($url)` | none | The picture shown before a video plays. |
+| `captions($url, $language, $label, $default = false)` | none | Captions (WebVTT): the words and sounds. `$language` is a tag (`'en'`), `$label` its name in the menu; `$default` turns them on. Once per language. |
+| `subtitles($url, $language, $label, $default = false)` | none | Subtitles (WebVTT): a translation of the words. |
+| `descriptions($url, $language, $label)` | none | Audio descriptions (WebVTT): what is seen. |
+| `transcript($cues)` | none | The words under the player: `[[0, 'Hello'], ['1:05', 'Next…', 'Ada']]`, each `[time, text]` or `[time, text, speaker]`, the time in seconds or as `'1:05'`. |
+| `loop($loop = true)` | off | Plays again from the start. |
+| `muted($muted = true)` | off | Starts muted. The player never starts on its own. |
+| `labels($labels)` | English | Translates `transcript`, `playFrom` (`{time}`), `unsupported` and `download`. |
+| `options($options)` | | Plyr's own options, such as `['i18n' => [...]]`. |
+
+A player without a source or a label throws a `LogicException` when it renders.
+
 ## Accessibility
 
 - **Captions, descriptions and a transcript** cover WCAG's time-based media criteria: captions for people who do not hear (1.2.2), descriptions or a transcript for people who do not see (1.2.3, 1.2.5), a transcript for audio alone (1.2.1).

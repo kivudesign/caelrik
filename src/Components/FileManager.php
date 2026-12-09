@@ -38,7 +38,10 @@ final class FileManager extends Component
     }
 
     /**
-     * The connector endpoint (it must accept GET and POST).
+     * The connector: your endpoint that runs elFinder's connector (see FileManagerConfig).
+     * Required: render() throws a LogicException without it.
+     *
+     * @param string $url The connector's URL. It must accept GET and POST.
      */
     public function url(string $url): self
     {
@@ -48,7 +51,9 @@ final class FileManager extends Component
     }
 
     /**
-     * Base URL of elFinder's assets (css/, img/, js/, sounds/), default "/elfinder".
+     * Where elFinder's own assets are served from: its css/, img/, js/ and sounds/ folders.
+     *
+     * @param string $url Their base URL: "/elfinder" by default.
      */
     public function assetsUrl(string $url): self
     {
@@ -57,6 +62,12 @@ final class FileManager extends Component
         return $this;
     }
 
+    /**
+     * The file manager's height.
+     *
+     * @param int $height In pixels: 200 or more; 500 by default.
+     * @throws InvalidArgumentException When $height is below 200.
+     */
     public function height(int $height): self
     {
         if ($height < 200) {
@@ -69,7 +80,10 @@ final class FileManager extends Component
     }
 
     /**
-     * Interface language, e.g. "fr" (loaded from assetsUrl()/js/i18n/).
+     * The language of elFinder's interface, loaded from assetsUrl()/js/i18n/.
+     *
+     * @param string $lang "en" (the default), "fr", "pt_BR"…: two letters, and a country after "_".
+     * @throws InvalidArgumentException When $lang is not of that form.
      */
     public function lang(string $lang): self
     {
@@ -83,7 +97,9 @@ final class FileManager extends Component
     }
 
     /**
-     * Accessible name of the file manager region.
+     * The file manager region's accessible name.
+     *
+     * @param string $title The name: "File manager" by default.
      */
     public function title(string $title): self
     {
@@ -93,8 +109,12 @@ final class FileManager extends Component
     }
 
     /**
-     * The framework's CSRF token, sent as a header with every request (Laravel reads
-     * X-CSRF-TOKEN natively). elFinder adds its own token on top.
+     * Sends your framework's CSRF token in a header with every request. elFinder adds its own token
+     * on top.
+     *
+     * @param string $token The token: csrf_token() in Laravel, the token manager's in Symfony.
+     * @param string $header The header's name: 'X-CSRF-TOKEN' by default, which Laravel reads.
+     * @throws InvalidArgumentException When $header is not a valid header name.
      */
     public function csrf(string $token, string $header = 'X-CSRF-TOKEN'): self
     {

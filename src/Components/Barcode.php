@@ -65,6 +65,13 @@ final class Barcode extends Component
         return 'barcode';
     }
 
+    /**
+     * What the barcode holds. Required: render() throws a LogicException without it, and an
+     * InvalidArgumentException when it cannot be written in the type().
+     *
+     * @param string $value For code128, ASCII text ("ORD-2026-0042"). For ean13, 12 digits (the
+     *     check digit is added) or 13 (the check digit is checked).
+     */
     public function value(string $value): self
     {
         $this->value = $value;
@@ -73,7 +80,10 @@ final class Barcode extends Component
     }
 
     /**
-     * What the barcode is ("ISBN", "Order number"), written above the value and naming the image.
+     * What the barcode is ("ISBN", "Order number"): written above the value, and naming the image
+     * ("Barcode: ISBN"). Required when the value is hidden.
+     *
+     * @param string $label The name.
      */
     public function label(string $label): self
     {
@@ -82,6 +92,13 @@ final class Barcode extends Component
         return $this;
     }
 
+    /**
+     * The kind of barcode.
+     *
+     * @param string $type code128 (the default: any ASCII text, for labels and parcels) or ean13
+     *     (13 digits: products and books).
+     * @throws InvalidArgumentException When $type is unknown.
+     */
     public function type(string $type): self
     {
         if (!in_array($type, self::TYPES, true)) {
@@ -93,7 +110,10 @@ final class Barcode extends Component
     }
 
     /**
-     * The height of the bars in pixels (80 by default).
+     * The height of the bars.
+     *
+     * @param int $pixels 24 or more; 80 by default.
+     * @throws InvalidArgumentException When $pixels is below 24.
      */
     public function height(int $pixels): self
     {
@@ -106,8 +126,10 @@ final class Barcode extends Component
     }
 
     /**
-     * The width of the narrowest bar in pixels, 1 to 4 (2 by default); the barcode shrinks to a
-     * narrower container.
+     * The width of the narrowest bar; the barcode shrinks to a narrower container.
+     *
+     * @param int $pixels 1 to 4; 2 by default.
+     * @throws InvalidArgumentException When $pixels is outside 1 to 4.
      */
     public function scale(int $pixels): self
     {
@@ -119,6 +141,11 @@ final class Barcode extends Component
         return $this;
     }
 
+    /**
+     * Writes the value under the bars (the default), so it can be read and typed.
+     *
+     * @param bool $show False to hide it: the barcode then needs a label().
+     */
     public function showValue(bool $show = true): self
     {
         $this->showValue = $show;
@@ -126,13 +153,19 @@ final class Barcode extends Component
         return $this;
     }
 
+    /**
+     * Hides the value under the bars: showValue(false). The barcode then needs a label().
+     */
     public function hideValue(): self
     {
         return $this->showValue(false);
     }
 
     /**
-     * @param array<string, string> $labels
+     * Translates the image's name.
+     *
+     * @param array<string, string> $labels 'image': "Barcode: {label}" by default.
+     * @throws InvalidArgumentException When a key is unknown.
      */
     public function labels(array $labels): self
     {
@@ -155,8 +188,11 @@ final class Barcode extends Component
      * The modules of a barcode, without the quiet zones ("1" a bar, "0" a space), and the text it
      * holds (an EAN-13 with its check digit).
      *
+     * @param string $value The value, as value() takes it.
+     * @param string $type code128 or ean13.
+     * @throws InvalidArgumentException When the value cannot be written in this type.
+     *
      * @return array{string, string}
-     * @throws InvalidArgumentException when the value cannot be written in this type
      */
     public static function modules(string $value, string $type = 'code128'): array
     {

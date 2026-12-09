@@ -44,7 +44,10 @@ final class QrCode extends Component
     }
 
     /**
-     * The text the code holds: a web address, a phone number, a Wi-Fi setup…
+     * The text the code holds: a web address, a phone number ("tel:+243…"), a Wi-Fi setup…
+     * Required: render() throws a LogicException without it, or when it is too long for a QR code.
+     *
+     * @param string $value The text.
      */
     public function value(string $value): self
     {
@@ -54,7 +57,10 @@ final class QrCode extends Component
     }
 
     /**
-     * What the code is for ("Our website"), written above the value and naming the image.
+     * What the code is for ("Our website"): written above the value, and naming the image ("QR
+     * code: Our website"). Required when the value is hidden.
+     *
+     * @param string $label The name.
      */
     public function label(string $label): self
     {
@@ -64,8 +70,11 @@ final class QrCode extends Component
     }
 
     /**
-     * The error correction: L (7%), M (15%, default), Q (25%) or H (30%). A higher level makes a
-     * denser code that still scans when damaged or partly covered.
+     * The error correction: how much of the code may be damaged or covered and still scan. A
+     * higher level makes a denser code.
+     *
+     * @param string $level L (7%), M (15%, the default), Q (25%) or H (30%).
+     * @throws InvalidArgumentException When $level is unknown.
      */
     public function level(string $level): self
     {
@@ -78,7 +87,10 @@ final class QrCode extends Component
     }
 
     /**
-     * The width and height in pixels (160 by default); the code shrinks to a narrower container.
+     * The code's width and height; it shrinks to a narrower container.
+     *
+     * @param int $pixels 48 or more; 160 by default.
+     * @throws InvalidArgumentException When $pixels is below 48.
      */
     public function size(int $pixels): self
     {
@@ -90,6 +102,12 @@ final class QrCode extends Component
         return $this;
     }
 
+    /**
+     * Writes the value under the code (the default), as a link when it is a web address, so it can
+     * be read or copied without scanning.
+     *
+     * @param bool $show False to hide it: the code then needs a label().
+     */
     public function showValue(bool $show = true): self
     {
         $this->showValue = $show;
@@ -97,13 +115,19 @@ final class QrCode extends Component
         return $this;
     }
 
+    /**
+     * Hides the value under the code: showValue(false). The code then needs a label().
+     */
     public function hideValue(): self
     {
         return $this->showValue(false);
     }
 
     /**
-     * @param array<string, string> $labels
+     * Translates the image's name.
+     *
+     * @param array<string, string> $labels 'image': "QR code: {label}" by default.
+     * @throws InvalidArgumentException When a key is unknown.
      */
     public function labels(array $labels): self
     {
