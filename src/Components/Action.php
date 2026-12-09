@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Caelrik\Ui\Components;
 
 use Caelrik\Ui\Support\Arr;
+use Caelrik\Ui\Support\Color;
 use Caelrik\Ui\Support\Html;
 use Caelrik\Ui\Support\Icon;
 use Caelrik\Ui\Support\RawHtml;
@@ -33,7 +34,7 @@ use Stringable;
 final class Action implements Stringable
 {
     public const METHODS = ['POST', 'PUT', 'PATCH', 'DELETE'];
-    public const VARIANTS = ['primary', 'secondary', 'success', 'danger', 'warning', 'info'];
+    public const VARIANTS = Color::NAMES;
 
     /** Texts of the confirmation dialog and of a failed request. */
     public const LABELS = [

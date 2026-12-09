@@ -8,6 +8,7 @@ use Caelrik\Ui\Component;
 use Caelrik\Ui\Data\InvalidStepChange;
 use Caelrik\Ui\Data\NewStep;
 use Caelrik\Ui\Data\StepChange;
+use Caelrik\Ui\Support\Color;
 use Caelrik\Ui\Support\Html;
 use Caelrik\Ui\Support\Icon;
 use Caelrik\Ui\Support\Url;
@@ -40,7 +41,7 @@ use LogicException;
 final class Diagram extends Component
 {
     public const SHAPES = ['box', 'terminal', 'decision'];
-    public const COLORS = ['primary', 'secondary', 'success', 'danger', 'warning', 'info'];
+    public const COLORS = Color::NAMES;
     public const DIRECTIONS = ['down', 'right'];
     public const LABELS = [
         'image' => '{label}. The steps are written as text below.',
@@ -71,6 +72,7 @@ final class Diagram extends Component
         'danger' => 'Danger',
         'warning' => 'Warning',
         'info' => 'Info',
+        'dark' => 'Dark',
         'after' => 'Comes after',
         'noStep' => 'No step',
         'afterLabel' => 'Label of that arrow',

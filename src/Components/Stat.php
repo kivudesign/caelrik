@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Caelrik\Ui\Components;
 
 use Caelrik\Ui\Component;
+use Caelrik\Ui\Support\Color;
 use Caelrik\Ui\Support\Html;
 use Caelrik\Ui\Support\Icon;
 use Caelrik\Ui\Support\RawHtml;
@@ -37,7 +38,7 @@ final class Stat extends Component
         'sparkline' => '{label}, last {count} values: from {first} to {last}, lowest {min}, highest {max}.',
     ];
 
-    private const COLORS = ['primary', 'secondary', 'success', 'danger', 'warning', 'info'];
+    private const COLORS = Color::NAMES;
 
     private string $label = '';
     private string $value = '';

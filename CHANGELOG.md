@@ -9,6 +9,9 @@ The same version is published on Packagist (`caelrik/ui`) and npm (`@caelrik/ui`
 ### Fixed
 
 - **Documentation**: the search box opens on a page loaded before the site was deployed again. The new build renames the search box's files, so opening it failed without a word; the page now reloads once on the new build, and the next click opens it.
+### Added
+
+- **Colors**: `dark`, in every color option: Action buttons, Card (header, footer, border), Diagram steps, Gantt tasks, Gauge (its color and bands), ListView icons, Map markers, Progress, Sparkline, Stat and Timeline events. In dark mode, dark is drawn in its light shade, or it would vanish against the page; a solid dark card header turns light, with dark text. The colors are one list, `Support\Color::NAMES`, that each component's `COLORS` constant takes. `light` stays refused: it would vanish against the light page. The documentation's card colors demo has two dark cards.
 
 ## [0.8.3] - 2026-12-08
 

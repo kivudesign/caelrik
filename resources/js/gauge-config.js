@@ -1,7 +1,7 @@
 // Gauges (Components\Gauge) and sparklines (Components\Sparkline) as ECharts options. No
 // ECharts in this module: gauge.js and sparkline.js draw them, and the tests read the options.
 
-export const COLORS = ['primary', 'secondary', 'success', 'danger', 'warning', 'info'];
+export const COLORS = ['primary', 'secondary', 'success', 'danger', 'warning', 'info', 'dark'];
 
 // The sizes of a dial: its ring, its needle and its value.
 const DIAL = {

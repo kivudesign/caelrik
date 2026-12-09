@@ -6,6 +6,7 @@ namespace Caelrik\Ui\Components;
 
 use Caelrik\Ui\Component;
 use Caelrik\Ui\Data\TimelineEvent;
+use Caelrik\Ui\Support\Color;
 use Caelrik\Ui\Support\Html;
 use DateTimeInterface;
 use InvalidArgumentException;
@@ -28,7 +29,7 @@ use Stringable;
  */
 final class Timeline extends Component
 {
-    public const COLORS = ['primary', 'secondary', 'success', 'danger', 'warning', 'info'];
+    public const COLORS = Color::NAMES;
     public const DATE_FORMAT = 'M j, Y';
     public const LABELS = [
         'added' => 'New: {title}',

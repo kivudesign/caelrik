@@ -60,7 +60,7 @@ echo json_encode($list->respond(new EloquentDataSource(Article::query()), $reque
 - **One icon for every item**: `icon('bell')`. It takes a [Bootstrap icon](../guide/icons)'s name, an `Icon`, or HTML you trust.
 - **An icon per row**: `icon('file-earmark', field: 'icon')`. The row's field names its icon (`'file-earmark-pdf'`, or `'prefix:name'` for a [registered set](../guide/icons)). When the field is empty or names no icon, the item takes `$icon`; without `$icon`, it has none.
 - **With pictures**: with both `image()` and `icon()`, an item with a picture shows it, and an item without one (an empty field, or a URL that is not relative, `http` or `https`) shows its icon instead.
-- **Colors**: `primary` (the default), `secondary`, `success`, `danger`, `warning` and `info`. Warning and info take their darker shade, as their own is too light on their tint.
+- **Colors**: `primary` (the default), `secondary`, `success`, `danger`, `warning`, `info` and `dark`. Warning and info take their darker shade, as their own is too light on their tint; dark is light in dark mode.
 - **Its size**: a 48px square with a 24px icon; in a list that also has pictures, a 72px square, the pictures' size, so the items' texts line up.
 - **Server-side**: `respond()` writes each row's icon (its SVG) in the row's `_icon`, only for rows without a picture; the list's own icon is in its options, once. The field that names the icon is not sent.
 - **Accessibility**: the icon is decorative (`aria-hidden`): the title says what the item is. In forced-colors mode, its square keeps a border.

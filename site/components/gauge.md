@@ -53,7 +53,7 @@ The value given in PHP is the first one. At each new value the needle and the nu
 - **A meter** (`role="meter"`) named by its visible label, with `aria-valuemin`, `aria-valuemax`, `aria-valuenow` and a value text that says it all: "72%, High, target 90%".
 - **Not by color alone**: the band's name is written next to the value.
 - **Without JavaScript**, the value and its band are written in the gauge's place.
-- **Colors keep 3:1** against the page and the track (warning and info use darker shades), in both color modes; they follow the page when it changes mode. In forced-colors mode the drawing keeps its colors, in a frame.
+- **Colors keep 3:1** against the page and the track (warning and info use darker shades; dark is light in dark mode), in both color modes; they follow the page when it changes mode. In forced-colors mode the drawing keeps its colors, in a frame.
 
 ## Sparkline
 

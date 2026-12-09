@@ -35,7 +35,7 @@ echo Action::request('delete', 'Delete', '/members/7')
 | `Action::link($name, $label, $url)` | A link to a page. |
 | `Action::request($name, $label, $url)` | A request to an endpoint, `POST` by default. |
 | `method('PUT' \| 'PATCH' \| 'DELETE')` | The request's method. |
-| `variant('primary' \| 'secondary' \| 'success' \| 'danger' \| 'warning' \| 'info')` | The button's color, outlined. `secondary` by default. |
+| `variant('primary' \| 'secondary' \| 'success' \| 'danger' \| 'warning' \| 'info' \| 'dark')` | The button's color, outlined. `secondary` by default. |
 | `solid()` | A filled button instead of an outlined one. |
 | `icon('pencil', $position = 'start')` | An icon before the label (`'end'`: after it): a [Bootstrap icon](../guide/icons)'s name, an `Icon`, or trusted HTML. |
 | `iconOnly()` | The icon alone: the label stays the button's name for screen readers, and its tooltip. Needs an `icon()`. |
