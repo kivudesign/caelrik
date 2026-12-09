@@ -175,6 +175,17 @@ final class Field
         }
     }
 
+    /**
+     * An <input> of any of these types: text, email, password, number, tel, url, date, time,
+     * datetime-local, search or hidden. The other builders are shortcuts.
+     *
+     * @param string $type The input's type.
+     * @param string $name The field's name, as the form submits it: letters, digits, _, - and [ ]
+     *     ('email', 'address[city]').
+     * @param string|null $label Its label; by default the name, made readable ('first_name' gives
+     *     "First name").
+     * @throws InvalidArgumentException When $type or $name is invalid.
+     */
     public static function input(string $type, string $name, ?string $label = null): self
     {
         if (!in_array($type, self::INPUT_TYPES, true)) {
@@ -184,26 +195,71 @@ final class Field
         return new self($type, $name, $label ?? self::humanize($name));
     }
 
+    /**
+     * A text field.
+     *
+     * @param string $name The field's name, as the form submits it: letters, digits, _, - and [ ]
+     *     ('email', 'address[city]').
+     * @param string|null $label Its label; by default the name, made readable ('first_name' gives
+     *     "First name").
+     * @throws InvalidArgumentException When $name is invalid.
+     */
     public static function text(string $name, ?string $label = null): self
     {
         return self::input('text', $name, $label);
     }
 
+    /**
+     * An e-mail field: the browser checks the address, and phones show their e-mail keyboard.
+     *
+     * @param string $name The field's name, as the form submits it: letters, digits, _, - and [ ]
+     *     ('email', 'address[city]').
+     * @param string|null $label Its label; by default the name, made readable ('first_name' gives
+     *     "First name").
+     * @throws InvalidArgumentException When $name is invalid.
+     */
     public static function email(string $name, ?string $label = null): self
     {
         return self::input('email', $name, $label);
     }
 
+    /**
+     * A password field. Its value is never refilled after a failed submit.
+     *
+     * @param string $name The field's name, as the form submits it: letters, digits, _, - and [ ]
+     *     ('email', 'address[city]').
+     * @param string|null $label Its label; by default the name, made readable ('first_name' gives
+     *     "First name").
+     * @throws InvalidArgumentException When $name is invalid.
+     */
     public static function password(string $name, ?string $label = null): self
     {
         return self::input('password', $name, $label);
     }
 
+    /**
+     * A number field; with min(), max() and step().
+     *
+     * @param string $name The field's name, as the form submits it: letters, digits, _, - and [ ]
+     *     ('email', 'address[city]').
+     * @param string|null $label Its label; by default the name, made readable ('first_name' gives
+     *     "First name").
+     * @throws InvalidArgumentException When $name is invalid.
+     */
     public static function number(string $name, ?string $label = null): self
     {
         return self::input('number', $name, $label);
     }
 
+    /**
+     * A phone number field: phones show their number pad. With mask() for a format.
+     *
+     * @param string $name The field's name, as the form submits it: letters, digits, _, - and [ ]
+     *     ('email', 'address[city]').
+     * @param string|null $label Its label; by default the name, made readable ('first_name' gives
+     *     "First name").
+     * @throws InvalidArgumentException When $name is invalid.
+     */
     public static function tel(string $name, ?string $label = null): self
     {
         return self::input('tel', $name, $label);
@@ -268,11 +324,28 @@ final class Field
         return $this;
     }
 
+    /**
+     * A hidden field: a value the form sends without showing it, such as a record's id.
+     *
+     * @param string $name The field's name, as the form submits it: letters, digits, _, - and [ ]
+     *     ('email', 'address[city]').
+     * @param string|int|float $value The value it sends.
+     * @throws InvalidArgumentException When $name is invalid.
+     */
     public static function hidden(string $name, string|int|float $value): self
     {
         return self::input('hidden', $name, $name)->value($value);
     }
 
+    /**
+     * A text area, for several lines; with minLength() and maxLength().
+     *
+     * @param string $name The field's name, as the form submits it: letters, digits, _, - and [ ]
+     *     ('email', 'address[city]').
+     * @param string|null $label Its label; by default the name, made readable ('first_name' gives
+     *     "First name").
+     * @throws InvalidArgumentException When $name is invalid.
+     */
     public static function textarea(string $name, ?string $label = null): self
     {
         return new self('textarea', $name, $label ?? self::humanize($name));
@@ -503,6 +576,15 @@ final class Field
         return $values;
     }
 
+    /**
+     * A single checkbox, sending "1" when checked; required() makes it a box to tick ("I accept the terms").
+     *
+     * @param string $name The field's name, as the form submits it: letters, digits, _, - and [ ]
+     *     ('email', 'address[city]').
+     * @param string|null $label Its label; by default the name, made readable ('first_name' gives
+     *     "First name").
+     * @throws InvalidArgumentException When $name is invalid.
+     */
     public static function checkbox(string $name, ?string $label = null): self
     {
         return new self('checkbox', $name, $label ?? self::humanize($name));
@@ -914,6 +996,12 @@ final class Field
         return $this;
     }
 
+    /**
+     * The field must be filled: the browser checks it, and the label shows a mark. Check it on the
+     * server too.
+     *
+     * @param bool $required True to require it; false not to.
+     */
     public function required(bool $required = true): self
     {
         $this->required = $required;
@@ -921,21 +1009,41 @@ final class Field
         return $this;
     }
 
+    /**
+     * The fewest characters of a text, e-mail, password or text area.
+     *
+     * @param int $length The number of characters.
+     */
     public function minLength(int $length): self
     {
         return $this->attribute('minlength', $length);
     }
 
+    /**
+     * The most characters of a text, e-mail, password or text area.
+     *
+     * @param int $length The number of characters.
+     */
     public function maxLength(int $length): self
     {
         return $this->attribute('maxlength', $length);
     }
 
+    /**
+     * The smallest value of a number, range, date or time field.
+     *
+     * @param int|float|string $min A number, or a date ('2026-01-01') or time ('09:00').
+     */
     public function min(int|float|string $min): self
     {
         return $this->attribute('min', $min);
     }
 
+    /**
+     * The largest value of a number, range, date or time field.
+     *
+     * @param int|float|string $max A number, or a date or time.
+     */
     public function max(int|float|string $max): self
     {
         return $this->attribute('max', $max);
@@ -988,6 +1096,12 @@ final class Field
         return $this;
     }
 
+    /**
+     * A hint inside an empty field, or a select's first, empty choice ("Choose…"). It is not a
+     * label: the label stays.
+     *
+     * @param string $placeholder The text.
+     */
     public function placeholder(string $placeholder): self
     {
         $this->placeholder = $placeholder;
@@ -995,6 +1109,12 @@ final class Field
         return $this;
     }
 
+    /**
+     * A short text under the field, read with it by screen readers ("We never share your
+     * e-mail.").
+     *
+     * @param string $help The text.
+     */
     public function help(string $help): self
     {
         $this->help = $help;
@@ -1002,6 +1122,12 @@ final class Field
         return $this;
     }
 
+    /**
+     * The field's value at first. values() on the form, after a failed submit, takes its place.
+     *
+     * @param mixed $value A string or a number; for a multiple select or checkboxes, a list; for a
+     *     checkbox or switch, true to check it.
+     */
     public function value(mixed $value): self
     {
         $this->value = $value;
@@ -1009,6 +1135,13 @@ final class Field
         return $this;
     }
 
+    /**
+     * Any other HTML attribute on the field's input: autocomplete, inputmode, data-…
+     *
+     * @param string $name The attribute's name.
+     * @param string|int|float|bool|null $value Its value; true writes it alone, false or null leaves
+     *     it out.
+     */
     public function attribute(string $name, string|int|float|bool|null $value = true): self
     {
         $this->attributes[$name] = $value;
@@ -1027,11 +1160,17 @@ final class Field
         return $this;
     }
 
+    /**
+     * The columns the field takes, or null for one.
+     */
     public function getColumnSpan(): int|string|null
     {
         return $this->columnSpan;
     }
 
+    /**
+     * The field's name.
+     */
     public function getName(): string
     {
         return $this->name;
@@ -1050,11 +1189,17 @@ final class Field
         return $copy;
     }
 
+    /**
+     * The field's label.
+     */
     public function getLabel(): string
     {
         return $this->label;
     }
 
+    /**
+     * The field's type: text, email, select, file…
+     */
     public function getType(): string
     {
         return $this->type;
@@ -1773,11 +1918,20 @@ final class Field
         return $choices;
     }
 
+    /**
+     * The id of a field's input in a form: the form's id and the field's name.
+     *
+     * @param string $formId The form's id.
+     * @param string $name The field's name.
+     */
     public static function fieldId(string $formId, string $name): string
     {
         return $formId . '-' . trim((string) preg_replace('/[^A-Za-z0-9_-]+/', '-', $name), '-');
     }
 
+    /**
+     * Whether the field is a file field.
+     */
     public function isFile(): bool
     {
         return $this->type === 'file';

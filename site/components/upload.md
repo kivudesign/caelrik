@@ -74,13 +74,13 @@ Run `$handler->purge(86400)` from a cron job to delete uploads never claimed.
 
 ## Rules
 
-| Method | Use |
-|---|---|
-| `UploadRules::images()` | JPEG, PNG, GIF and WebP. |
-| `UploadRules::documents()` | PDF, Word, Excel, OpenDocument text and plain text. |
-| `UploadRules::types('image/png', 'application/pdf')` | Known MIME types. |
-| `withType('image/svg+xml', ['svg'])` | Adds a type and its extensions. |
-| `maxSize('5M')`, `maxFiles(3)` | Size per file (bytes, or K, M, G), and the number of files. |
+| Method | Default | Use |
+|---|---|---|
+| `UploadRules::images()` |  | JPEG, PNG, GIF and WebP. |
+| `UploadRules::documents()` |  | PDF, Word, Excel, OpenDocument text and plain text. |
+| `UploadRules::types('image/png', 'application/pdf')` |  | Known MIME types. |
+| `withType('image/svg+xml', ['svg'])` |  | Adds a type and its extensions. |
+| `maxSize('5M')`, `maxFiles(3)` | 5 MB, 1 file | Size per file (bytes, or K, M, G), and the number of files. |
 
 The same rules set the input's `accept` attribute and the help text ("PNG, JPG. Up to 2 MB per file.").
 
