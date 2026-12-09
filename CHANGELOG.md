@@ -6,6 +6,11 @@ The same version is published on Packagist (`caelrik/ui`) and npm (`@caelrik/ui`
 
 ## [Unreleased]
 
+### Changed
+
+- **Documentation**: every component's methods, in full. Each component page has a Methods table with every method, its default and what it takes: Gauge, Sparkline, Stat and Stats, Map, Diagram, Org chart, Gantt, Timeline, PDF viewer, Media player, QR code and Barcode, the badges, chips, tooltips and progress page, Carousel, Tile layout, Accordion, Card and Splitter, Navigation, Breadcrumb, UserMenu, SplitButton, Toolbar, ContextMenu and Record view get one; the tables already there give the defaults. The Scheduler page says what an event's keys take (an all-day event's end is the day after its last) and what each endpoint receives and answers; the Form page lists what every field takes (`required()`, `placeholder()`, `help()`, `value()`, lengths, `min()` and `max()`, `step()`, `pattern()`, `equalTo()`, `mask()`, `message()`, `columnSpan()`, `attribute()`).
+- **API reference**: every public method has a docblock that says what it does, what each parameter takes (its values, units and default) and what it throws. A parameter whose type holds a space (`array<string, mixed>`) is now read, and a description that goes on over several lines stays one.
+
 ## [0.8.5] - 2026-12-09
 
 Dark, and list icons colored by their row. Every color option takes `dark`, drawn in its light shade in dark mode. A list view colors each item's icon by a field of its row. The documentation's search box opens on a page loaded before a deploy.
