@@ -136,7 +136,10 @@ final class Gantt extends Component
     }
 
     /**
-     * Names the chart: the table's caption and its scrolling region.
+     * Names the chart: the table's caption and its scrolling region ("Website launch").
+     * Required: render() throws a LogicException without it.
+     *
+     * @param string $label The chart's name.
      */
     public function label(string $label): self
     {
@@ -146,8 +149,11 @@ final class Gantt extends Component
     }
 
     /**
-     * day, week (default), month or year: the width of a day and the scale's marks. With
-     * views(), the scale shown first.
+     * The width of a day and the scale's marks. With views(), the scale shown first.
+     *
+     * @param string $scale day (28 px a day, weekends shaded), week (the default: 10 px a day, from
+     *     Monday), month (3 px a day) or year (1 px a day).
+     * @throws InvalidArgumentException When $scale is unknown.
      */
     public function scale(string $scale): self
     {
@@ -188,7 +194,10 @@ final class Gantt extends Component
     }
 
     /**
-     * The day of the "today" line (the current day by default); null hides it.
+     * The day of the "today" line.
+     *
+     * @param DateTimeInterface|string|null $today A date, or a "Y-m-d" string; the current day by
+     *     default; null hides the line.
      */
     public function today(DateTimeInterface|string|null $today): self
     {
@@ -199,9 +208,25 @@ final class Gantt extends Component
     }
 
     /**
-     * A task from $start to $end, both days included ("Y-m-d" or a date).
+     * A task from $start to $end, both days included: a row of the table and a bar of the
+     * timeline. Call it once per task, in the order of the rows.
      *
-     * @param list<string> $depends ids of the tasks it waits for
+     * @param string $id The task's id, unique in the chart: dependencies and parents name it.
+     * @param string $name Its name, in the first column.
+     * @param DateTimeInterface|string $start Its first day: a date, or a "Y-m-d" string.
+     * @param DateTimeInterface|string $end Its last day, on or after $start.
+     * @param int|null $progress How much is done, 0 to 100; null (the default) for none.
+     * @param list<string> $depends The ids of the tasks it waits for: arrows from them, and the
+     *     "Depends on" column.
+     * @param string $color Its bar's color: primary (the default), secondary, success, danger,
+     *     warning, info or dark.
+     * @param string|null $parent The id of the summary() it is under; null for none.
+     * @param list<string> $resources Who works on it (['Ada', 'Grace']): a Resources column, and
+     *     written after the bar.
+     * @param list<DateTimeInterface|string>|null $planned Its planned days, [start, end]: a thin bar
+     *     under its own, and a Planned column that says how late it is.
+     * @throws InvalidArgumentException When it ends before it starts, $progress is outside 0 to 100,
+     *     a date cannot be read, or $planned is not [start, end].
      */
     public function task(
         string $id,
@@ -241,9 +266,18 @@ final class Gantt extends Component
     }
 
     /**
-     * A milestone: one day, drawn as a diamond.
+     * A milestone: one day, drawn as a diamond, which says "Milestone" in its progress cell.
      *
-     * @param list<string> $depends
+     * @param string $id Its id, unique in the chart.
+     * @param string $name Its name.
+     * @param DateTimeInterface|string $date Its day: a date, or a "Y-m-d" string.
+     * @param list<string> $depends The ids of the tasks it waits for.
+     * @param string $color The diamond's color: primary (the default), secondary, success, danger,
+     *     warning, info or dark.
+     * @param string|null $parent The id of the summary() it is under; null for none.
+     * @param list<string> $resources Who works on it.
+     * @param DateTimeInterface|string|null $planned Its planned day.
+     * @throws InvalidArgumentException When a date cannot be read.
      */
     public function milestone(
         string $id,
@@ -267,11 +301,17 @@ final class Gantt extends Component
     }
 
     /**
-     * A summary task: the tasks whose parent it is (and their own) are under it. Its days span
-     * theirs and its progress is theirs, weighted by days; it is not changed by itself. With
-     * JavaScript it opens and closes ($collapsed: closed at first).
+     * A summary task: the tasks, milestones and summaries whose parent it is go under it. Its
+     * days span theirs and its progress is theirs, weighted by days; it is not changed by itself.
+     * With JavaScript it opens and closes.
      *
-     * @param list<string> $depends
+     * @param string $id Its id, unique in the chart: tasks name it as their parent.
+     * @param string $name Its name, which is its open and close button.
+     * @param string|null $parent The id of the summary it is under; null for none.
+     * @param list<string> $depends The ids of the tasks it waits for.
+     * @param string $color Its bar's color: secondary (the default), or primary, success, danger,
+     *     warning, info, dark.
+     * @param bool $collapsed True: closed at first. False (the default): open.
      */
     public function summary(
         string $id,
@@ -356,6 +396,14 @@ final class Gantt extends Component
         return $this;
     }
 
+    /**
+     * Adds a CSRF token to the forms (a hidden field) and to the requests the script sends (a
+     * header).
+     *
+     * @param string $token The token: csrf_token() in Laravel, the token manager's in Symfony.
+     * @param string $field The hidden field's name: '_token' by default.
+     * @param string $header The request header's name: 'X-CSRF-TOKEN' by default.
+     */
     public function csrf(string $token, string $field = '_token', string $header = 'X-CSRF-TOKEN'): self
     {
         $this->csrfToken = $token;

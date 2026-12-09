@@ -61,7 +61,10 @@ final class Timeline extends Component
     }
 
     /**
-     * Names the list for screen readers ("Order history, list, 4 items").
+     * Names the list for screen readers ("Order history": they say "Order history, list, 4
+     * items").
+     *
+     * @param string $label The list's name.
      */
     public function label(string $label): self
     {
@@ -71,7 +74,11 @@ final class Timeline extends Component
     }
 
     /**
-     * Event titles as headings (h2 to h6), to move from one event to the next; paragraphs by default.
+     * Makes the events' titles headings, so screen reader users move from one event to the next
+     * with their heading keys. They are paragraphs by default.
+     *
+     * @param int|null $level 2 to 6: one below the heading above the timeline; null for paragraphs.
+     * @throws InvalidArgumentException When $level is outside 2 to 6.
      */
     public function headingLevel(?int $level): self
     {
@@ -84,7 +91,10 @@ final class Timeline extends Component
     }
 
     /**
-     * The format of dates (PHP's date() letters), "M j, Y" by default.
+     * How the events' dates are written.
+     *
+     * @param string $format PHP's date() letters: "M j, Y" (Nov 5, 2026) by default; "j F Y H:i"
+     *     for a time too.
      */
     public function dateFormat(string $format): self
     {
@@ -94,7 +104,9 @@ final class Timeline extends Component
     }
 
     /**
-     * Events on both sides of the line on wide screens (one side on phones).
+     * Puts the events on both sides of the line on wide screens; on one side on phones.
+     *
+     * @param bool $alternate True for both sides; false (the default) for one.
      */
     public function alternate(bool $alternate = true): self
     {
@@ -104,10 +116,24 @@ final class Timeline extends Component
     }
 
     /**
-     * Adds an event. A date is shown in the date format inside a <time> element; a string
-     * ("Yesterday") is shown as it is. The marker is a short decorative text ("✓", "3"), or an
-     * icon: a Bootstrap icon's name ('truck'), an Icon, or trusted HTML. The key names the
-     * event for a live timeline, which updates it in place.
+     * Adds an event, after the ones before (or before them with newestFirst()).
+     *
+     * @param string $title The event's name.
+     * @param DateTimeInterface|string|null $time When: a date, written with dateFormat() inside a
+     *     <time datetime> element; or a text written as it is ("Yesterday"); null for none.
+     * @param string|Stringable|null $content A text under the title, or HTML from a component or
+     *     Html::raw().
+     * @param string|null $color The marker's color: primary, secondary, success, danger, warning,
+     *     info or dark; null for the page's.
+     * @param string|null $marker A short text in the marker ("✓", "3"), decorative.
+     * @param string|null $url Makes the title a link: a relative, http or https URL.
+     * @param bool $current True: the current step, marked and said ("Current step"). Only one event
+     *     is current: the last one marked.
+     * @param string|Stringable|null $icon An icon in the marker: a Bootstrap icon's name ('truck'),
+     *     an Icon, or HTML you trust. A marker has a text or an icon, not both.
+     * @param string|null $key Names the event, so a live timeline updates it in place.
+     * @throws InvalidArgumentException When $title is empty, $color is unknown, both $marker and $icon
+     *     are given, or $key is empty.
      */
     public function event(
         string $title,
@@ -124,8 +150,10 @@ final class Timeline extends Component
     }
 
     /**
-     * Adds events made beforehand (TimelineEvent), e.g. the same ones a live timeline's
-     * url() answers. Only one event is current: the last one marked.
+     * Adds events made beforehand (TimelineEvent), such as the ones a live timeline's url()
+     * answers. Only one event is current: the last one marked.
+     *
+     * @param TimelineEvent ...$events The events, in order.
      */
     public function add(TimelineEvent ...$events): self
     {
@@ -143,10 +171,12 @@ final class Timeline extends Component
     }
 
     /**
-     * Follows what happens on the server: the timeline asks this URL every refresh() seconds.
-     * Its answer is {"events": [...]} (TimelineEvent), with all the events or only the new ones:
-     * an event whose key is shown is updated, a new one is added. {"current": "key"} moves the
-     * current step, {"done": true} stops asking.
+     * Follows what happens on the server: the timeline asks this URL every refresh() seconds (5
+     * by default). It answers {"events": [...]} (answer() builds it), with all the events or only the
+     * new ones: an event whose key is shown is updated, a new one is added. {"current": "key"} moves
+     * the current step, {"done": true} stops asking. Not with stream().
+     *
+     * @param string $url The endpoint's URL, asked with GET.
      */
     public function url(string $url): self
     {
@@ -156,7 +186,10 @@ final class Timeline extends Component
     }
 
     /**
-     * How often url() is asked, from 1 to 300 seconds (5 by default).
+     * How often url() is asked. render() throws a LogicException without url().
+     *
+     * @param int|float $seconds 1 to 300; 5 by default.
+     * @throws InvalidArgumentException When $seconds is outside 1 to 300.
      */
     public function refresh(int|float $seconds): self
     {
@@ -170,7 +203,9 @@ final class Timeline extends Component
 
     /**
      * Follows Server-Sent Events: each message's data is an event (TimelineEvent::toEvent()), or
-     * the same JSON as url()'s answer.
+     * the same JSON as url()'s answer. Not with url().
+     *
+     * @param string $url The event stream's URL.
      */
     public function stream(string $url): self
     {
@@ -180,7 +215,10 @@ final class Timeline extends Component
     }
 
     /**
-     * The newest event first: new events are added at the top (an activity feed).
+     * Shows the newest event first, as an activity feed does: a live timeline adds its new
+     * events at the top.
+     *
+     * @param bool $newestFirst True for the newest first; false (the default) for the oldest.
      */
     public function newestFirst(bool $newestFirst = true): self
     {
@@ -191,6 +229,9 @@ final class Timeline extends Component
 
     /**
      * Keeps at most this many events: as new ones come, the oldest go.
+     *
+     * @param int|null $limit 1 or more; null (the default) keeps them all.
+     * @throws InvalidArgumentException When $limit is below 1.
      */
     public function limit(?int $limit): self
     {
@@ -203,11 +244,12 @@ final class Timeline extends Component
     }
 
     /**
-     * The texts of a live timeline: what screen readers say of new events (added, addedMany,
-     * current, with {title} and {count}), and the notice when the server does not answer
-     * (lost, retry).
+     * Translates a live timeline's texts: what screen readers say of new events ('added' with
+     * {title}, 'addedMany' with {count}, 'current' with {title}), and the notice when the server does
+     * not answer ('lost', 'retry').
      *
-     * @param array<string, string> $labels
+     * @param array<string, string> $labels Text by key.
+     * @throws InvalidArgumentException When a key is unknown.
      */
     public function labels(array $labels): self
     {
@@ -269,10 +311,12 @@ final class Timeline extends Component
     }
 
     /**
-     * The JSON of url()'s answer, with this timeline's date format: {"events": [...]}, and
+     * The JSON url()'s endpoint answers, with this timeline's date format: {"events": [...]}, and
      * {"done": true} once nothing more will come.
      *
-     * @param iterable<TimelineEvent> $events
+     * @param iterable<TimelineEvent> $events The events to send: all, or only the new ones.
+     * @param bool $done True when the timeline can stop asking.
+     *
      * @return array{events: list<array<string, string|bool>>, done?: true}
      */
     public function answer(iterable $events, bool $done = false): array

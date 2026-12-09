@@ -132,6 +132,30 @@ echo json_encode(['message' => 'Deleted.']);
 
 Without JavaScript both forms are sent as pages: redirect back to the chart. Adding and deleting need `updateUrl()`. Texts: `add`, `create` (the form's button), `delete`, `deleteTask`, `confirmDelete`, `cancel`, `added`, `deleted`, `addFailed` and `deleteFailed`.
 
+## Methods
+
+Dates are `Y-m-d` strings (`'2026-11-02'`) or `DateTimeInterface` objects. Colors are `primary`, `secondary`, `success`, `danger`, `warning`, `info` and `dark`.
+
+| Method | Default | Use |
+|---|---|---|
+| `Gantt::make($id)` | an id of its own | The element's `id`. |
+| `label($label)` | **required** | The chart's name: the table's caption and its scrolling region. |
+| `task($id, $name, $start, $end, $progress = null, $depends = [], $color = 'primary', $parent = null, $resources = [], $planned = null)` | **one task at least** | A task, both days included. `$progress` is 0 to 100; `$depends` the ids of the tasks it waits for; `$parent` a summary's id; `$resources` who works on it; `$planned` its planned `[start, end]`. |
+| `milestone($id, $name, $date, $depends = [], $color = 'primary', $parent = null, $resources = [], $planned = null)` | | A one-day diamond. `$planned` is one date. |
+| `summary($id, $name, $parent = null, $depends = [], $color = 'secondary', $collapsed = false)` | | A summary task, spanning the tasks under it. See [Summary tasks](#summary-tasks). |
+| `scale($scale)` | `week` | `day`, `week`, `month` or `year`. |
+| `views($scales)` | none | Buttons that switch the scale: a list such as `['day', 'week', 'month']`, which includes `scale()`. |
+| `today($today)` | the current day | The day of the "today" line; `null` hides it. |
+| `dateFormat($format)` | `'M j, Y'` | How dates are written, with PHP's `date()` letters. |
+| `updateUrl($url, $method = 'PATCH')` | none | Makes tasks changeable: a change is sent to `$url` (`{id}` is the task's id) with `PATCH`, `PUT` or `POST`. See [Changing tasks](#changing-tasks). |
+| `createUrl($url)` | none | An Add a task button. Needs `updateUrl()`. |
+| `deleteUrl($url, $method = 'DELETE')` | none | A Delete button in the Change form, sent with `DELETE` or `POST`. Needs `updateUrl()`. |
+| `csrf($token, $field = '_token', $header = 'X-CSRF-TOKEN')` | none | The CSRF token, in each form and in the requests' header. |
+| `taskChange($input)`, `newTask($input)` | | Read and check a change or a new task on the server. |
+| `labels($labels)` | English | Translates the texts; `Gantt::LABELS` lists every key with its English text. |
+
+A chart without a label or a task throws a `LogicException` when it renders. A date that is not `Y-m-d`, a task that ends before it starts, a progress outside 0 to 100, or an unknown scale or color throws an `InvalidArgumentException`.
+
 ## Accessibility
 
 - **A real table** named by the chart's label: task, start and end (`<time datetime>` elements), progress, and the names of the tasks it depends on. The bars are drawn from the same data, and hidden from screen readers, so nothing is told by the drawing alone.

@@ -41,13 +41,25 @@ $shipped = new TimelineEvent('Shipped', $order->shippedAt, icon: 'truck', color:
 Timeline::make('order')->label('Order history')->add($ordered, $packed, $shipped);
 ```
 
-## Options
+## Methods
 
-- **`label()`** names the list for screen readers: "Order history, list, 4 items".
-- **`headingLevel(3)`** makes the titles headings, to move from event to event with a screen reader's heading keys. They are paragraphs by default.
-- **`alternate()`** puts the events on both sides of the line on wide screens, and on one side on phones.
-- **`newestFirst()`** shows the newest event at the top, as an activity feed does: a live timeline adds its new events there.
-- **`limit(20)`** keeps the last 20 events: as new ones come, the oldest go.
+| Method | Default | Use |
+|---|---|---|
+| `Timeline::make($id)` | an id of its own | The list's `id`. |
+| `label($label)` | none | Names the list for screen readers: "Order history, list, 4 items". |
+| `event($title, $time = null, $content = null, $color = null, $marker = null, $url = null, $current = false, $icon = null, $key = null)` | **one event at least**, unless live | Adds an event: see the arguments above. |
+| `add(...$events)` | | Adds `TimelineEvent` objects made beforehand. |
+| `dateFormat($format)` | `'M j, Y'` | How dates are written, with PHP's `date()` letters. |
+| `headingLevel($level)` | paragraphs | Makes the titles headings (2 to 6), to move from event to event with a screen reader's heading keys. |
+| `alternate($alternate = true)` | off | The events on both sides of the line on wide screens; one side on phones. |
+| `newestFirst($newestFirst = true)` | off | The newest event at the top, as an activity feed: a live timeline adds its new events there. |
+| `limit($limit)` | all | Keeps the last `$limit` events (1 or more): as new ones come, the oldest go. |
+| `url($url)`, `refresh($seconds)` | none, `5` | Follows an endpoint, asked every `$seconds` (1 to 300). See [A live timeline](#a-live-timeline). |
+| `stream($url)` | none | Follows Server-Sent Events instead of `url()`. |
+| `answer($events, $done = false)` | | The JSON `url()`'s endpoint answers. |
+| `labels($labels)` | English | Translates `added` (`{title}`), `addedMany` (`{count}`), `current` (`{title}`), `lost` and `retry`. |
+
+A timeline with neither an event nor `url()` or `stream()`, with both `url()` and `stream()`, or with `refresh()` but no `url()`, throws a `LogicException` when it renders.
 
 ## A live timeline
 

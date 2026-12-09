@@ -96,19 +96,24 @@ With JavaScript, the forms are sent in the page. The board is drawn again from t
 
 A board with `columnUrl()` may start with no columns.
 
-## Options
+## Methods
 
-| Method | Use |
-|---|---|
-| `label($label)` | The board's accessible name (a `region`). |
-| `columns([...])` | The columns, with optional limits. |
-| `cards($rows, $id = 'id', $column = 'status', $title = 'title')` | The cards. |
-| `description($field)`, `meta($field, ...)` | A paragraph and short texts under each card's title. |
-| `link('/tasks/{id}')` | Makes the titles links. |
-| `moveUrl($url, $method = 'PATCH')`, `csrf($token)` | Where moves are sent. |
-| `createUrl($url)`, `columnUrl($url)` | Add a card and Add a column, and where they are sent. |
-| `headingLevel(2)` | The columns' heading level, 2 to 5; cards' titles are one below. |
-| `labels([...])` | Translates `move`, `moveTo` (with `{card}`), `help`, `grabbed`, `over`, `moved`, `cancelled`, `failed`, `full`, `count`, `countOne`, `countLimit`, `invalid`, `addCard`, `addCardTo` (with `{column}`), `addColumn`, `cardTitle`, `cardDescription`, `columnName`, `columnLimit`, `columnLimitHelp`, `cardAdded`, `columnAdded`, `changeFailed`, `cardInvalid`, `columnInvalid` and `nameTaken`. |
+| Method | Default | Use |
+|---|---|---|
+| `TaskBoard::make($id)` | an id of its own | The board's `id`. |
+| `label($label)` | none | The board's accessible name (a `region`). |
+| `columns($columns)` | **one column at least**, unless `columnUrl()` | The columns, in order: `['todo' => 'To do']`, or `['doing' => ['label' => 'Doing', 'limit' => 3]]`. A key is letters, digits, `-` and `_`; a limit is above 0. |
+| `cards($rows, $id = 'id', $column = 'status', $title = 'title')` | none | The cards, from rows: each argument names the row's field. Cards whose column is not on the board are left out. |
+| `description($field)` | none | A paragraph under each card's title, from this field. |
+| `meta(...$fields)` | none | Short texts under the title, one per field. |
+| `link($template)` | none | Makes the titles links: `'/tasks/{id}'`, where `{field}` takes the card's value. |
+| `moveUrl($url, $method = 'PATCH')` | none | Where moves are sent (`{id}` is the card's id), with `PATCH`, `PUT` or `POST`. Without it, cards do not move. |
+| `createUrl($url)` | none | An Add a card button in each column, whose form posts to `$url`. |
+| `columnUrl($url)` | none | An Add a column button, whose form posts to `$url`. |
+| `csrf($token, $field = '_token', $header = 'X-CSRF-TOKEN')` | none | The CSRF token, in each form and in the requests' header. |
+| `headingLevel($level)` | `2` | The columns' heading level, 2 to 5; cards' titles are one below. |
+| `cardMove($input)`, `newCard($input)`, `newColumn($input)` | | Read and check a move, a new card or a new column on the server. |
+| `labels($labels)` | English | Translates `move`, `moveTo` (with `{card}`), `help`, `grabbed`, `over`, `moved`, `cancelled`, `failed`, `full`, `count`, `countOne`, `countLimit`, `invalid`, `addCard`, `addCardTo` (with `{column}`), `addColumn`, `cardTitle`, `cardDescription`, `columnName`, `columnLimit`, `columnLimitHelp`, `cardAdded`, `columnAdded`, `changeFailed`, `cardInvalid`, `columnInvalid` and `nameTaken`. |
 
 ## Accessibility
 
