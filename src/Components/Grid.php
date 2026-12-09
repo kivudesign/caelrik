@@ -194,6 +194,11 @@ final class Grid extends Component
         return $this;
     }
 
+    /**
+     * Adds columns made beforehand, after the others: Column::make('email', 'E-mail').
+     *
+     * @param Column ...$columns The columns.
+     */
     public function addColumn(Column ...$columns): self
     {
         array_push($this->columns, ...$columns);
@@ -233,6 +238,12 @@ final class Grid extends Component
         return $this;
     }
 
+    /**
+     * The rows per page at first: 10 by default.
+     *
+     * @param int $pageSize 1 to 1000.
+     * @throws InvalidArgumentException When $pageSize is outside 1 to 1000.
+     */
     public function pageSize(int $pageSize): self
     {
         if ($pageSize < 1 || $pageSize > DataRequest::MAX_PER_PAGE) {
@@ -247,7 +258,9 @@ final class Grid extends Component
     }
 
     /**
-     * @param list<int> $pageSizes
+     * The page sizes the user can choose from: [10, 25, 50, 100] by default.
+     *
+     * @param list<int> $pageSizes The sizes, in order.
      */
     public function pageSizes(array $pageSizes): self
     {
@@ -256,6 +269,11 @@ final class Grid extends Component
         return $this;
     }
 
+    /**
+     * Shows the search box (the default), which searches the searchable columns.
+     *
+     * @param bool $searchable False to hide it.
+     */
     public function searchable(bool $searchable = true): self
     {
         $this->searchable = $searchable;
@@ -263,6 +281,12 @@ final class Grid extends Component
         return $this;
     }
 
+    /**
+     * Export buttons above the table, for the rows shown.
+     *
+     * @param string ...$formats copy, csv and print, in the order given.
+     * @throws InvalidArgumentException When a format is unknown.
+     */
     public function export(string ...$formats): self
     {
         $unknown = array_diff($formats, self::EXPORT_FORMATS);

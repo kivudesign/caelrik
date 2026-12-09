@@ -44,3 +44,22 @@ Every entry takes:
 - **`help('...')`**: a short text under the value.
 
 `labels(['empty' => ..., 'yes' => ..., 'no' => ...])` translates the record view.
+
+## Methods
+
+| Method | Default | Use |
+|---|---|---|
+| `RecordView::make($id)` | an id of its own | The element's `id`. |
+| `record($record)` | | The record: an array, an Eloquent model (`ArrayAccess`) or an object. |
+| `section($title, $entries, $description = null, $columns = 1)` | **one section at least** | A section: its heading (`null` for none), its `Entry` list (one at least), a description under the heading, and 1 to 4 columns. |
+| `headingLevel($level)` | `2` | The sections' heading level: 2 to 6. |
+| `labels($labels)` | English | Translates `empty` ("Not set"), `yes` and `no`. |
+
+Every entry also takes:
+
+| Method | Default | Use |
+|---|---|---|
+| `format($format)` | the value | `fn ($value, $record) => ...`: a string is escaped text; `Html::raw()` or a component is HTML. |
+| `placeholder($placeholder)` | a dash, read "Not set" | Shown when the value is empty (`null`, `''` or `[]`). |
+| `help($help)` | none | A short text under the value. |
+| `span($span)` | `1` | The columns the entry spans in its section: 1 to 4. |

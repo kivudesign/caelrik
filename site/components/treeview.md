@@ -59,14 +59,14 @@ echo json_encode(TreeView::children($folder->children()));   // {"data": [nodes]
 
 ## Options
 
-| Method | Use |
-|---|---|
-| `label($label)` | The tree's accessible name. |
-| `nodes(iterable $nodes)`, `fromRows(...)` | The nodes. |
-| `selectable($name)`, `checkable($name)` | Radio buttons or checkboxes, posted with the form. |
-| `url('/folders/{id}/children')` | Where `hasChildren` nodes load their children. |
-| `expandAll()` | Every node starts open. |
-| `labels(['loading' => ..., 'failed' => ...])` | Translates the announcements of a load. |
+| Method | Default | Use |
+|---|---|---|
+| `label($label)` | none | The tree's accessible name. |
+| `nodes(iterable $nodes)`, `fromRows(...)` | none | The nodes. |
+| `selectable($name)`, `checkable($name)` | neither | Radio buttons or checkboxes, posted with the form. |
+| `url('/folders/{id}/children')` | none | Where `hasChildren` nodes load their children. |
+| `expandAll()` | off | Every node starts open. |
+| `labels(['loading' => ..., 'failed' => ...])` | English | Translates the announcements of a load. |
 
 ## Keyboard
 

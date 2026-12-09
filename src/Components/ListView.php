@@ -122,6 +122,13 @@ final class ListView extends Component
         return $this;
     }
 
+    /**
+     * A paragraph under each item's title, from this field; null for none. It is searched with
+     * searchable().
+     *
+     * @param string|null $field The field ('summary'); 'a.b' reads a nested field.
+     * @throws InvalidArgumentException When the field name is invalid.
+     */
     public function description(?string $field): self
     {
         $this->descriptionField = $field === null ? null : self::field($field);
@@ -248,6 +255,12 @@ final class ListView extends Component
         return $this;
     }
 
+    /**
+     * The items per page: 10 by default.
+     *
+     * @param int $pageSize 1 to 1000.
+     * @throws InvalidArgumentException When $pageSize is outside 1 to 1000.
+     */
     public function pageSize(int $pageSize): self
     {
         if ($pageSize < 1 || $pageSize > DataRequest::MAX_PER_PAGE) {

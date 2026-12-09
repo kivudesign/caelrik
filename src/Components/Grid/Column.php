@@ -32,11 +32,23 @@ final class Column
         $this->title = $title ?? ucfirst(str_replace(['_', '.'], ' ', $field));
     }
 
+    /**
+     * A column, to give to Grid::addColumn().
+     *
+     * @param string $field The rows' field it shows: 'email', or 'customer.name' for a nested one.
+     * @param string|null $title Its header; the field by default.
+     */
     public static function make(string $field, ?string $title = null): self
     {
         return new self($field, $title);
     }
 
+    /**
+     * Lets the user sort by this column (the default). respond() refuses to sort by a column that
+     * is not sortable.
+     *
+     * @param bool $sortable False to stop it.
+     */
     public function sortable(bool $sortable = true): self
     {
         $this->sortable = $sortable;
@@ -44,6 +56,12 @@ final class Column
         return $this;
     }
 
+    /**
+     * Includes this column in the search (the default). respond() refuses it as a search
+     * field when it is not.
+     *
+     * @param bool $searchable False to leave it out.
+     */
     public function searchable(bool $searchable = true): self
     {
         $this->searchable = $searchable;
@@ -82,6 +100,11 @@ final class Column
         return $this;
     }
 
+    /**
+     * A CSS class on the column's cells: 'text-end' for numbers.
+     *
+     * @param string $className The class or classes.
+     */
     public function className(string $className): self
     {
         $this->className = $className;
@@ -89,6 +112,11 @@ final class Column
         return $this;
     }
 
+    /**
+     * The column's width.
+     *
+     * @param string $width A CSS length: '5rem', '20%'.
+     */
     public function width(string $width): self
     {
         $this->width = $width;
@@ -126,11 +154,17 @@ final class Column
         return $this;
     }
 
+    /**
+     * The total's function (sum, avg, count, min or max), or null for none.
+     */
     public function getTotal(): ?string
     {
         return $this->total;
     }
 
+    /**
+     * The total's decimals, or null for the default.
+     */
     public function getTotalDecimals(): ?int
     {
         return $this->totalDecimals;
@@ -147,36 +181,57 @@ final class Column
         return $this;
     }
 
+    /**
+     * The cell's editor, or null when it cannot be changed in place.
+     */
     public function getEditor(): ?Editor
     {
         return $this->editor;
     }
 
+    /**
+     * The column's filter, or null for none.
+     */
     public function getFilter(): ?Filter
     {
         return $this->filter;
     }
 
+    /**
+     * The rows' field the column shows.
+     */
     public function getField(): string
     {
         return $this->field;
     }
 
+    /**
+     * The column's header.
+     */
     public function getTitle(): string
     {
         return $this->title;
     }
 
+    /**
+     * Whether the user can sort by the column.
+     */
     public function isSortable(): bool
     {
         return $this->sortable;
     }
 
+    /**
+     * Whether the search includes the column.
+     */
     public function isSearchable(): bool
     {
         return $this->searchable;
     }
 
+    /**
+     * Whether the column is shown (not hidden()).
+     */
     public function isVisible(): bool
     {
         return $this->visible;

@@ -44,16 +44,34 @@ final class Entry
         }
     }
 
+    /**
+     * The value as text, escaped.
+     *
+     * @param string $field The record's field: 'name', or 'address.city' for a nested one.
+     * @param string $label Its label.
+     */
     public static function text(string $field, string $label): self
     {
         return new self('text', $field, $label);
     }
 
+    /**
+     * The value as a mailto: link.
+     *
+     * @param string $field The record's field.
+     * @param string $label Its label.
+     */
     public static function email(string $field, string $label): self
     {
         return new self('email', $field, $label);
     }
 
+    /**
+     * The value as a tel: link.
+     *
+     * @param string $field The record's field.
+     * @param string $label Its label.
+     */
     public static function phone(string $field, string $label): self
     {
         return new self('phone', $field, $label);
@@ -76,11 +94,29 @@ final class Entry
         return new self('date', $field, $label, ['format' => $format]);
     }
 
+    /**
+     * A day and a time, in a <time> element, from a DateTimeInterface or an ISO 8601 string.
+     *
+     * @param string $field The record's field.
+     * @param string $label Its label.
+     * @param string $format PHP's date() letters: "Y-m-d H:i" by default.
+     */
     public static function dateTime(string $field, string $label, string $format = 'Y-m-d H:i'): self
     {
         return new self('date', $field, $label, ['format' => $format]);
     }
 
+    /**
+     * A formatted number.
+     *
+     * @param string $field The record's field.
+     * @param string $label Its label.
+     * @param int $decimals The decimals written: 0 by default.
+     * @param string $prefix Before the number ("$").
+     * @param string $suffix After it (" kg", "%").
+     * @param string $decimalSeparator "." by default.
+     * @param string $thousandsSeparator "," by default.
+     */
     public static function number(
         string $field,
         string $label,
@@ -184,21 +220,33 @@ final class Entry
         return $this;
     }
 
+    /**
+     * The record's field the entry shows.
+     */
     public function getField(): string
     {
         return $this->field;
     }
 
+    /**
+     * The entry's label.
+     */
     public function getLabel(): string
     {
         return $this->label;
     }
 
+    /**
+     * The columns the entry spans.
+     */
     public function getSpan(): int
     {
         return $this->span;
     }
 
+    /**
+     * The text under the value, or null.
+     */
     public function getHelp(): ?string
     {
         return $this->help;

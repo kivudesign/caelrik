@@ -77,6 +77,13 @@ final class TreeList extends Component
         return $this;
     }
 
+    /**
+     * The table's caption, which names it for screen readers. Always set one.
+     *
+     * @param string $caption The caption.
+     * @param bool $visuallyHidden True: for screen readers only, when a heading above already says
+     *     it.
+     */
     public function caption(string $caption, bool $visuallyHidden = false): self
     {
         $this->caption = $caption;
@@ -175,6 +182,11 @@ final class TreeList extends Component
         return $this;
     }
 
+    /**
+     * Every row starts open. Otherwise only the rows given to expanded() are.
+     *
+     * @param bool $expandAll True to open them all.
+     */
     public function expandAll(bool $expandAll = true): self
     {
         $this->expandAll = $expandAll;
