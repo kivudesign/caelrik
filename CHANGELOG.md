@@ -9,6 +9,7 @@ The same version is published on Packagist (`caelrik/ui`) and npm (`@caelrik/ui`
 ### Changed
 
 - **Documentation**: Chart explained from the start. How a chart is built (labels, and datasets that are series, not ECharts' `dataset`); the values each chart type takes, points and bubbles included; dataset options, how to read ECharts' documentation as PHP arrays, and the options used most; `fromRows()` with its rows; an endpoint's answer, in plain PHP, Laravel and Symfony, and what stays on the page; chart options and how they merge, with recipes; every method with its default.
+- **Documentation**: one Guide menu instead of Guide and Guides, which split the same guide by where its pages are stored. Its sidebar: Introduction, Setup, Working with Caelrik (data endpoints, icons, theming, accessibility, security), Testing, and Project (roadmap, changelog). The pages keep their URLs.
 
 ## [0.8.5] - 2026-12-09
 
