@@ -67,6 +67,14 @@ describe('listview helpers', () => {
 
     expect(itemHtml({ item: { title: 'title' } }, { title: 'D', _icon: '<svg></svg>' })).not.toContain('caelrik-listview-icon');
   });
+
+  test('itemHtml colors the icon with the color of its row, or else of the list', () => {
+    const options = { item: { title: 'title', icon: '<svg></svg>', iconClass: 'caelrik-listview-icon caelrik-listview-icon-primary' } };
+    expect(itemHtml(options, { title: 'A', _iconColor: 'danger' }))
+      .toContain('<span class="caelrik-listview-icon caelrik-listview-icon-danger" aria-hidden="true">');
+    expect(itemHtml(options, { title: 'B' })).toContain('caelrik-listview-icon-primary');
+    expect(itemHtml(options, { title: 'C', _iconColor: 'x" onclick="y' })).toContain('caelrik-listview-icon-primary');
+  });
 });
 
 describe('a client-side list', () => {

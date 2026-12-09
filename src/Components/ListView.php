@@ -41,6 +41,9 @@ final class ListView extends Component
     /** The key of a row's icon (its SVG) in respond()'s rows, read by listview.js. */
     public const ICON_KEY = '_icon';
 
+    /** The key of a row's icon color in respond()'s rows, read by listview.js. */
+    public const ICON_COLOR_KEY = '_iconColor';
+
     /** Texts, with their English defaults. */
     public const LABELS = [
         'search' => 'Search',
@@ -69,6 +72,7 @@ final class ListView extends Component
     private Icon|RawHtml|null $icon = null;
     private ?string $iconField = null;
     private string $iconColor = 'primary';
+    private ?string $iconColorField = null;
     private int $headingLevel = 3;
     private string $layout = 'list';
     private int $cardColumns = 3;
@@ -162,13 +166,19 @@ final class ListView extends Component
      * picture or its icon, never both. `$icon` is the same for every item: a Bootstrap icon's
      * name ('file-earmark'), an Icon, or HTML you trust. With `$field`, the row's field names
      * its icon ('file-earmark-pdf'); `$icon` is used when the field is empty or names no icon.
+     * `$color` is the same for every item; with `$colorField`, the row's field names its color
+     * ('danger'), and `$color` is used when the field is empty or names no color.
      * The icon is decorative: the title says what the item is.
      */
-    public function icon(string|Stringable|null $icon = null, ?string $field = null, string $color = 'primary'): self
-    {
+    public function icon(
+        string|Stringable|null $icon = null,
+        ?string $field = null,
+        string $color = 'primary',
+        ?string $colorField = null,
+    ): self {
         if (!in_array($color, self::ICON_COLORS, true)) {
             throw new InvalidArgumentException(sprintf(
-                'Unknown icon color "%s"; use one of: %s.',
+                'Unknown icon color "%s"; use one of: %s. For a color named by each row, use colorField.',
                 $color,
                 implode(', ', self::ICON_COLORS),
             ));
@@ -176,6 +186,7 @@ final class ListView extends Component
         $this->icon = Icon::from($icon);
         $this->iconField = $field === null ? null : self::field($field);
         $this->iconColor = $color;
+        $this->iconColorField = $colorField === null ? null : self::field($colorField);
 
         return $this;
     }
@@ -346,11 +357,13 @@ final class ListView extends Component
                 Arr::set($projected, $field, Arr::get($row, $field));
             }
             // A row's own icon, written here: the browser has no icon set. The list's single
-            // icon is in its options, once.
-            if ($this->iconField !== null && $this->imageUrl($row) === null) {
-                $icon = $this->rowIcon($row);
-                if ($icon !== null) {
-                    $projected[self::ICON_KEY] = $icon;
+            // icon and color are in its options, once.
+            if ($this->imageUrl($row) === null && $this->rowIcon($row) !== null) {
+                if ($this->iconField !== null) {
+                    $projected[self::ICON_KEY] = $this->rowIcon($row);
+                }
+                if ($this->iconColorField !== null) {
+                    $projected[self::ICON_COLOR_KEY] = $this->rowIconColor($row);
                 }
             }
 
@@ -383,7 +396,7 @@ final class ListView extends Component
                 'icon' => $this->url === null || $this->icon === null ? null : Icon::html($this->icon),
                 'iconClass' => $this->url === null || ($this->icon === null && $this->iconField === null)
                     ? null
-                    : $this->iconClass(),
+                    : $this->iconClass($this->iconColor),
                 'heading' => $this->headingLevel,
             ], static fn (mixed $value): bool => $value !== null && $value !== []),
             'actions' => array_map(static fn (Action $action): array => $action->toArray(), $this->actions),
@@ -485,7 +498,11 @@ final class ListView extends Component
         } else {
             $icon = $this->rowIcon($row);
             if ($icon !== null) {
-                $image = Html::tag('span', ['class' => $this->iconClass(), 'aria-hidden' => 'true'], $icon);
+                $image = Html::tag(
+                    'span',
+                    ['class' => $this->iconClass($this->rowIconColor($row)), 'aria-hidden' => 'true'],
+                    $icon,
+                );
             }
         }
 
@@ -548,9 +565,26 @@ final class ListView extends Component
         return $this->icon === null ? null : Icon::html($this->icon);
     }
 
-    private function iconClass(): string
+    /**
+     * The row's icon color: the one its field names, or else the list's.
+     *
+     * @param array<string, mixed> $row
+     */
+    private function rowIconColor(array $row): string
     {
-        return 'caelrik-listview-icon caelrik-listview-icon-' . $this->iconColor;
+        if ($this->iconColorField !== null) {
+            $color = trim(Arr::toText(Arr::get($row, $this->iconColorField)));
+            if (in_array($color, self::ICON_COLORS, true)) {
+                return $color;
+            }
+        }
+
+        return $this->iconColor;
+    }
+
+    private function iconClass(string $color): string
+    {
+        return 'caelrik-listview-icon caelrik-listview-icon-' . $color;
     }
 
     /**

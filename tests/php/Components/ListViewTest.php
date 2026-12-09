@@ -187,6 +187,43 @@ final class ListViewTest extends TestCase
         self::assertStringContainsString('caelrik-listview-icon caelrik-listview-icon-primary', $same);
     }
 
+    public function testAnItemsIconTakesTheColorItsFieldNamesOrElseTheLists(): void
+    {
+        $rows = [
+            ['title' => 'Failed', 'state' => 'danger'],
+            ['title' => 'Archived', 'state' => 'dark'],
+            ['title' => 'Unknown', 'state' => 'purple'],
+            ['title' => 'Empty', 'state' => null],
+        ];
+        $list = ListView::make('jobs')->title('title')->icon('circle', color: 'info', colorField: 'state')->rows($rows);
+        $items = explode('</li>', $list->render());
+        self::assertStringContainsString('caelrik-listview-icon caelrik-listview-icon-danger', $items[0]);
+        self::assertStringContainsString('caelrik-listview-icon caelrik-listview-icon-dark', $items[1]);
+        self::assertStringContainsString('caelrik-listview-icon caelrik-listview-icon-info', $items[2]);
+        self::assertStringContainsString('caelrik-listview-icon caelrik-listview-icon-info', $items[3]);
+
+        // With an icon per row too.
+        $both = ListView::make('b')->title('title')->icon(field: 'kind', colorField: 'state')
+            ->rows([['title' => 'A', 'kind' => 'bell', 'state' => 'warning']])->render();
+        self::assertStringContainsString(
+            '<span class="caelrik-listview-icon caelrik-listview-icon-warning" aria-hidden="true">'
+            . Icon::make('bell')->render() . '</span>',
+            $both,
+        );
+
+        // Server-side: the row's color is sent, not the field that names it; the icon stays in the options.
+        $remote = ListView::make('jobs')->title('title')->image('cover')->url('/jobs')
+            ->icon('circle', color: 'info', colorField: 'state');
+        $data = $remote->respond(new ArrayDataSource([...$rows, ['title' => 'Pic', 'cover' => '/p.jpg', 'state' => 'danger']]), [])
+            ->toArray()['data'];
+        self::assertSame('danger', $data[0][ListView::ICON_COLOR_KEY]);
+        self::assertSame('info', $data[2][ListView::ICON_COLOR_KEY]);
+        self::assertArrayNotHasKey('state', $data[0]);
+        self::assertArrayNotHasKey(ListView::ICON_KEY, $data[0]);
+        self::assertArrayNotHasKey(ListView::ICON_COLOR_KEY, $data[4], 'A row with a picture sends no icon color.');
+        self::assertSame('caelrik-listview-icon caelrik-listview-icon-info', $remote->toArray()['item']['iconClass']);
+    }
+
     public function testRejectsBadConfiguration(): void
     {
         $cases = [
@@ -199,6 +236,7 @@ final class ListViewTest extends TestCase
             static fn () => ListView::make('l')->labels(['nope' => 'X']),
             static fn () => ListView::make('l')->icon('star', color: 'light'),
             static fn () => ListView::make('l')->icon(field: 'bad field'),
+            static fn () => ListView::make('l')->icon(colorField: 'bad field'),
         ];
         foreach ($cases as $case) {
             try {
