@@ -21,6 +21,12 @@ final class Aggregate
 
     public const FUNCTIONS = [self::SUM, self::AVG, self::COUNT, self::MIN, self::MAX];
 
+    /**
+     * Checks a total's function.
+     *
+     * @param string $function sum, avg, count, min or max.
+     * @throws InvalidArgumentException When $function is another.
+     */
     public static function assertFunction(string $function): void
     {
         if (!in_array($function, self::FUNCTIONS, true)) {

@@ -63,6 +63,10 @@ final class ComponentRegistry
     /** @var array<string, class-string<Component>> */
     private array $components = [];
 
+    /**
+     * A registry of every Caelrik component, by its name ('grid', 'chart'): the Laravel and
+     * Symfony adapters register it as a service. register() adds your own components.
+     */
     public static function withDefaults(): self
     {
         return (new self())
@@ -130,11 +134,23 @@ final class ComponentRegistry
         return $this;
     }
 
+    /**
+     * Whether a component is registered under this name.
+     *
+     * @param string $name Its name: 'grid', 'chart'…
+     */
     public function has(string $name): bool
     {
         return isset($this->components[$name]);
     }
 
+    /**
+     * A new component of the one registered under this name.
+     *
+     * @param string $name Its name: 'grid', 'chart'…
+     * @param string|null $id The root element's id.
+     * @throws InvalidArgumentException When no component has this name.
+     */
     public function create(string $name, ?string $id = null): Component
     {
         if (!$this->has($name)) {

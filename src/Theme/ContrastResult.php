@@ -22,6 +22,10 @@ final class ContrastResult
     ) {
     }
 
+    /**
+     * Whether the pair's contrast ratio reaches its minimum (4.5:1 for text, 3:1 for large text
+     * and controls).
+     */
     public function passes(): bool
     {
         // WCAG thresholds are not rounded: 4.499:1 fails 4.5:1.

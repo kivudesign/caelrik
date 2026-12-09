@@ -87,6 +87,11 @@ final class Theme
         return self::fromJson((string) file_get_contents(self::presetPath($name)));
     }
 
+    /**
+     * The path of a preset's JSON file, in the package's theme/presets/ folder.
+     *
+     * @param string $name The preset's name.
+     */
     public static function presetPath(string $name): string
     {
         return dirname(__DIR__, 2) . '/theme/presets/' . $name . '.json';
@@ -229,6 +234,9 @@ final class Theme
         return $this;
     }
 
+    /**
+     * The theme's name.
+     */
     public function getName(): string
     {
         return $this->name;
@@ -253,16 +261,25 @@ final class Theme
         return implode(', ', array_map('hexdec', str_split(substr($color, 1), 2)));
     }
 
+    /**
+     * The corners' radius, in rem; null for Bootstrap's.
+     */
     public function getRadius(): ?float
     {
         return $this->radius;
     }
 
+    /**
+     * The font family; null for Bootstrap's.
+     */
     public function getFontFamily(): ?string
     {
         return $this->fontFamily;
     }
 
+    /**
+     * The shadow; null for Bootstrap's.
+     */
     public function getShadow(): ?string
     {
         return $this->shadow;
@@ -296,6 +313,10 @@ final class Theme
         ], static fn (mixed $value): bool => $value !== null);
     }
 
+    /**
+     * The theme as JSON, as theme/theme.schema.json describes it: what the ThemeBuilder saves and
+     * Theme::fromJson() reads.
+     */
     public function toJson(): string
     {
         $flags = JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR;

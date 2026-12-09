@@ -188,6 +188,9 @@ final class DataRequest
         );
     }
 
+    /**
+     * The first row of the page asked for, from 0: (page - 1) × perPage.
+     */
     public function offset(): int
     {
         return ($this->page - 1) * $this->perPage;
@@ -222,6 +225,12 @@ final class DataRequest
         return '%' . $escaped . '%';
     }
 
+    /**
+     * Whether a field name may be sorted, searched or filtered on: letters, digits and _, starting
+     * with a letter or _, and one level of nesting with a dot ('customer.name').
+     *
+     * @param string $field The field name.
+     */
     public static function isValidField(string $field): bool
     {
         return preg_match(self::FIELD_PATTERN, $field) === 1;

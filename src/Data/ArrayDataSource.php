@@ -18,6 +18,11 @@ final class ArrayDataSource implements DataSourceInterface
     {
     }
 
+    /**
+     * The rows of the page asked for, searched, filtered and sorted in PHP, with the counts.
+     *
+     * @param DataRequest $request What the component asked for.
+     */
     public function fetch(DataRequest $request): DataResult
     {
         $rows = array_values($this->rows);

@@ -22,6 +22,15 @@ final class EditorHtml
         'p', 'br', 'strong', 'em', 'u', 's', 'h2', 'h3', 'h4', 'ul', 'ol', 'li', 'blockquote', 'pre', 'code',
     ];
 
+    /**
+     * Cleans HTML from the rich text editor before it is stored or shown: only paragraphs,
+     * headings (h2 to h4), bold, italic, underline, strike, lists, quotes, code, and http(s) and
+     * mailto links stay. Needs symfony/html-sanitizer.
+     *
+     * @param string $html The HTML the editor sent.
+     * @param HtmlSanitizerConfig|null $config Another configuration; self::config() by default.
+     * @throws LogicException When symfony/html-sanitizer is not installed.
+     */
     public static function sanitize(string $html, ?HtmlSanitizerConfig $config = null): string
     {
         if (!class_exists(HtmlSanitizer::class)) {

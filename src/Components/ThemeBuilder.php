@@ -149,6 +149,13 @@ final class ThemeBuilder extends Component
         return $this;
     }
 
+    /**
+     * A hidden CSRF field in the Save form.
+     *
+     * @param string $token The token: csrf_token() in Laravel, the token manager's in Symfony.
+     * @param string $field The field's name: '_token' by default.
+     * @throws InvalidArgumentException When $field is not letters, digits, - and _.
+     */
     public function csrf(string $token, string $field = '_token'): self
     {
         if (preg_match('/^[A-Za-z0-9_-]+$/', $field) !== 1) {
@@ -227,6 +234,9 @@ final class ThemeBuilder extends Component
         return Theme::fromArray($theme);
     }
 
+    /**
+     * The theme the builder starts from.
+     */
     public function getTheme(): Theme
     {
         return $this->theme ??= Theme::preset('bootstrap');

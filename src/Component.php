@@ -39,6 +39,14 @@ abstract class Component implements Stringable
         $this->id = $id ?? static::name() . '-' . (++self::$sequence);
     }
 
+    /**
+     * A new component.
+     *
+     * @param string|null $id The root element's id: a letter, then letters, digits, - and _. Give one
+     *     to find the component from JavaScript (Caelrik.updateChart('sales', …)) or from CSS; by
+     *     default one of its own ('chart-3'), which changes when the page changes.
+     * @throws InvalidArgumentException When $id is invalid.
+     */
     public static function make(?string $id = null): static
     {
         return new static($id);
@@ -58,6 +66,9 @@ abstract class Component implements Stringable
 
     abstract public function render(): string;
 
+    /**
+     * The root element's id.
+     */
     public function getId(): string
     {
         return $this->id;
@@ -76,6 +87,13 @@ abstract class Component implements Stringable
         return $this;
     }
 
+    /**
+     * Any other HTML attribute on the component's root element: data-…, title.
+     *
+     * @param string $name The attribute's name.
+     * @param string|int|float|bool|null $value Its value; true writes it alone, false or null leaves
+     *     it out.
+     */
     public function attribute(string $name, string|int|float|bool|null $value = true): static
     {
         $this->attributes[$name] = $value;
@@ -83,6 +101,12 @@ abstract class Component implements Stringable
         return $this;
     }
 
+    /**
+     * CSS classes on the component's root element, after its own: Bootstrap's spacing ('mt-4'),
+     * your own.
+     *
+     * @param string ...$classes The classes.
+     */
     public function addClass(string ...$classes): static
     {
         array_push($this->classes, ...$classes);

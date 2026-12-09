@@ -16,6 +16,11 @@ final class Html
         'input', 'img', 'br', 'hr', 'meta', 'link', 'source', 'col', 'track', 'wbr', 'area', 'base', 'embed',
     ];
 
+    /**
+     * A value made safe to write in HTML text or an attribute: &, <, >, " and ' are escaped.
+     *
+     * @param string|int|float|null $value The value; null is ''.
+     */
     public static function escape(string|int|float|null $value): string
     {
         return htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE | ENT_HTML5, 'UTF-8');

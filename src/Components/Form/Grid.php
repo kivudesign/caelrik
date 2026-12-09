@@ -20,6 +20,13 @@ final class Grid
 
     public const BREAKPOINTS = ['sm', 'md', 'lg', 'xl', 'xxl'];
 
+    /**
+     * Checks a form's or a section's columns.
+     *
+     * @param int $columns 1, 2, 3, 4 or 6.
+     * @param string $breakpoint The Bootstrap breakpoint they start from: sm, md, lg, xl or xxl.
+     * @throws InvalidArgumentException When either is another.
+     */
     public static function assertColumns(int $columns, string $breakpoint): void
     {
         if (!in_array($columns, self::COLUMNS, true)) {
@@ -35,6 +42,12 @@ final class Grid
         }
     }
 
+    /**
+     * Checks a column span.
+     *
+     * @param int|string $span A number of columns from 1, or 'full'.
+     * @throws InvalidArgumentException When $span is another.
+     */
     public static function assertSpan(int|string $span): void
     {
         if ($span !== 'full' && (!is_int($span) || $span < 1)) {
