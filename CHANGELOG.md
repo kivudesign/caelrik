@@ -6,14 +6,18 @@ The same version is published on Packagist (`caelrik/ui`) and npm (`@caelrik/ui`
 
 ## [Unreleased]
 
-### Fixed
+## [0.8.5] - 2026-12-09
 
-- **Documentation**: the search box opens on a page loaded before the site was deployed again. The new build renames the search box's files, so opening it failed without a word; the page now reloads once on the new build, and the next click opens it.
+Dark, and list icons colored by their row. Every color option takes `dark`, drawn in its light shade in dark mode. A list view colors each item's icon by a field of its row. The documentation's search box opens on a page loaded before a deploy.
 
 ### Added
 
 - **Colors**: `dark`, in every color option: Action buttons, Card (header, footer, border), Diagram steps, Gantt tasks, Gauge (its color and bands), ListView icons, Map markers, Progress, Sparkline, Stat and Timeline events. In dark mode, dark is drawn in its light shade, or it would vanish against the page; a solid dark card header turns light, with dark text. The colors are one list, `Support\Color::NAMES`, that each component's `COLORS` constant takes. `light` stays refused: it would vanish against the light page. The documentation's card colors demo has two dark cards.
 - **ListView**: `icon(colorField: 'color')` colors each item's icon by its row: the field names the color (`'danger'`), and `$color` is used when it is empty or names no color. A server-side list sends the row's color in `_iconColor`, not the field. The list icons demo colors each file by its kind.
+
+### Fixed
+
+- **Documentation**: the search box opens on a page loaded before the site was deployed again. The new build renames the search box's files, so opening it failed without a word; the page now reloads once on the new build, and the next click opens it.
 
 ## [0.8.3] - 2026-12-08
 
@@ -447,7 +451,8 @@ The Phase 1 MVP ([#11](https://github.com/kivudesign/caelrik/pull/11)).
 - Bootstrap SCSS theme and JS wrappers.
 - Examples for plain PHP, Laravel and Symfony.
 
-[Unreleased]: https://github.com/kivudesign/caelrik/compare/v0.8.3...HEAD
+[Unreleased]: https://github.com/kivudesign/caelrik/compare/v0.8.5...HEAD
+[0.8.5]: https://github.com/kivudesign/caelrik/compare/v0.8.3...v0.8.5
 [0.8.3]: https://github.com/kivudesign/caelrik/compare/v0.8.2...v0.8.3
 [0.8.2]: https://github.com/kivudesign/caelrik/compare/v0.8.1...v0.8.2
 [0.8.1]: https://github.com/kivudesign/caelrik/compare/v0.8.0...v0.8.1
