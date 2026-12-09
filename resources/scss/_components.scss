@@ -17,10 +17,14 @@
   // Stars of a rating field: amber with 3:1 and more on light backgrounds (WCAG 1.4.11);
   // Bootstrap's warning yellow on dark ones.
   --caelrik-rating-color: #c27c0e;
+  // The dark color, for lines, icons and markers: Bootstrap's dark, and in dark mode its
+  // emphasis shade, light, or it would vanish against the page.
+  --caelrik-dark: var(--bs-dark);
 }
 
 [data-bs-theme='dark'] {
   --caelrik-rating-color: #ffc107;
+  --caelrik-dark: var(--bs-dark-text-emphasis);
 }
 
 .caelrik-grid {
@@ -45,7 +49,7 @@
 }
 
 .caelrik-action-button {
-  @each $variant in primary, success, danger, warning, info {
+  @each $variant in primary, success, danger, warning, info, dark {
     &.btn-outline-#{$variant} {
       --bs-btn-color: var(--bs-#{$variant}-text-emphasis);
       --bs-btn-border-color: var(--bs-#{$variant}-text-emphasis);
@@ -132,6 +136,11 @@
       color: var(--bs-#{$color});
       background-color: var(--bs-#{$color}-bg-subtle);
     }
+  }
+
+  &.caelrik-listview-icon-dark {
+    color: var(--caelrik-dark);
+    background-color: var(--bs-dark-bg-subtle);
   }
 
   @each $color in warning, info {
@@ -1038,6 +1047,20 @@ html:not(.caelrik-js) .caelrik-menu-toggle {
   color: inherit;
 }
 
+// In dark mode, Bootstrap's dark is the page's own color: a solid dark header or footer and a
+// dark border would vanish into it. They take the dark color's light shade, with dark text,
+// as dark lines and markers do. (Bootstrap's text-bg-* and border-* are !important.)
+[data-bs-theme='dark'] {
+  .caelrik-card-colored.text-bg-dark {
+    color: var(--bs-dark) !important;
+    background-color: var(--caelrik-dark) !important;
+  }
+
+  .card.border-dark {
+    border-color: var(--caelrik-dark) !important;
+  }
+}
+
 // A picture under the header: square corners, the header has the rounded ones.
 .caelrik-card .card-header + .card-img-top {
   border-radius: 0;
@@ -1477,7 +1500,7 @@ html:not(.caelrik-js) {
 }
 
 // The same colors as the sparkline's (below): plain where they keep 3:1, else emphasis.
-@each $color in primary, secondary, success, danger, warning, info {
+@each $color in primary, secondary, success, danger, warning, info, dark {
   .caelrik-stat-#{$color} .caelrik-stat-label > .caelrik-icon {
     color: var(--caelrik-sparkline-#{$color});
   }
@@ -1753,6 +1776,7 @@ html:not(.caelrik-js) .caelrik-chip-remove {
 .caelrik-progress-danger { --caelrik-progress-color: var(--bs-danger); }
 .caelrik-progress-warning { --caelrik-progress-color: var(--bs-warning-text-emphasis); }
 .caelrik-progress-info { --caelrik-progress-color: var(--bs-info-text-emphasis); }
+.caelrik-progress-dark { --caelrik-progress-color: var(--caelrik-dark); }
 
 .caelrik-progress-text {
   display: flex;
@@ -1993,10 +2017,11 @@ html:not(.caelrik-js) .caelrik-chip-remove {
   --caelrik-sparkline-danger: var(--bs-danger);
   --caelrik-sparkline-warning: var(--bs-warning-text-emphasis);
   --caelrik-sparkline-info: var(--bs-info-text-emphasis);
+  --caelrik-sparkline-dark: var(--bs-dark);
 }
 
 [data-bs-theme="dark"] {
-  @each $color in primary, secondary, success, danger, warning, info {
+  @each $color in primary, secondary, success, danger, warning, info, dark {
     --caelrik-sparkline-#{$color}: var(--bs-#{$color}-text-emphasis);
   }
 }
@@ -2025,7 +2050,7 @@ html:not(.caelrik-js) .caelrik-chip-remove {
   height: 2.5em;
 }
 
-@each $color in primary, secondary, success, danger, warning, info {
+@each $color in primary, secondary, success, danger, warning, info, dark {
   .caelrik-sparkline-#{$color} {
     --caelrik-sparkline-color: var(--caelrik-sparkline-#{$color});
   }
@@ -2042,6 +2067,7 @@ html:not(.caelrik-js) .caelrik-chip-remove {
   --caelrik-gauge-danger: var(--bs-danger);
   --caelrik-gauge-warning: var(--bs-warning-text-emphasis);
   --caelrik-gauge-info: var(--bs-info-text-emphasis);
+  --caelrik-gauge-dark: var(--caelrik-dark);
   margin-bottom: 1rem;
 }
 
@@ -2317,7 +2343,7 @@ html:not(.caelrik-js) .caelrik-chip-remove {
 
 // A bar: a light fill with a border in its color (3:1), the done part filled. A summary: a
 // thin bar in its color, with a tick at each end.
-@each $color in primary, secondary, success, danger, warning, info {
+@each $color in primary, secondary, success, danger, warning, info, dark {
   .caelrik-gantt-summary.caelrik-gantt-#{$color},
   .caelrik-gantt-summary-start.caelrik-gantt-#{$color},
   .caelrik-gantt-summary-end.caelrik-gantt-#{$color} {
@@ -2717,6 +2743,16 @@ html:not(.caelrik-js) .caelrik-chip-remove {
   .caelrik-map-place-#{$color} {
     --caelrik-map-pin: #{$value};
   }
+}
+
+// A dark pin keeps its white ring on any tile; beside a place's name, on the page, it is
+// light in dark mode.
+.caelrik-map-marker-dark {
+  --caelrik-map-pin: var(--bs-dark);
+}
+
+.caelrik-map-place-dark {
+  --caelrik-map-pin: var(--caelrik-dark);
 }
 
 // The list of places: a pin's color beside each name, as on the map.
@@ -3321,7 +3357,7 @@ html:not(.caelrik-js) .caelrik-orgchart-node:has(.caelrik-orgchart-more) {
   stroke-width: 1.5;
 }
 
-@each $color in primary, secondary, success, danger, warning, info {
+@each $color in primary, secondary, success, danger, warning, info, dark {
   .caelrik-diagram-#{$color} {
     fill: var(--bs-#{$color}-bg-subtle);
     stroke: var(--bs-#{$color}-text-emphasis);
@@ -4339,10 +4375,16 @@ a.caelrik-qrcode-value {
   }
 }
 
-@each $color in primary, secondary, success, danger, warning, info {
+@each $color in primary, secondary, success, danger, warning, info, dark {
   .caelrik-timeline-marker-#{$color} {
-    border-color: var(--bs-#{$color});
-    background-color: var(--bs-#{$color});
+    $plain: var(--bs-#{$color});
+
+    @if $color == dark {
+      $plain: var(--caelrik-dark);
+    }
+
+    border-color: $plain;
+    background-color: $plain;
 
     &.has-text,
     &.has-icon {

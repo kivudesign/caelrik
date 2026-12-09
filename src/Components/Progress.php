@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Caelrik\Ui\Components;
 
 use Caelrik\Ui\Component;
+use Caelrik\Ui\Support\Color;
 use Caelrik\Ui\Support\Html;
 use InvalidArgumentException;
 use LogicException;
@@ -100,7 +101,7 @@ final class Progress extends Component
 
     public function color(string $color): self
     {
-        if (!in_array($color, ['primary', 'secondary', 'success', 'danger', 'warning', 'info'], true)) {
+        if (!in_array($color, Color::NAMES, true)) {
             throw new InvalidArgumentException(sprintf('Unknown progress color "%s".', $color));
         }
         $this->color = $color;

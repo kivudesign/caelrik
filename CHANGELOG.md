@@ -6,6 +6,10 @@ The same version is published on Packagist (`caelrik/ui`) and npm (`@caelrik/ui`
 
 ## [Unreleased]
 
+### Added
+
+- **Colors**: `dark`, in every color option: Action buttons, Card (header, footer, border), Diagram steps, Gantt tasks, Gauge (its color and bands), ListView icons, Map markers, Progress, Sparkline, Stat and Timeline events. In dark mode, dark is drawn in its light shade, or it would vanish against the page; a solid dark card header turns light, with dark text. The colors are one list, `Support\Color::NAMES`, that each component's `COLORS` constant takes. `light` stays refused: it would vanish against the light page. The documentation's card colors demo has two dark cards.
+
 ## [0.8.3] - 2026-12-08
 
 Stat layouts and list icons. A stat draws its sparkline as bars, puts its value on the label's row or its sparkline beside the text, and a row of stats shows its heading; in light mode, a primary sparkline is blue instead of almost black. A list view shows an icon where an item has no picture. With npm trusted publishing, a refused OIDC exchange explains itself in the release run.

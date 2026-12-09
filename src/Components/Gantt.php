@@ -8,6 +8,7 @@ use Caelrik\Ui\Component;
 use Caelrik\Ui\Data\InvalidTaskChange;
 use Caelrik\Ui\Data\NewTask;
 use Caelrik\Ui\Data\TaskChange;
+use Caelrik\Ui\Support\Color;
 use Caelrik\Ui\Support\Html;
 use Caelrik\Ui\Support\Icon;
 use DateTimeImmutable;
@@ -43,7 +44,7 @@ use LogicException;
 final class Gantt extends Component
 {
     public const SCALES = ['day', 'week', 'month', 'year'];
-    public const COLORS = ['primary', 'secondary', 'success', 'danger', 'warning', 'info'];
+    public const COLORS = Color::NAMES;
     public const LABELS = [
         'task' => 'Task',
         'start' => 'Start',

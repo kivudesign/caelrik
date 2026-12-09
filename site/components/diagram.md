@@ -21,7 +21,7 @@ Diagram::make('signup')
     ->edge('valid', 'form', 'No');
 ```
 
-- **`node($id, $text, $shape, $color, $url)`**: a step. Shapes: `box` (the default), `terminal` (a start or an end, rounded) and `decision` (a diamond). Colors: `primary`, `secondary`, `success`, `danger`, `warning`, `info`. Long texts wrap.
+- **`node($id, $text, $shape, $color, $url)`**: a step. Shapes: `box` (the default), `terminal` (a start or an end, rounded) and `decision` (a diamond). Colors: `primary`, `secondary`, `success`, `danger`, `warning`, `info`, `dark`. Long texts wrap.
 - **`edge($from, $to, $label)`**: an arrow, with an optional label such as "Yes".
 - **`direction('right')`**: from left to right instead of downwards. Keep it for short flows: a wide drawing shrinks to fit its container.
 - **`labels()`** translates the texts (`image`, `text`, `next`, `start`, `end`, `current`, `done`, `now`).
