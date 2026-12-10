@@ -8,12 +8,12 @@ Edit a theme's design tokens with a live preview of your own components and a WC
 
 ## Options
 
-| Method | Use |
-|---|---|
-| `theme(Theme $theme)` | The theme to start from, and the one Reset returns to (default: the Bootstrap preset). |
-| `preview(...$components)` | Components (or trusted HTML) shown in the preview. |
-| `saveUrl($url)`, `csrf($token, $field = '_token')` | Adds a Save button posting the theme. |
-| `labels([...])` | Translate the builder (keys of `ThemeBuilder::LABELS`, or token names). |
+| Method | Default | Use |
+|---|---|---|
+| `theme(Theme $theme)` | the Bootstrap preset | The theme to start from, and the one Reset returns to (default: the Bootstrap preset). |
+| `preview(...$components)` | none | Components (or trusted HTML) shown in the preview. |
+| `saveUrl($url)`, `csrf($token, $field = '_token')` | no Save button | Adds a Save button posting the theme. |
+| `labels([...])` | English | Translate the builder (keys of `ThemeBuilder::LABELS`, or token names). |
 
 ## Saving
 
