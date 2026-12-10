@@ -40,6 +40,9 @@ final class Stat extends Component
 
     private const COLORS = Color::NAMES;
 
+    /** Where icon() puts the icon: before the label, or in a square at the start or the end. */
+    public const ICON_POSITIONS = ['label', 'start', 'end'];
+
     private string $label = '';
     private string $value = '';
     private bool $valueInline = false;
@@ -51,6 +54,7 @@ final class Stat extends Component
     private ?string $link = null;
     private string $color = 'primary';
     private Icon|RawHtml|null $icon = null;
+    private string $iconPosition = 'label';
 
     /** @var list<float> */
     private array $sparkline = [];
@@ -216,14 +220,29 @@ final class Stat extends Component
     }
 
     /**
-     * An icon before the label, in the stat's color(). It is decorative.
+     * An icon, in the stat's color(). It is decorative.
      *
      * @param string|Stringable|null $icon A Bootstrap icon's name ('people'), an Icon, HTML you
      *     trust, or null for none.
+     * @param string $position Where it goes:
+     *     - label (the default): small, before the label;
+     *     - start: under the label, in a tinted square left of the value and trend, as high as they
+     *       are (beside the label's row with value(inline: true));
+     *     - end: the same square on the right. Not with an inline sparkline, which takes that
+     *       place: render() throws a LogicException.
+     * @throws InvalidArgumentException When $position is another.
      */
-    public function icon(string|Stringable|null $icon): self
+    public function icon(string|Stringable|null $icon, string $position = 'label'): self
     {
+        if (!in_array($position, self::ICON_POSITIONS, true)) {
+            throw new InvalidArgumentException(sprintf(
+                'Unknown stat icon position "%s": use %s.',
+                $position,
+                implode(', ', self::ICON_POSITIONS),
+            ));
+        }
         $this->icon = Icon::from($icon);
+        $this->iconPosition = $position;
 
         return $this;
     }
@@ -237,15 +256,45 @@ final class Stat extends Component
         if ($this->link !== null) {
             $label = Html::tag('a', ['href' => $this->link, 'class' => 'stretched-link'], $label);
         }
-        $label = Html::tag('p', ['class' => 'caelrik-stat-label'], Icon::beside($this->icon, $label));
+        $boxed = $this->icon !== null && $this->iconPosition !== 'label';
+        $side = $this->sparklineInline && $this->sparkline !== [];
+        if ($boxed && $side && $this->iconPosition === 'end') {
+            throw new LogicException(sprintf(
+                'Stat "%s": an inline sparkline takes the end; put the icon at the start.',
+                $this->id,
+            ));
+        }
+        $label = Html::tag('p', ['class' => 'caelrik-stat-label'], $boxed ? $label : Icon::beside($this->icon, $label));
         $figure = Html::tag('p', ['class' => 'caelrik-stat-value'], Html::escape($this->value))
             . $this->renderTrend();
         $description = $this->description === null
             ? ''
             : Html::tag('p', ['class' => 'caelrik-stat-description'], Html::escape($this->description));
         $classes = ['caelrik-stat', 'card', 'caelrik-stat-' . $this->color];
+        // An icon in a square, as high as the text beside it: at its start or its end.
+        $iconBox = $boxed && $this->icon !== null
+            ? Html::tag('span', ['class' => 'caelrik-stat-icon'], Html::tag(
+                'span',
+                ['class' => 'caelrik-stat-icon-box'],
+                Icon::html($this->icon),
+            ))
+            : '';
+        // The square beside the text under the label (and an inline sparkline after them).
+        $beside = fn (string $text, string $after = ''): string => Html::tag(
+            'div',
+            ['class' => 'caelrik-stat-main'],
+            $iconBox === '' || $this->iconPosition === 'end'
+                ? Html::tag('div', ['class' => 'caelrik-stat-text'], $text) . $iconBox . $after
+                : $iconBox . Html::tag('div', ['class' => 'caelrik-stat-text'], $text) . $after,
+        );
+        if ($boxed) {
+            $classes[] = 'caelrik-stat-icon-' . $this->iconPosition;
+        }
 
-        if ($this->sparklineInline && $this->sparkline !== []) {
+        if ($side && $boxed) {
+            // The label on top; under it the square, the value and trend, and the sparkline.
+            $body = $label . $beside($figure . $description, $this->renderSparkline());
+        } elseif ($side) {
             // The sparkline beside the text, which stays one stacked block.
             $classes[] = 'caelrik-stat-side';
             $body = Html::tag('div', ['class' => 'caelrik-stat-text'], $label . $figure . $description)
@@ -253,11 +302,13 @@ final class Stat extends Component
         } elseif ($this->valueInline) {
             // The value on the label's row, its trend attached under it.
             $classes[] = 'caelrik-stat-inline';
-            $body = Html::tag('div', ['class' => 'caelrik-stat-head'], $label
-                . Html::tag('div', ['class' => 'caelrik-stat-figure'], $figure))
-                . $description . $this->renderSparkline();
+            $text = Html::tag('div', ['class' => 'caelrik-stat-head'], $label
+                . Html::tag('div', ['class' => 'caelrik-stat-figure'], $figure)) . $description;
+            $body = ($boxed ? $beside($text) : $text) . $this->renderSparkline();
         } else {
-            $body = $label . $figure . $description . $this->renderSparkline();
+            // The label on top, as without a square; the square beside the value and trend.
+            $body = $label . ($boxed ? $beside($figure . $description) : $figure . $description)
+                . $this->renderSparkline();
         }
 
         return Html::tag(

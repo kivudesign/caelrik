@@ -121,6 +121,43 @@ final class StatsTest extends TestCase
         self::assertStringContainsString('<div class="card-body"><p class="caelrik-stat-label">', $plain);
     }
 
+    public function testAnIconCanBeASquareAtTheStartOrTheEndOfTheText(): void
+    {
+        $start = Stat::make('s')->label('People')->value(250)->icon('people', position: 'start')->render();
+        self::assertStringContainsString('caelrik-stat-icon-start', $start);
+        // The label on top, as without a square; the square beside the value and trend.
+        self::assertMatchesRegularExpression(
+            '~<div class="card-body"><p class="caelrik-stat-label">People</p><div class="caelrik-stat-main">'
+            . '<span class="caelrik-stat-icon"><span class="caelrik-stat-icon-box"><svg[^>]*aria-hidden="true".*'
+            . '</span></span><div class="caelrik-stat-text"><p class="caelrik-stat-value">250</p>~',
+            $start,
+        );
+
+        $end = Stat::make('e')->label('People')->value(250)->icon('people', position: 'end')->sparkline([1, 2])->render();
+        self::assertMatchesRegularExpression('~<div class="caelrik-stat-text">.*</div><span class="caelrik-stat-icon">~', $end);
+        // The sparkline under both, the tile's width.
+        self::assertMatchesRegularExpression('~</span></span></div><span[^>]*caelrik-stat-sparkline~', $end);
+
+        // By default, before the label, as before.
+        $label = Stat::make('l')->label('People')->value(250)->icon('people')->render();
+        self::assertStringNotContainsString('caelrik-stat-icon-box', $label);
+        self::assertMatchesRegularExpression('~<p class="caelrik-stat-label"><svg~', $label);
+    }
+
+    public function testAnIconAtTheEndCannotShareItWithAnInlineSparkline(): void
+    {
+        $side = Stat::make('s')->label('People')->value(250)->sparkline([1, 2], inline: true);
+        // The label on top; under it the square, the value, and the sparkline.
+        self::assertMatchesRegularExpression(
+            '~<p class="caelrik-stat-label">People</p><div class="caelrik-stat-main"><span class="caelrik-stat-icon">'
+            . '.*<div class="caelrik-stat-text"><p class="caelrik-stat-value">250</p></div><span[^>]*caelrik-stat-sparkline~',
+            (clone $side)->icon('people', position: 'start')->render(),
+        );
+
+        $this->expectException(LogicException::class);
+        $side->icon('people', position: 'end')->render();
+    }
+
     public function testTheLinkCoversTheTileAndMustBeSafe(): void
     {
         self::assertStringContainsString(
@@ -184,6 +221,7 @@ final class StatsTest extends TestCase
         yield 'no columns' => [static fn () => Stats::make('k')->columns(0)];
         yield 'seven columns' => [static fn () => Stats::make('k')->columns(7)];
         yield 'heading level 1' => [static fn () => Stats::make('k')->heading('K', 1)];
+        yield 'icon position' => [static fn () => Stat::make('a')->icon('people', position: 'top')];
     }
 
     #[DataProvider('invalidConfigurations')]

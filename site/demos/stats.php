@@ -27,6 +27,16 @@ return [
             ->trend(-12, 'vs last week')->description('Median, on working days.'),
     ),
 
+    // An icon in a square beside the text, at its start or its end.
+    Stats::make('kpis-team')->label('Team')->columns(3)->add(
+        Stat::make('kpi-members')->label('Members')->value(48)->trend(6, 'this quarter', '')
+            ->icon('people', position: 'start'),
+        Stat::make('kpi-projects')->label('Active projects')->value(12)->trend(0)->color('info')
+            ->icon('kanban', position: 'end'),
+        Stat::make('kpi-incidents')->label('Incidents')->value(3)->goodWhen('down')->trend(-2, 'vs last week', '')
+            ->color('danger')->icon('exclamation-triangle', position: 'start')->sparkline([7, 5, 6, 4, 5, 3]),
+    ),
+
     TileLayout::make('widgets')->columns(3)
         ->tile('sales', 'Sales by month', Chart::make('sales-chart')->type('line')->title('Sales by month', false)
             ->labels(['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'])
