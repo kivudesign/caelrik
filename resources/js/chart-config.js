@@ -351,14 +351,21 @@ export function periodUrl(url, name, period) {
   return next.origin === window.location.origin ? `${next.pathname}${next.search}` : next.href;
 }
 
-// Marks the period chosen: its link is the current one (aria-current), filled.
+// Marks the period chosen: its link is the current one (aria-current); a button is filled, and
+// a dropdown's button says it.
 export function markPeriod(element, key) {
   for (const link of element.querySelectorAll('[data-caelrik-period]')) {
     const chosen = link.getAttribute('data-caelrik-period') === key;
-    link.classList.toggle('btn-secondary', chosen);
-    link.classList.toggle('btn-outline-secondary', !chosen);
+    if (link.classList.contains('btn')) {
+      link.classList.toggle('btn-secondary', chosen);
+      link.classList.toggle('btn-outline-secondary', !chosen);
+    }
     if (chosen) {
       link.setAttribute('aria-current', 'true');
+      const current = element.querySelector('[data-caelrik-period-current]');
+      if (current) {
+        current.textContent = link.textContent;
+      }
     } else {
       link.removeAttribute('aria-current');
     }

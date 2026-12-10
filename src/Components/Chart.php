@@ -7,6 +7,7 @@ namespace Caelrik\Ui\Components;
 use Caelrik\Ui\Component;
 use Caelrik\Ui\Support\Arr;
 use Caelrik\Ui\Support\Html;
+use Caelrik\Ui\Support\Icon;
 use InvalidArgumentException;
 use LogicException;
 
@@ -25,6 +26,9 @@ final class Chart extends Component
     public const TYPES = ['line', 'bar', 'pie', 'doughnut', 'radar', 'polarArea', 'scatter', 'bubble', 'gauge'];
 
     public const RENDERERS = ['svg', 'canvas'];
+
+    /** How periods() are shown: a group of buttons, or a dropdown. */
+    public const PERIOD_DISPLAYS = ['buttons', 'dropdown'];
 
     /** The themes ECharts ships (node_modules/echarts/theme), bundled one chunk each. */
     private const BUILT_IN_THEMES = [
@@ -68,6 +72,7 @@ final class Chart extends Component
     private ?string $period = null;
     private string $periodName = 'period';
     private string $periodLabel = 'Period';
+    private string $periodDisplay = 'buttons';
 
     /** @var array<string, mixed> the request's query, kept in the periods' links */
     private array $query = [];
@@ -241,15 +246,26 @@ final class Chart extends Component
      * @param string|null $default The key chosen when the request has none; the first by default.
      * @param string $name The query parameter: 'period' by default.
      * @param string $label The group's accessible name: 'Period' by default.
-     * @throws InvalidArgumentException When there is no period, a key or $name is invalid, or
-     *     $default is not a key.
+     * @param string $display buttons (the default: a group of buttons, for a few short choices)
+     *     or dropdown (a button showing the chosen period, which opens a list of the others: for
+     *     many choices or a narrow chart). Both are links, and work without JavaScript.
+     * @throws InvalidArgumentException When there is no period, a key or $name is invalid,
+     *     $default is not a key, or $display is unknown.
      */
     public function periods(
         array $periods,
         ?string $default = null,
         string $name = 'period',
         string $label = 'Period',
+        string $display = 'buttons',
     ): self {
+        if (!in_array($display, self::PERIOD_DISPLAYS, true)) {
+            throw new InvalidArgumentException(sprintf(
+                'Unknown period display "%s": use %s.',
+                $display,
+                implode(' or ', self::PERIOD_DISPLAYS),
+            ));
+        }
         if ($periods === []) {
             throw new InvalidArgumentException('A chart needs one period at least.');
         }
@@ -269,6 +285,7 @@ final class Chart extends Component
         $this->periodDefault = $default ?? (string) array_key_first($periods);
         $this->periodName = $name;
         $this->periodLabel = $label;
+        $this->periodDisplay = $display;
 
         return $this;
     }
@@ -480,6 +497,59 @@ final class Chart extends Component
     }
 
     /**
+     * The periods: a group of buttons, or a dropdown (a disclosure: it opens without JavaScript).
+     */
+    private function renderPeriods(): string
+    {
+        $dropdown = $this->periodDisplay === 'dropdown';
+        $links = '';
+        foreach ($this->periods as $key => $label) {
+            $current = $key === $this->currentPeriod();
+            $link = Html::tag('a', [
+                'href' => '?' . http_build_query([...$this->query, $this->periodName => $key]),
+                'class' => $dropdown
+                    ? 'caelrik-chart__period-item'
+                    : 'btn btn-sm caelrik-action-button ' . ($current ? 'btn-secondary' : 'btn-outline-secondary'),
+                'aria-current' => $current ? 'true' : null,
+                'data-caelrik-period' => $key,
+                // Its parameter: in the browser, the link sets it in the page's current
+                // address, which keeps what other charts chose.
+                'data-caelrik-param' => $this->periodName,
+                // With url(), chart.js loads the data itself.
+                'data-caelrik-ajax' => $this->ajax && $this->url === null ? $this->id : null,
+            ], Html::escape($label));
+            $links .= $dropdown ? Html::tag('li', [], $link) : $link;
+        }
+        if (!$dropdown) {
+            return Html::tag('div', [
+                'class' => 'btn-group caelrik-chart__periods',
+                'role' => 'group',
+                'aria-label' => $this->periodLabel,
+            ], $links);
+        }
+
+        // The button says the period chosen, and its name says what it is: "Period: This week".
+        $summary = Html::tag('summary', [
+            'class' => 'btn btn-sm caelrik-action-button btn-outline-secondary',
+        ], Html::tag('span', ['class' => 'visually-hidden'], Html::escape($this->periodLabel) . ': ')
+            . Html::tag(
+                'span',
+                ['data-caelrik-period-current' => true],
+                Html::escape($this->periods[$this->currentPeriod()]),
+            )
+            . Icon::make('chevron-down')->render());
+
+        return Html::tag(
+            'details',
+            ['class' => 'caelrik-chart__period-menu'],
+            $summary . Html::tag('ul', [
+                'class' => 'caelrik-chart__period-list list-unstyled',
+                'aria-label' => $this->periodLabel,
+            ], $links),
+        );
+    }
+
+    /**
      * The title, the periods and the actions, above the chart.
      */
     private function renderHeader(): string
@@ -487,30 +557,7 @@ final class Chart extends Component
         if (!$this->hasHeader()) {
             return '';
         }
-        $tools = '';
-        if ($this->periods !== []) {
-            $links = '';
-            foreach ($this->periods as $key => $label) {
-                $current = $key === $this->currentPeriod();
-                $links .= Html::tag('a', [
-                    'href' => '?' . http_build_query([...$this->query, $this->periodName => $key]),
-                    'class' => 'btn btn-sm caelrik-action-button '
-                        . ($current ? 'btn-secondary' : 'btn-outline-secondary'),
-                    'aria-current' => $current ? 'true' : null,
-                    'data-caelrik-period' => $key,
-                    // Its parameter: in the browser, the link sets it in the page's current
-                    // address, which keeps what other charts chose.
-                    'data-caelrik-param' => $this->periodName,
-                    // With url(), chart.js loads the data itself.
-                    'data-caelrik-ajax' => $this->ajax && $this->url === null ? $this->id : null,
-                ], Html::escape($label));
-            }
-            $tools .= Html::tag('div', [
-                'class' => 'btn-group caelrik-chart__periods',
-                'role' => 'group',
-                'aria-label' => $this->periodLabel,
-            ], $links);
-        }
+        $tools = $this->periods === [] ? '' : $this->renderPeriods();
         foreach ($this->actions as $action) {
             $tools .= $action->render(small: true);
         }

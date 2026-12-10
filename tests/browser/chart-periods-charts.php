@@ -23,7 +23,7 @@ return static function (array $query): array {
     $sales->labels($labels[$period])->dataset('Sales', range(1, count($labels[$period])));
 
     $visits = Chart::make('visits')->type('line')->title('Visits')->height(240)
-        ->periods(['week' => 'This week', 'month' => 'This month', 'year' => 'This year'], name: 'visits')
+        ->periods(['week' => 'This week', 'month' => 'This month', 'year' => 'This year'], name: 'visits', display: 'dropdown')
         ->ajax();
     $period = $visits->period($query);
     $visits->labels($labels[$period])->dataset('Visits', range(10, 9 + count($labels[$period])));

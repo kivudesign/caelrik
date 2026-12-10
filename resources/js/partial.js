@@ -113,7 +113,9 @@ export async function followLink(link) {
     const again = [...next.querySelectorAll('[data-caelrik-ajax]')].find((item) => (period === null
       ? item.getAttribute('href') === href
       : item.getAttribute('data-caelrik-period') === period));
-    (again ?? next).focus?.();
+    // In a closed dropdown, its button.
+    const menu = again?.closest('details');
+    (menu && !menu.open ? menu.querySelector('summary') : again ?? next)?.focus?.();
   }
 }
 

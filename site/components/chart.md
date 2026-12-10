@@ -245,6 +245,7 @@ $chart->fromRows($sales->forPeriod($period), 'day', ['total' => 'Sales']);
 ```
 
 - **The choices** are links in a named group ("Period"), the chosen one marked (`aria-current`) and filled. Each adds `?period=key` to the page's address and keeps its other parameters.
+- **As a dropdown**: `periods([...], display: 'dropdown')` shows one button that says the period chosen ("This week ▾", read "Period: This week"), which opens the list of periods: for many choices, or a narrow chart. It is a native disclosure, so it opens without JavaScript too; Escape, a click elsewhere or choosing a period closes it, and its button keeps the focus. The chosen period is bold on a tint, not by color alone.
 - **`period($query)`** reads the period the request asks for, checked against the choices: the default when there is none or an unknown one. Build the data for it.
 - **The title** moves into the header, on the left, written by the page instead of ECharts.
 
@@ -301,7 +302,7 @@ $visits->fromRows($stats->visits($visits->period($_GET)), 'day', ['count' => 'Vi
 | `theme($theme, $dark = null)` | the page's colors | An ECharts theme, and one for dark mode: see [Themes](#themes). |
 | `renderer($renderer)` | `svg` | `svg` (sharp at any zoom and in print) or `canvas` (faster with many thousands of points). |
 | `options($options)` | `[]` | ECharts options for the whole chart: see [Chart options](#chart-options). Calling it again merges into the options given before. |
-| `periods($periods, $default = null, $name = 'period', $label = 'Period')` | none | Choices of period above the chart: `['week' => 'This week']`. A key is letters, digits, `-` and `_`. See [Periods and actions](#periods-and-actions). |
+| `periods($periods, $default = null, $name = 'period', $label = 'Period', $display = 'buttons')` | none | Choices of period above the chart: `['week' => 'This week']`. A key is letters, digits, `-` and `_`. `$display`: `buttons` or `dropdown`. See [Periods and actions](#periods-and-actions). |
 | `period($query)` | the default | Reads the period the request asks for (`$_GET`), checked against the choices. |
 | `actions(...$actions)` | none | [Actions](./actions) above the chart, after the periods. |
 | `ajax($ajax = true)` | off | A period updates the chart in place from the page itself, without an endpoint. |

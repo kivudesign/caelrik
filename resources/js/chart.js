@@ -75,6 +75,12 @@ export async function initChart(element, options) {
     }
   });
 
+  // A dropdown of periods: Escape closes it, as a click or the focus elsewhere does.
+  const periodMenu = element.querySelector('.caelrik-chart__period-menu');
+  if (periodMenu) {
+    (await import('./usermenu.js')).initUserMenu(periodMenu);
+  }
+
   if (options.url) {
     // With periods(): the period chosen goes with each request, refresh() included.
     let period = options.period?.current ?? null;
@@ -110,6 +116,12 @@ export async function initChart(element, options) {
         }
         period = key;
         markPeriod(element, key);
+        // A dropdown closes, its button keeping the focus.
+        const menu = link.closest('details');
+        if (menu?.open) {
+          menu.open = false;
+          menu.querySelector('summary')?.focus();
+        }
         if (push) {
           window.history.pushState(window.history.state, '', linkUrl(link));
         }

@@ -116,6 +116,26 @@ final class ChartTest extends TestCase
         self::assertStringContainsString('role="status" data-caelrik-chart-status', $html);
     }
 
+    public function testPeriodsCanBeADropdownWhoseButtonSaysThePeriodChosen(): void
+    {
+        $chart = Chart::make('visits')->title('Visits')->labels(['Mon'])->dataset('Visits', [3])
+            ->periods(['week' => 'This week', 'year' => 'This year'], display: 'dropdown');
+        $chart->period(['period' => 'year']);
+        $html = $chart->render();
+
+        self::assertStringContainsString(
+            '<details class="caelrik-chart__period-menu"><summary class="btn btn-sm caelrik-action-button btn-outline-secondary">'
+            . '<span class="visually-hidden">Period: </span><span data-caelrik-period-current>This year</span>',
+            $html,
+        );
+        self::assertStringContainsString('<ul class="caelrik-chart__period-list list-unstyled" aria-label="Period">', $html);
+        self::assertStringContainsString(
+            '<li><a href="?period=year" class="caelrik-chart__period-item" aria-current="true"',
+            $html,
+        );
+        self::assertStringNotContainsString('btn-group', $html);
+    }
+
     public function testPeriodsRefuseWhatTheyCannotUse(): void
     {
         $cases = [
@@ -123,6 +143,7 @@ final class ChartTest extends TestCase
             static fn () => Chart::make()->periods(['this week' => 'This week']),
             static fn () => Chart::make()->periods(['week' => 'Week'], default: 'year'),
             static fn () => Chart::make()->periods(['week' => 'Week'], name: '1st'),
+            static fn () => Chart::make()->periods(['week' => 'Week'], display: 'select'),
         ];
         foreach ($cases as $case) {
             try {

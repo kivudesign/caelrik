@@ -214,13 +214,23 @@ describe('chart periods', () => {
   });
 
   test('markPeriod marks the chosen link only', () => {
-    document.body.innerHTML = '<figure id="f"><a data-caelrik-period="week" class="btn-secondary" aria-current="true"></a>'
-      + '<a data-caelrik-period="year" class="btn-outline-secondary"></a></figure>';
+    document.body.innerHTML = '<figure id="f"><a data-caelrik-period="week" class="btn btn-secondary" aria-current="true"></a>'
+      + '<a data-caelrik-period="year" class="btn btn-outline-secondary"></a></figure>';
     markPeriod(document.getElementById('f'), 'year');
     const [week, year] = document.querySelectorAll('a');
     expect([week.getAttribute('aria-current'), year.getAttribute('aria-current')]).toEqual([null, 'true']);
-    expect(week.className).toBe('btn-outline-secondary');
-    expect(year.className).toBe('btn-secondary');
+    expect(week.className).toBe('btn btn-outline-secondary');
+    expect(year.className).toBe('btn btn-secondary');
+  });
+
+  test('markPeriod writes the chosen period on a dropdown\'s button, its items keeping their class', () => {
+    document.body.innerHTML = '<figure id="f"><details><summary><span data-caelrik-period-current>Week</span></summary><ul>'
+      + '<li><a class="caelrik-chart__period-item" data-caelrik-period="week" aria-current="true">Week</a></li>'
+      + '<li><a class="caelrik-chart__period-item" data-caelrik-period="year">Year</a></li></ul></details></figure>';
+    markPeriod(document.getElementById('f'), 'year');
+    expect(document.querySelector('[data-caelrik-period-current]').textContent).toBe('Year');
+    expect([...document.querySelectorAll('a')].map((a) => a.className)).toEqual(['caelrik-chart__period-item', 'caelrik-chart__period-item']);
+    expect(document.querySelector('[aria-current]').textContent).toBe('Year');
   });
 });
 

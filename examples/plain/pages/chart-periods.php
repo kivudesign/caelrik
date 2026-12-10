@@ -3,8 +3,8 @@
 /**
  * Charts by period: the periods top right of a chart, two ways. The documentation's demo loads
  * its data from an endpoint (url()); the visits chart has no endpoint: ajax() updates it in
- * place from this page, with ?period= in the address. Without JavaScript, both open the page
- * again with that period.
+ * place from this page, with ?visits= in the address, and its periods are a dropdown. Without
+ * JavaScript, both open the page again with that period.
  */
 
 declare(strict_types=1);
@@ -19,8 +19,12 @@ use Caelrik\Ui\Support\Html;
 // No endpoint: the page builds the chart for the period asked for, and ajax() takes the chart
 // from the page into this one when a period is chosen.
 $visits = Chart::make('visits-periods')->type('line')->title('Visits')->height(300)
-    // A name of its own: the page's other chart uses ?period=.
-    ->periods(['week' => 'This week', 'month' => 'This month', 'year' => 'This year'], name: 'visits')
+    // A name of its own: the page's other chart uses ?period=. A dropdown, where the other has buttons.
+    ->periods(
+        ['week' => 'This week', 'month' => 'This month', 'year' => 'This year'],
+        name: 'visits',
+        display: 'dropdown',
+    )
     ->actions(Action::link('visits-report', 'Export', '/people.json')->icon('download'))
     ->ajax();
 $visitsPeriod = $visits->period($_GET);
