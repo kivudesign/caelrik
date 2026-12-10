@@ -55,6 +55,12 @@ final class Gauge extends Component
         return 'gauge';
     }
 
+    /**
+     * The gauge's visible name, written above it, which also names the meter for screen
+     * readers ("CPU"). Required: render() throws a LogicException without it.
+     *
+     * @param string $label The name.
+     */
     public function label(string $label): self
     {
         $this->label = $label;
@@ -62,6 +68,12 @@ final class Gauge extends Component
         return $this;
     }
 
+    /**
+     * The value shown. Outside range(), the gauge is filled to its end, and its text still
+     * gives the real value. With url(), the first value, until the endpoint answers.
+     *
+     * @param int|float $value The value, on the scale of range().
+     */
     public function value(int|float $value): self
     {
         $this->value = (float) $value;
@@ -70,7 +82,11 @@ final class Gauge extends Component
     }
 
     /**
-     * The scale, 0 to 100 by default.
+     * The scale: 0 to 100 by default.
+     *
+     * @param int|float $min The value at the start of the scale.
+     * @param int|float $max The value at its end: above $min.
+     * @throws InvalidArgumentException When $max is not above $min.
      */
     public function range(int|float $min, int|float $max): self
     {
@@ -83,6 +99,11 @@ final class Gauge extends Component
         return $this;
     }
 
+    /**
+     * A mark across the scale, and "target 90" in the value text (see labels()).
+     *
+     * @param int|float|null $target The target, on the scale of range(); null removes it.
+     */
     public function target(int|float|null $target): self
     {
         $this->target = $target === null ? null : (float) $target;
@@ -91,7 +112,11 @@ final class Gauge extends Component
     }
 
     /**
-     * How numbers are written: "{value}%", "${value}", "{value} ms". "{value}" by default.
+     * How numbers are written, in the value text and at the ends of the scale.
+     *
+     * @param string $format A text with {value}: "{value}%", "${value}", "{value} ms". "{value}" by
+     *     default.
+     * @throws InvalidArgumentException When $format has no {value}.
      */
     public function format(string $format): self
     {
@@ -104,7 +129,10 @@ final class Gauge extends Component
     }
 
     /**
-     * Decimals shown (0 to 4); by default up to 2, without trailing zeros.
+     * How many decimals numbers are written with.
+     *
+     * @param int|null $decimals 0 to 4; null (the default) writes up to 2, without trailing zeros.
+     * @throws InvalidArgumentException When $decimals is outside 0 to 4.
      */
     public function decimals(?int $decimals): self
     {
@@ -117,7 +145,15 @@ final class Gauge extends Component
     }
 
     /**
-     * A colored range of the scale, named for the value text ("High").
+     * A colored range of the scale, drawn along it. A value in the band takes its color, and
+     * the band's name is written next to the value, so the color is never the only sign. Bands
+     * may leave gaps: there, the value takes color().
+     *
+     * @param int|float $from Where the band starts, on the scale of range().
+     * @param int|float $to Where it ends: above $from.
+     * @param string $color primary, secondary, success, danger, warning, info or dark.
+     * @param string|null $label Its name, written next to the value and said with it ("High").
+     * @throws InvalidArgumentException When $to is not above $from, or $color is unknown.
      */
     public function band(int|float $from, int|float $to, string $color, ?string $label = null): self
     {
@@ -135,7 +171,10 @@ final class Gauge extends Component
     }
 
     /**
-     * arc (a dial with a needle, default) or linear (a bar).
+     * The gauge's shape.
+     *
+     * @param string $shape arc (a dial with a needle, the default) or linear (a horizontal bar).
+     * @throws InvalidArgumentException When $shape is unknown.
      */
     public function shape(string $shape): self
     {
@@ -147,11 +186,22 @@ final class Gauge extends Component
         return $this;
     }
 
+    /**
+     * A horizontal bar instead of a dial: shape('linear'), or shape('arc') with false.
+     *
+     * @param bool $linear True for a bar, false for a dial.
+     */
     public function linear(bool $linear = true): self
     {
         return $this->shape($linear ? 'linear' : 'arc');
     }
 
+    /**
+     * The gauge's size.
+     *
+     * @param string $size sm, md (the default) or lg.
+     * @throws InvalidArgumentException When $size is unknown.
+     */
     public function size(string $size): self
     {
         if (!in_array($size, self::SIZES, true)) {
@@ -163,7 +213,10 @@ final class Gauge extends Component
     }
 
     /**
-     * The value's color outside the bands: primary by default.
+     * The value's color where no band() covers it.
+     *
+     * @param string $color primary (the default), secondary, success, danger, warning, info or dark.
+     * @throws InvalidArgumentException When $color is unknown.
      */
     public function color(string $color): self
     {
@@ -173,7 +226,10 @@ final class Gauge extends Component
     }
 
     /**
-     * The minimum and maximum written at the ends of the scale (shown by default).
+     * Writes the minimum and maximum at the ends of the scale (the default). A small dial
+     * has little room for them: scale(false) hides them.
+     *
+     * @param bool $scale True to write them, false to hide them.
      */
     public function scale(bool $scale = true): self
     {
@@ -183,7 +239,11 @@ final class Gauge extends Component
     }
 
     /**
-     * @param array<string, string> $labels
+     * Translates the gauge's texts.
+     *
+     * @param array<string, string> $labels Text by key. 'target': the target's text in the value
+     *     text, with {target} ("target {target}" by default).
+     * @throws InvalidArgumentException When a key is unknown.
      */
     public function labels(array $labels): self
     {
@@ -198,8 +258,10 @@ final class Gauge extends Component
     }
 
     /**
-     * Loads the value from this endpoint, which answers `{"value": 81}`; with refresh(), again
-     * every few seconds. The value given here is the first one.
+     * Loads the value from this endpoint when the page opens; with refresh(), again every
+     * few seconds. The endpoint answers JSON: `{"value": 81}`. value() is shown until it does.
+     *
+     * @param string $url The endpoint's URL, asked with GET and the page's cookies.
      */
     public function url(string $url): self
     {
@@ -209,7 +271,11 @@ final class Gauge extends Component
     }
 
     /**
-     * Loads the value again from url() every $seconds, not while the page is hidden.
+     * Loads the value from url() again every $seconds, not while the page is hidden. The
+     * needle and the number move to each new value.
+     *
+     * @param int $seconds 1 or more.
+     * @throws InvalidArgumentException When $seconds is below 1.
      */
     public function refresh(int $seconds): self
     {

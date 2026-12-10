@@ -65,6 +65,13 @@ final class Repeater
         }
     }
 
+    /**
+     * A repeater: a group of fields the user repeats (order lines, addresses). Each row submits as
+     * name[key][field].
+     *
+     * @param string $name The name its rows submit under ('lines').
+     * @param string|null $label Its label; by default the name, made readable.
+     */
     public static function make(string $name, ?string $label = null): self
     {
         return new self($name, $label ?? ucfirst(str_replace(['_', '-'], ' ', $name)));
@@ -114,6 +121,9 @@ final class Repeater
         return $this;
     }
 
+    /**
+     * The columns the repeater takes, or null for the full width.
+     */
     public function getColumnSpan(): int|string|null
     {
         return $this->columnSpan;
@@ -171,6 +181,11 @@ final class Repeater
         return $this;
     }
 
+    /**
+     * A short text under the label, read with it by screen readers.
+     *
+     * @param string|null $help The text; null for none.
+     */
     public function help(?string $help): self
     {
         $this->help = $help;
@@ -221,6 +236,9 @@ final class Repeater
         $this->filled = is_array($rows) ? $rows : null;
     }
 
+    /**
+     * The name the rows submit under.
+     */
     public function getName(): string
     {
         return $this->name;

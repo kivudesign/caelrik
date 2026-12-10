@@ -33,6 +33,12 @@ final class Editor
     {
     }
 
+    /**
+     * A text field.
+     *
+     * @param int|null $maxLength The most characters: 1 or more; null for no limit.
+     * @throws InvalidArgumentException When $maxLength is below 1.
+     */
     public static function text(?int $maxLength = null): self
     {
         $editor = new self(self::TEXT);
@@ -44,6 +50,14 @@ final class Editor
         return $editor;
     }
 
+    /**
+     * A number field. The value is an int, or a float with decimals.
+     *
+     * @param int|float|null $min The smallest value; null for none.
+     * @param int|float|null $max The largest value; null for none.
+     * @param int|float|null $step The step between values (0.01 for cents); null for any.
+     * @throws InvalidArgumentException When $min is above $max.
+     */
     public static function number(
         int|float|null $min = null,
         int|float|null $max = null,
@@ -75,6 +89,9 @@ final class Editor
         return new self(self::SELECT, $options);
     }
 
+    /**
+     * A Yes or No choice: the value is true or false.
+     */
     public static function boolean(): self
     {
         return (new self(self::BOOLEAN))->required();
@@ -98,6 +115,9 @@ final class Editor
         return $this;
     }
 
+    /**
+     * The editor's type: text, number, select, boolean or date.
+     */
     public function getType(): string
     {
         return $this->type;

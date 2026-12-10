@@ -77,7 +77,13 @@ final class Action implements Stringable
     }
 
     /**
-     * A link to a page, e.g. a record's page: `/users/{id}`.
+     * A link to a page: an ordinary <a href>.
+     *
+     * @param string $name The action's name: a letter, then letters, digits, - and _. It names its
+     *     element and, in a grid, the action.
+     * @param string $label Its text.
+     * @param string $url Its URL. In a grid's row, {field} takes the row's value: '/users/{id}'.
+     * @throws InvalidArgumentException When $name is invalid.
      */
     public static function link(string $name, string $label, string $url): self
     {
@@ -85,7 +91,14 @@ final class Action implements Stringable
     }
 
     /**
-     * A request to an endpoint, POST unless method() says otherwise.
+     * A request to an endpoint: with JavaScript, sent with fetch (after its confirmation), and its
+     * JSON answer's `message` shown in a toast; without, a form that posts. POST unless method()
+     * says otherwise.
+     *
+     * @param string $name The action's name: a letter, then letters, digits, - and _.
+     * @param string $label Its text.
+     * @param string $url The endpoint. In a grid's row, {field} takes the row's value.
+     * @throws InvalidArgumentException When $name is invalid.
      */
     public static function request(string $name, string $label, string $url): self
     {
@@ -95,6 +108,13 @@ final class Action implements Stringable
         return $action;
     }
 
+    /**
+     * The request's method. Without JavaScript, the form posts and the method is in `_method`,
+     * which Laravel and Symfony read.
+     *
+     * @param string $method POST (the default), PUT, PATCH or DELETE.
+     * @throws InvalidArgumentException When $method is another, or the action is a link.
+     */
     public function method(string $method): self
     {
         $method = strtoupper($method);
@@ -110,7 +130,11 @@ final class Action implements Stringable
     }
 
     /**
-     * The button's color, from Bootstrap: outlined unless solid().
+     * The button's color, outlined unless solid().
+     *
+     * @param string $variant secondary (the default), primary, success, danger, warning, info or
+     *     dark.
+     * @throws InvalidArgumentException When $variant is unknown.
      */
     public function variant(string $variant): self
     {
@@ -126,6 +150,11 @@ final class Action implements Stringable
         return $this;
     }
 
+    /**
+     * A filled button instead of an outlined one.
+     *
+     * @param bool $solid True to fill it.
+     */
     public function solid(bool $solid = true): self
     {
         $this->solid = $solid;
@@ -134,8 +163,11 @@ final class Action implements Stringable
     }
 
     /**
-     * Asks before sending the request: the question (the dialog's title) and an optional
-     * detail. The confirm button repeats the action's label.
+     * Asks before sending the request, in a dialog whose Cancel button has the focus. The confirm
+     * button repeats the action's label. Without JavaScript there is no confirmation.
+     *
+     * @param string $question The dialog's title ("Delete {name}?"); {field} takes the row's value.
+     * @param string|null $detail A line under it ("This cannot be undone.").
      */
     public function confirm(string $question, ?string $detail = null): self
     {
@@ -149,8 +181,12 @@ final class Action implements Stringable
     }
 
     /**
-     * An icon beside the label: a Bootstrap icon's name ('pencil'), an Icon, or trusted HTML
-     * (Html::raw()). $position is 'start' (before the label) or 'end'.
+     * An icon beside the label.
+     *
+     * @param string|Stringable|null $icon A Bootstrap icon's name ('pencil'), an Icon, HTML you trust
+     *     (Html::raw()), or null for none.
+     * @param string $position start (the default: before the label) or end.
+     * @throws InvalidArgumentException When $position is another.
      */
     public function icon(string|Stringable|null $icon, string $position = 'start'): self
     {
@@ -161,8 +197,10 @@ final class Action implements Stringable
     }
 
     /**
-     * Shows the icon alone: the label stays the button's name for screen readers, and is
-     * shown as a tooltip (title). Needs an icon().
+     * Shows the icon alone: the label stays the button's name for screen readers, and is shown
+     * as a tooltip. Needs an icon().
+     *
+     * @param bool $iconOnly True for the icon alone.
      */
     public function iconOnly(bool $iconOnly = true): self
     {
@@ -172,8 +210,10 @@ final class Action implements Stringable
     }
 
     /**
-     * The accessible name, when the label alone is ambiguous: 'Delete {name}'. In a grid it
-     * defaults to the label and the row's title (Grid::rowTitle()).
+     * The accessible name, when the label alone is ambiguous: "Delete" on every row. In a grid,
+     * it is by default the label and the row's title (Grid::rowTitle()).
+     *
+     * @param string $ariaLabel The name: 'Delete {name}', where {field} takes the row's value.
      */
     public function ariaLabel(string $ariaLabel): self
     {
@@ -184,6 +224,10 @@ final class Action implements Stringable
 
     /**
      * The CSRF token: a hidden field for the form, a header for fetch.
+     *
+     * @param string $token The token: csrf_token() in Laravel, the token manager's in Symfony.
+     * @param string $field The hidden field's name: '_token' by default.
+     * @param string $header The header's name: 'X-CSRF-TOKEN' by default.
      */
     public function csrf(string $token, string $field = '_token', string $header = 'X-CSRF-TOKEN'): self
     {
@@ -195,7 +239,11 @@ final class Action implements Stringable
     }
 
     /**
-     * @param array<string, string> $labels Keys from self::LABELS.
+     * Translates the confirmation dialog's Cancel button and the message of a failed request.
+     *
+     * @param array<string, string> $labels 'cancel' ("Cancel") and 'failed' ("The action failed. Try
+     *     again.").
+     * @throws InvalidArgumentException When a key is unknown.
      */
     public function labels(array $labels): self
     {
@@ -215,14 +263,18 @@ final class Action implements Stringable
 
     /**
      * Opens a form in a modal, instead of sending the request at once: Save sends the form's
-     * fields to the action's URL with its method. In a grid's row, the fields take the row's
-     * values (fields named like columns). `{field}` in the title takes the row's value.
-     *
+     * fields to the action's URL with its method. In a grid's row, the fields take the row's values
+     * (fields named like columns).
      * - A 2xx answer closes the modal and shows its `message`; a grid reloads its rows.
      * - A 422 answer with `errors` ({"field": ["..."]}) shows them on the fields.
+     * The form's own submit button is left out. Without JavaScript, the button is not shown.
      *
-     * The form's own submit button is left out: the modal has Cancel and `$submitLabel`
-     * (the action's label by default). Without JavaScript, the button is not shown.
+     * @param Form $form The form.
+     * @param string|null $title The modal's title; the label by default. {field} takes the row's
+     *     value: 'Edit {name}'.
+     * @param string|null $submitLabel The send button's text; the label by default.
+     * @param string|null $size The modal's size: sm, lg or xl; medium by default.
+     * @throws InvalidArgumentException When the action is a link, or $size is unknown.
      */
     public function form(Form $form, ?string $title = null, ?string $submitLabel = null, ?string $size = null): self
     {
@@ -243,6 +295,9 @@ final class Action implements Stringable
         return $this;
     }
 
+    /**
+     * Whether the action opens a form().
+     */
     public function hasForm(): bool
     {
         return $this->form !== null;
@@ -284,21 +339,33 @@ final class Action implements Stringable
             ->render();
     }
 
+    /**
+     * The action's name.
+     */
     public function getName(): string
     {
         return $this->name;
     }
 
+    /**
+     * The action's text.
+     */
     public function getLabel(): string
     {
         return $this->label;
     }
 
+    /**
+     * Whether an ariaLabel() was given.
+     */
     public function hasAriaLabel(): bool
     {
         return $this->ariaLabel !== null;
     }
 
+    /**
+     * Whether the action is a request (Action::request()) rather than a link.
+     */
     public function isRequest(): bool
     {
         return $this->isRequest;

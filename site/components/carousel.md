@@ -27,6 +27,20 @@ Carousel::make('news')
 
 From JavaScript, the `caelrik:change` event gives the slide's `index` (from 0).
 
+## Methods
+
+| Method | Default | Use |
+|---|---|---|
+| `Carousel::make($id)` | an id of its own | The element's `id`. |
+| `label($label)` | none | Names it: "Highlights, carousel". |
+| `slide($content, $label = null)` | **one slide at least** | A slide: text (escaped) or HTML. `$label` names it and its button. |
+| `image($src, $alt, $caption = null, $label = null)` | | A picture slide: a relative, `http` or `https` URL, its alternative text, a caption under it. |
+| `ratio($ratio)` | `16x9` | The pictures' shape: `16x9`, `4x3`, `3x2`, `21x9` or `1x1`. |
+| `autoplay($seconds = 5)` | off | The next slide every 2 to 60 seconds, with a Stop button; `0` turns it off. |
+| `loop($loop = true)` | on | After the last slide, the first; `loop(false)` stops at the ends. |
+| `picker($picker = true)` | on | A button per slide; `picker(false)` leaves them out. |
+| `labels($labels)` | English | Translates `previous`, `next`, `start`, `stop`, `slides`, `slide` and `show` (`{index}`, `{count}`). |
+
 ## Accessibility
 
 It follows the [WAI-ARIA carousel pattern](https://www.w3.org/WAI/ARIA/apg/patterns/carousel/):

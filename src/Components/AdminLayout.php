@@ -56,9 +56,12 @@ final class AdminLayout extends Component
     }
 
     /**
-     * The application's name in the app bar, a link to `$url`, after its logo: the URL of an
-     * image (an SVG, a PNG), shown 2rem high. The name says what the logo is, so the image
-     * has an empty alternative text.
+     * The application's name in the app bar, after its logo. The name says what the logo is, so
+     * the image has an empty alternative text.
+     *
+     * @param string $name The application's name.
+     * @param string|null $url Where it links to (the home page); null for no link.
+     * @param string|null $logo An image's URL (an SVG, a PNG), shown 2rem high; null for none.
      */
     public function brand(string $name, ?string $url = null, ?string $logo = null): self
     {
@@ -69,6 +72,12 @@ final class AdminLayout extends Component
         return $this;
     }
 
+    /**
+     * The side navigation: a column of links on wide screens, a drawer opened from the app bar
+     * on small ones.
+     *
+     * @param Navigation|null $navigation The navigation; null for none.
+     */
     public function navigation(?Navigation $navigation): self
     {
         $this->navigation = $navigation;
@@ -76,6 +85,11 @@ final class AdminLayout extends Component
         return $this;
     }
 
+    /**
+     * The signed-in user's menu, at the end of the app bar.
+     *
+     * @param UserMenu|null $userMenu The menu; null for none.
+     */
     public function userMenu(?UserMenu $userMenu): self
     {
         $this->userMenu = $userMenu;
@@ -83,6 +97,11 @@ final class AdminLayout extends Component
         return $this;
     }
 
+    /**
+     * The trail of pages above the title.
+     *
+     * @param Breadcrumb|null $breadcrumb The trail; null for none.
+     */
     public function breadcrumb(?Breadcrumb $breadcrumb): self
     {
         $this->breadcrumb = $breadcrumb;
@@ -92,6 +111,8 @@ final class AdminLayout extends Component
 
     /**
      * The page's heading (h1), under the breadcrumb.
+     *
+     * @param string|null $title The heading; null for none.
      */
     public function title(?string $title): self
     {
@@ -101,7 +122,9 @@ final class AdminLayout extends Component
     }
 
     /**
-     * More in the app bar, before the user menu: components or Html::raw() (a string is text).
+     * More in the app bar, before the user menu: a search field, a notifications button.
+     *
+     * @param string|Stringable ...$items Components, or Html::raw(); a string is escaped text.
      */
     public function appBar(string|Stringable ...$items): self
     {
@@ -111,7 +134,9 @@ final class AdminLayout extends Component
     }
 
     /**
-     * The page's content: components or Html::raw() (a string is escaped text).
+     * The page's content, in the main landmark.
+     *
+     * @param string|Stringable $content Components, or Html::raw(); a string is escaped text.
      */
     public function content(string|Stringable $content): self
     {
@@ -121,7 +146,11 @@ final class AdminLayout extends Component
     }
 
     /**
-     * @param array<string, string> $labels
+     * Translates the layout's texts.
+     *
+     * @param array<string, string> $labels 'skip' ("Skip to main content"), 'openNavigation' (the
+     *     drawer's button), 'navigation' (the drawer's name) and 'close'.
+     * @throws InvalidArgumentException When a key is unknown.
      */
     public function labels(array $labels): self
     {

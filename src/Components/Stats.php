@@ -31,7 +31,10 @@ final class Stats extends Component
     }
 
     /**
-     * Names the list for screen readers only ("Key figures, list, 4 items"); heading() shows it.
+     * Names the list for screen readers only ("Key figures, list, 4 items"), when the page
+     * already says what the stats are. heading() shows a name instead.
+     *
+     * @param string $label The list's name.
      */
     public function label(string $label): self
     {
@@ -41,8 +44,12 @@ final class Stats extends Component
     }
 
     /**
-     * A visible heading (h2 to h6) before the list, which names it: screen readers say "This
-     * month, list, 4 items". It takes the place of label().
+     * A visible heading before the list, which names it: screen readers say "This month, list,
+     * 4 items". It takes the place of label().
+     *
+     * @param string $heading The heading's text.
+     * @param int $level Its level, 2 (the default) to 6: one below the heading above the row.
+     * @throws InvalidArgumentException When $level is outside 2 to 6.
      */
     public function heading(string $heading, int $level = 2): self
     {
@@ -55,6 +62,12 @@ final class Stats extends Component
         return $this;
     }
 
+    /**
+     * How many stats share a row on large screens; two on tablets, one on phones.
+     *
+     * @param int $columns 1 to 6; 4 by default.
+     * @throws InvalidArgumentException When $columns is outside 1 to 6.
+     */
     public function columns(int $columns): self
     {
         if ($columns < 1 || $columns > 6) {
@@ -65,6 +78,12 @@ final class Stats extends Component
         return $this;
     }
 
+    /**
+     * Adds stats to the row, in order. Call it again to add more. render() throws a
+     * LogicException when the row has none.
+     *
+     * @param Stat ...$stats The stats.
+     */
     public function add(Stat ...$stats): self
     {
         foreach ($stats as $stat) {

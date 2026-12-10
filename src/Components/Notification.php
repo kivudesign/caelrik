@@ -49,6 +49,14 @@ final class Notification extends Component
         return 'notification';
     }
 
+    /**
+     * Adds a message, shown as a toast with JavaScript and as an alert without it. Empty messages
+     * are left out.
+     *
+     * @param string $type success, error, info or warning.
+     * @param string $message The text, escaped.
+     * @throws InvalidArgumentException When $type is unknown.
+     */
     public function add(string $type, string $message): self
     {
         if (!in_array($type, self::TYPES, true)) {
@@ -66,21 +74,42 @@ final class Notification extends Component
         return $this;
     }
 
+    /**
+     * Adds a success message: add('success', $message).
+     *
+     * @param string $message The text.
+     */
     public function success(string $message): self
     {
         return $this->add('success', $message);
     }
 
+    /**
+     * Adds an error message: add('error', $message). Errors stay until dismissed, unless
+     * errorDuration().
+     *
+     * @param string $message The text.
+     */
     public function error(string $message): self
     {
         return $this->add('error', $message);
     }
 
+    /**
+     * Adds an information message: add('info', $message).
+     *
+     * @param string $message The text.
+     */
     public function info(string $message): self
     {
         return $this->add('info', $message);
     }
 
+    /**
+     * Adds a warning: add('warning', $message).
+     *
+     * @param string $message The text.
+     */
     public function warning(string $message): self
     {
         return $this->add('warning', $message);
@@ -114,7 +143,11 @@ final class Notification extends Component
     }
 
     /**
-     * Screen position: x "left", "center" or "right"; y "top" or "bottom".
+     * Where the toasts show on the screen.
+     *
+     * @param string $x left, center or right (the default).
+     * @param string $y top (the default) or bottom.
+     * @throws InvalidArgumentException When a value is another.
      */
     public function position(string $x, string $y): self
     {
@@ -129,7 +162,9 @@ final class Notification extends Component
     }
 
     /**
-     * Display time in milliseconds for success, info and warning messages.
+     * How long success, info and warning toasts stay.
+     *
+     * @param int $milliseconds 5000 by default; 0 keeps them until dismissed.
      */
     public function duration(int $milliseconds): self
     {
@@ -139,7 +174,9 @@ final class Notification extends Component
     }
 
     /**
-     * Display time for errors; 0 (default) keeps them until dismissed.
+     * How long error toasts stay.
+     *
+     * @param int $milliseconds 0 (the default) keeps them until dismissed.
      */
     public function errorDuration(int $milliseconds): self
     {
@@ -148,6 +185,11 @@ final class Notification extends Component
         return $this;
     }
 
+    /**
+     * A dismiss button on each toast (the default).
+     *
+     * @param bool $dismissible False to leave them out.
+     */
     public function dismissible(bool $dismissible = true): self
     {
         $this->dismissible = $dismissible;
@@ -156,7 +198,9 @@ final class Notification extends Component
     }
 
     /**
-     * Accessible name of the dismiss buttons (default "Dismiss notification").
+     * The accessible name of the dismiss buttons: "Dismiss notification" by default.
+     *
+     * @param string $label The name.
      */
     public function dismissLabel(string $label): self
     {
@@ -166,6 +210,8 @@ final class Notification extends Component
     }
 
     /**
+     * The messages added, in order.
+     *
      * @return list<array{type: string, message: string}>
      */
     public function getMessages(): array

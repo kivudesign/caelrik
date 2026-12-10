@@ -21,6 +21,17 @@ final class Dates
 {
     private const ISO_PATTERN = '/^\d{4}-\d{2}-\d{2}([T ]\d{2}:\d{2}(:\d{2}(\.\d{1,6})?)?(Z|[+-]\d{2}:?\d{2})?)?$/';
 
+    /**
+     * A date from a request or a database, read strictly as ISO 8601: "2026-11-05",
+     * "2026-11-05T14:30", "2026-11-05 14:30:00", with seconds, fractions and an offset ("Z",
+     * "+01:00"). PHP's relative formats ("next monday") never are.
+     *
+     * @param mixed $value The value, or a DateTimeInterface.
+     * @param DateTimeZone|null $timeZone The time zone of a value without an offset; PHP's default
+     *     otherwise.
+     * @throws InvalidArgumentException When $value is not such a date, or a day that does not exist
+     *     (2026-02-31).
+     */
     public static function parse(mixed $value, ?DateTimeZone $timeZone = null): DateTimeImmutable
     {
         if ($value instanceof DateTimeInterface) {
@@ -45,6 +56,11 @@ final class Dates
         return $date;
     }
 
+    /**
+     * Whether the value is a day without a time ("2026-11-05").
+     *
+     * @param mixed $value The value.
+     */
     public static function isDateOnly(mixed $value): bool
     {
         return is_string($value) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $value) === 1;

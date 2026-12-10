@@ -37,16 +37,30 @@ FileManagerConnector::run(
 );
 ```
 
-## Options
+## Methods
 
-| Method | Use |
-|---|---|
-| `url($connector)`, `assetsUrl($url)` | The connector, and elFinder's assets. |
-| `title($title)`, `height($px)`, `lang('fr')` | The region's accessible name, its height, the interface language. |
-| `csrf($token, $header = 'X-CSRF-TOKEN')` | Your framework's token; elFinder adds its own on top. |
-| `FileManagerConfig::local($root, $rules)` | The folder and the accepted uploads. |
-| `alias($name)`, `readOnly()` | The root's name; browse and download only. |
-| `allow('mkfile', 'put', 'zipdl', 'resize')` | Optional commands. Archive, extract, netmount and chmod can never be enabled. |
+### FileManager (the page)
+
+| Method | Default | Use |
+|---|---|---|
+| `FileManager::make($id)` | an id of its own | The element's `id`. |
+| `url($url)` | **required** | The connector: your endpoint that calls `FileManagerConnector::run()`. It accepts `GET` and `POST`. |
+| `assetsUrl($url)` | `'/elfinder'` | Where elFinder's `css/`, `img/`, `js/` and `sounds/` folders are served. |
+| `title($title)` | `'File manager'` | The region's accessible name. |
+| `height($height)` | `500` | The height in pixels: 200 or more. |
+| `lang($lang)` | `'en'` | The interface's language: `'fr'`, `'pt_BR'`, loaded from `assetsUrl()/js/i18n/`. |
+| `csrf($token, $header = 'X-CSRF-TOKEN')` | none | Your framework's token, in a header with every request; elFinder adds its own on top. |
+| `options($options)` | | elFinder's own client options. |
+
+### FileManagerConfig and the connector (the endpoint)
+
+| Method | Default | Use |
+|---|---|---|
+| `FileManagerConfig::local($root, $rules = null)` | | The folder users see: an existing directory, best outside the web root. `$rules` are the accepted uploads (an `UploadRules`); by default images, PDF and plain text up to 5 MB. |
+| `alias($alias)` | the folder's name | The root folder's name, shown to users. |
+| `readOnly($readOnly = true)` | off | Browse and download only: every command that changes files is refused. |
+| `allow(...$commands)` | none | Optional commands: `mkfile`, `put` (edit text files), `zipdl` (download as zip), `resize`. `archive`, `extract`, `netmount` and `chmod` can never be enabled. |
+| `FileManagerConnector::run($config, $authorized)` | | Answers the request and ends it: call it last. `$authorized` is your own check (a policy, a voter, a role): there is no default, and `false` answers 403. |
 
 `FileManagerConnector::run()` has no default for `authorized`: decide who may use it.
 

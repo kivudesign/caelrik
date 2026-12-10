@@ -25,6 +25,11 @@ final class ArrayEventSource implements EventSourceInterface
         $this->events = $list;
     }
 
+    /**
+     * The events that overlap the range shown.
+     *
+     * @param DateRange $range The range the calendar asked for.
+     */
     public function between(DateRange $range): iterable
     {
         $events = array_values(array_filter($this->events, $range->overlaps(...)));

@@ -28,7 +28,9 @@ final class Breadcrumb extends Component
     }
 
     /**
-     * The landmark's name; 'Breadcrumb' by default.
+     * The landmark's name: 'Breadcrumb' by default.
+     *
+     * @param string $label The name.
      */
     public function label(string $label): self
     {
@@ -38,10 +40,12 @@ final class Breadcrumb extends Component
     }
 
     /**
-     * A step of the trail. The last one is the current page: its URL is not linked.
+     * A step of the trail, after the others. The last one is the current page: it is not linked.
      *
+     * @param string $label Its text.
+     * @param string|null $url Its URL; null for no link.
      * @param string|Stringable|null $icon Before the label (a house for the first item): a
-     *                                     Bootstrap icon's name, an Icon, or trusted HTML.
+     *     Bootstrap icon's name ('house'), an Icon, HTML you trust, or null for none.
      */
     public function item(string $label, ?string $url = null, string|Stringable|null $icon = null): self
     {

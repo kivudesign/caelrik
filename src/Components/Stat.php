@@ -65,6 +65,12 @@ final class Stat extends Component
         return 'stat';
     }
 
+    /**
+     * What the figure is ("Revenue"), written above it. Required: render() throws a
+     * LogicException without it.
+     *
+     * @param string $label The figure's name.
+     */
     public function label(string $label): self
     {
         $this->label = $label;
@@ -73,8 +79,12 @@ final class Stat extends Component
     }
 
     /**
-     * The value as shown: a string, or a number (thousands separated, up to 2 decimals). With
-     * `$inline`, it is on the label's row, at its end, and the trend under it.
+     * The figure, as shown.
+     *
+     * @param string|int|float $value A string is shown as it is ("$12,400", "4 min"); a number is
+     *     written with thousands separators and up to 2 decimals (1204.5 shows "1,204.5").
+     * @param bool $inline False (the default): the value under the label. True: at the end of the
+     *     label's row, with the trend under it; it wraps under the label on a narrow tile.
      */
     public function value(string|int|float $value, bool $inline = false): self
     {
@@ -84,6 +94,12 @@ final class Stat extends Component
         return $this;
     }
 
+    /**
+     * A short text under the figure: what it counts, or where it comes from ("Paid invoices
+     * only.").
+     *
+     * @param string $description The text.
+     */
     public function description(string $description): self
     {
         $this->description = $description;
@@ -92,8 +108,12 @@ final class Stat extends Component
     }
 
     /**
-     * The change against a previous period (12.5 for +12.5%), what it compares with, and its
-     * unit ('%' by default; '' for a count).
+     * The change against a previous period, said in words: "▲ Up 12.5% vs last month". The
+     * color (green when good, red when bad, see goodWhen()) only repeats what the words say.
+     *
+     * @param float $change The change: 12.5 for +12.5%, -3 for a fall, 0 for no change.
+     * @param string $text What it compares with ("vs last month"); empty by default.
+     * @param string $suffix The change's unit: '%' by default, '' for a count, ' pts' for points.
      */
     public function trend(float $change, string $text = '', string $suffix = '%'): self
     {
@@ -105,8 +125,11 @@ final class Stat extends Component
     }
 
     /**
-     * Which way is good: 'up' (the default; green when it rises) or 'down' (costs, churn,
-     * response times: green when it falls).
+     * Which way of change is good, for the trend's color.
+     *
+     * @param string $direction 'up' (the default: green when it rises) or 'down' (costs, churn,
+     *     waiting times: green when it falls).
+     * @throws InvalidArgumentException When $direction is neither.
      */
     public function goodWhen(string $direction): self
     {
@@ -119,12 +142,15 @@ final class Stat extends Component
     }
 
     /**
-     * The last values, oldest first (two or more numbers), drawn as a Sparkline whose id is the
-     * stat's followed by "-sparkline": an area, or bars with `$bar`, for values counted per
-     * period (orders a day) rather than a level that moves (a balance). With `$inline`, it is
-     * beside the label, value and trend, which are stacked (value() then has no inline).
+     * The last values, drawn as a Sparkline the width of the tile. Its id is the stat's
+     * followed by "-sparkline": Caelrik.updateChart('revenue-sparkline', [...]) gives it new values.
      *
-     * @param list<int|float> $values
+     * @param list<int|float> $values Two or more numbers, oldest first.
+     * @param bool $bar False (the default): an area, for a level that moves (revenue, a balance).
+     *     True: bars, for values counted per period (orders a day).
+     * @param bool $inline False (the default): under the text. True: beside the label, value and
+     *     trend, which stay one stacked block (value()'s $inline then has no effect).
+     * @throws InvalidArgumentException With fewer than two values, or a value that is not a number.
      */
     public function sparkline(array $values, bool $bar = false, bool $inline = false): self
     {
@@ -136,7 +162,10 @@ final class Stat extends Component
     }
 
     /**
-     * The sparkline's color (Bootstrap's): primary by default.
+     * The color of the sparkline and the icon.
+     *
+     * @param string $color primary (the default), secondary, success, danger, warning, info or dark.
+     * @throws InvalidArgumentException When $color is unknown.
      */
     public function color(string $color): self
     {
@@ -149,7 +178,10 @@ final class Stat extends Component
     }
 
     /**
-     * Makes the label a link whose click area covers the tile (relative, http or https).
+     * Makes the label a link, whose click area covers the whole tile.
+     *
+     * @param string|null $url A relative, http or https URL; any other (javascript:…) is left out,
+     *     and null removes the link.
      */
     public function link(?string $url): self
     {
@@ -159,7 +191,12 @@ final class Stat extends Component
     }
 
     /**
-     * @param array<string, string> $labels
+     * Translates the stat's texts.
+     *
+     * @param array<string, string> $labels Text by key: 'up' ("Up"), 'down' ("Down"), 'flat' ("No
+     *     change"), said before the trend; 'sparkline', the sparkline's name, with {label}, {count},
+     *     {first}, {last}, {min} and {max}.
+     * @throws InvalidArgumentException When a key is unknown.
      */
     public function labels(array $labels): self
     {
@@ -179,8 +216,10 @@ final class Stat extends Component
     }
 
     /**
-     * An icon before the label, in the stat's color: a Bootstrap icon's name ('people'), an
-     * Icon, or trusted HTML.
+     * An icon before the label, in the stat's color(). It is decorative.
+     *
+     * @param string|Stringable|null $icon A Bootstrap icon's name ('people'), an Icon, HTML you
+     *     trust, or null for none.
      */
     public function icon(string|Stringable|null $icon): self
     {

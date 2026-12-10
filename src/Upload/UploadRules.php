@@ -144,6 +144,12 @@ final class UploadRules
         return new self($this->types, $bytes, $this->maxFiles);
     }
 
+    /**
+     * How many files one field accepts: 1 by default. A copy of the rules is returned.
+     *
+     * @param int $maxFiles 1 to 100.
+     * @throws InvalidArgumentException When $maxFiles is outside 1 to 100.
+     */
     public function maxFiles(int $maxFiles): self
     {
         if ($maxFiles < 1 || $maxFiles > 100) {
@@ -153,6 +159,13 @@ final class UploadRules
         return new self($this->types, $this->maxSize, $maxFiles);
     }
 
+    /**
+     * Whether a file of this type and extension is accepted: the type is one of the rules', and
+     * the extension one of its own.
+     *
+     * @param string $mimeType The type detected from the file's content.
+     * @param string $extension The file name's extension, without the dot.
+     */
     public function allows(string $mimeType, string $extension): bool
     {
         return in_array(strtolower($extension), $this->types[$mimeType] ?? [], true);
@@ -185,6 +198,11 @@ final class UploadRules
         return $text . ($this->maxFiles > 1 ? sprintf(' per file, %d files at most.', $this->maxFiles) : '.');
     }
 
+    /**
+     * A size in bytes, written for people: "2 MB", "512 KB".
+     *
+     * @param int $bytes The size.
+     */
     public static function formatSize(int $bytes): string
     {
         foreach (['GB' => 1024 ** 3, 'MB' => 1024 ** 2, 'KB' => 1024] as $unit => $factor) {

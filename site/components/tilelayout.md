@@ -38,6 +38,19 @@ TileLayout::make('dashboard')
 - **Each change is announced**: "Revenue: position 2 of 4.", "Revenue: width 3 of 4, height 1 of 6." (`labels(['moved' => ..., 'resized' => ...])`).
 - **Without JavaScript** the tiles stay as PHP laid them out, and the Arrange buttons are hidden.
 
+## Methods
+
+| Method | Default | Use |
+|---|---|---|
+| `TileLayout::make($id)` | an id of its own | The layout's `id`: `remember()` saves per id. |
+| `tile($key, $title, $content, $cols = 1, $rows = 1)` | **one tile at least** | A tile. `$key`: letters, digits, `-` and `_`, unique. `$content`: a component or `Html::raw()`; a string is escaped. `$cols`: 1 to `columns()`; `$rows`: 1 to 6. |
+| `columns($columns)` | `3` | The grid's columns on wide screens: 1 to 12. Small screens show one. |
+| `headingLevel($level)` | `2` | The tiles' heading level: 2 to 6. |
+| `reorderable($reorderable = true)` | off | The user moves tiles. |
+| `resizable($resizable = true)` | off | The user resizes tiles. |
+| `remember($remember = true)` | off | Keeps the user's layout in the browser. |
+| `labels($labels)` | English | Translates the Arrange tools and announcements: `arrange`, `helpMove`, `helpResize`, `earlier`, `later`, `narrower`, `wider`, `shorter`, `taller`, `moved`, `resized`. |
+
 ## Saving the layout
 
 `remember()` keeps it in the browser (localStorage), per layout id. To keep it on the server, listen to `caelrik:change`, fired after each change:

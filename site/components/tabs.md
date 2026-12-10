@@ -44,16 +44,18 @@ The same column in the tabs look: the selected tab opens towards its panel. With
 
 ## Options
 
-| Method | Use |
-|---|---|
-| `tab($id, $label, $content)` | A tab and its panel. Content is text (escaped) or a `Stringable`: another component, `Html::raw()`. |
-| `label($label)` | The tab list's accessible name, e.g. "Account settings". |
-| `active($id)` | The tab selected first (default: the first one). |
-| `style('tabs' \| 'pills' \| 'underline')` | The look (default: `tabs`). |
-| `justified()`, `fill()` | Tabs sharing the full width: all as wide, or each as wide as its label. |
-| `align('start' \| 'center' \| 'end')` | Where the tabs sit in their row (default: `start`). |
-| `vertical()` | The tabs in a column beside their panels. |
-| `rememberInHash()` | Keeps the selected tab in the URL hash (`#security`), so links and reloads open it. |
+| Method | Default | Use |
+|---|---|---|
+| `Tabs::make($id)` | an id of its own | The element's `id`. |
+| `tab($id, $label, $content, $icon = null)` | **one tab at least** | A tab and its panel. `$id`: a letter, then letters, digits, `-` and `_`, unique. `$content`: text (escaped) or a `Stringable`: another component, `Html::raw()`. `$icon` is a [Bootstrap icon](../guide/icons)'s name, an `Icon`, or HTML you trust. |
+| `label($label)` | none | The tab list's accessible name, e.g. "Account settings". |
+| `active($id)` | the first tab | The tab selected first. |
+| `style($style)` | `tabs` | `tabs`, `pills` or `underline`. |
+| `justified($justified = true)` | off | Tabs share the full width, all as wide. |
+| `fill($fill = true)` | off | Tabs share the full width, each as wide as its label. |
+| `align($align)` | `start` | Where the tabs sit in their row: `start`, `center` or `end`. |
+| `vertical($vertical = true)` | off | The tabs in a column beside their panels. |
+| `rememberInHash($remember = true)` | off | Keeps the selected tab in the URL hash (`#security`), so links and reloads open it. |
 
 ## Accessibility
 

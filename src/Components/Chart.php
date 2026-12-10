@@ -67,6 +67,15 @@ final class Chart extends Component
         return 'chart';
     }
 
+    /**
+     * The chart's type: which values its datasets hold (see the Chart page, "The values each chart
+     * type takes").
+     *
+     * @param string $type line (the default), bar, pie, doughnut, radar, polarArea (equal angles,
+     *     the radius shows the value), scatter (points [x, y]), bubble (points [x, y, r]) or gauge
+     *     (a dial per dataset).
+     * @throws InvalidArgumentException When $type is unknown.
+     */
     public function type(string $type): self
     {
         if (!in_array($type, self::TYPES, true)) {
@@ -83,7 +92,10 @@ final class Chart extends Component
     }
 
     /**
-     * @param list<string|int|float> $labels
+     * The labels: the categories along the x axis, the slices of a pie, the axes of a radar, or
+     * the names of points and dials. A dataset has one value per label, in the same order.
+     *
+     * @param list<string|int|float> $labels The labels.
      */
     public function labels(array $labels): self
     {
@@ -93,9 +105,16 @@ final class Chart extends Component
     }
 
     /**
-     * @param list<int|float|null|array<string, int|float>> $data
-     * @param array<string, mixed> $options ECharts series options (smooth, areaStyle, itemStyle, stack...),
-     *                                      merged into the series this dataset becomes.
+     * Adds a series to the chart: one line, one color of bars, one ring of a pie. Its name is in
+     * the legend, the tooltip and the data table.
+     *
+     * @param string $label The series' name.
+     * @param list<int|float|null|array<string, int|float>> $data Its values, one per label: numbers,
+     *     null for a gap; points [x, y] or ['x' => …, 'y' => …] on a scatter chart, [x, y, r] on a
+     *     bubble chart.
+     * @param array<string, mixed> $options ECharts series options for this series (smooth,
+     *     areaStyle, stack, color, markLine…), as a PHP array: merged into the series it becomes,
+     *     over Caelrik's.
      */
     public function dataset(string $label, array $data, array $options = []): self
     {
@@ -112,10 +131,15 @@ final class Chart extends Component
     }
 
     /**
-     * Builds labels and datasets from rows, e.g. an Eloquent or Doctrine result as arrays.
+     * Labels and datasets from rows, such as a database result: one label per row, one dataset
+     * per field of $series. Numeric strings become numbers; other values, or a missing field, null.
+     * It replaces the labels and datasets given before.
      *
-     * @param iterable<array<string, mixed>> $rows
-     * @param array<string, string> $series field => dataset label
+     * @param iterable<array<string, mixed>> $rows The rows, as arrays: an array, a generator, an
+     *     Eloquent collection's toArray(), a Doctrine getArrayResult().
+     * @param string $labelField The field giving each row's label ('month'); 'a.b' reads a nested
+     *     field.
+     * @param array<string, string> $series Field => dataset name: ['revenue' => 'Revenue'].
      */
     public function fromRows(iterable $rows, string $labelField, array $series): self
     {
@@ -141,6 +165,14 @@ final class Chart extends Component
         return $this;
     }
 
+    /**
+     * Loads the labels and datasets from an endpoint when the page opens (a GET, with the page's
+     * cookies). It answers JSON: {"data": {"labels": [...], "datasets": [{"label": ..., "data":
+     * [...]}]}}, built with toData(). The type, title, height and options() stay the page's; the
+     * datasets given here are drawn until it answers, and their options are kept.
+     *
+     * @param string $url The endpoint's URL.
+     */
     public function url(string $url): self
     {
         $this->url = $url;
@@ -149,9 +181,13 @@ final class Chart extends Component
     }
 
     /**
-     * Loads the data again from url() every $seconds (not while the page is hidden), for live
-     * figures: the chart moves to the new values and its data table follows. A dataset's own
-     * options (dataset()'s third argument: a gauge's min, max, format...) are kept.
+     * Loads the data again from url() every $seconds, not while the page is hidden, for live
+     * figures: the chart moves to the new values and its data table follows. A dataset's own options
+     * (dataset()'s third argument: a gauge's min, max, format…) are kept. render() throws a
+     * LogicException without url().
+     *
+     * @param int $seconds 1 or more.
+     * @throws InvalidArgumentException When $seconds is below 1.
      */
     public function refresh(int $seconds): self
     {
@@ -164,7 +200,12 @@ final class Chart extends Component
     }
 
     /**
-     * Accessible name of the chart. Also shown above the chart when $visible is true.
+     * The chart's accessible name: the drawing is an image (role="img") named by it, and it is
+     * the data table's caption. Always set one.
+     *
+     * @param string $title The name.
+     * @param bool $visible True (the default): also shown above the chart. False: for screen
+     *     readers only, when a heading above already says it.
      */
     public function title(string $title, bool $visible = true): self
     {
@@ -175,8 +216,11 @@ final class Chart extends Component
     }
 
     /**
-     * Fixed height in pixels. Without it the chart is twice as wide as high (square for pie,
-     * doughnut, polar area and radar charts).
+     * A fixed height. Without it, the chart is twice as wide as high, or square for pie,
+     * doughnut, polar area, radar and gauge charts, and follows its container's width.
+     *
+     * @param int $height The height in pixels.
+     * @throws InvalidArgumentException When $height is not above 0.
      */
     public function height(int $height): self
     {
@@ -190,10 +234,12 @@ final class Chart extends Component
     }
 
     /**
-     * Gives each series its own point shape and line dash, shown in the legend too, so series
-     * can be told apart without color (WCAG 1.4.1). On by default for line, radar and
-     * scatter charts; on other charts it fills bars and slices with patterns (decals).
+     * Tells series apart without color (WCAG 1.4.1): a symbol and a line dash per series on
+     * line, radar and scatter charts, shown in the legend too; fill patterns on bars and slices.
      * Options set per dataset are kept.
+     *
+     * @param bool $enabled True to draw them; false to turn them off. On by default for line, radar
+     *     and scatter charts, off for the others.
      */
     public function patterns(bool $enabled = true): self
     {
@@ -224,8 +270,11 @@ final class Chart extends Component
     }
 
     /**
-     * Draws the chart as SVG (the default: sharp at any zoom, and in print) or on a canvas
-     * (faster with many thousands of points).
+     * How the chart is drawn.
+     *
+     * @param string $renderer svg (the default: sharp at any zoom and in print) or canvas (faster
+     *     with many thousands of points).
+     * @throws InvalidArgumentException When $renderer is unknown.
      */
     public function renderer(string $renderer): self
     {
@@ -242,7 +291,7 @@ final class Chart extends Component
     }
 
     /**
-     * The names of the themes ECharts ships, for theme().
+     * The names of the themes ECharts ships, for theme(): azul, dark, macarons, vintage…
      *
      * @return list<string>
      */
@@ -252,6 +301,9 @@ final class Chart extends Component
     }
 
     /**
+     * The labels and datasets, as url()'s endpoint answers them under "data":
+     * json_encode(['data' => $chart->toData()]).
+     *
      * @return array{labels: list<string|int|float>, datasets: list<array<string, mixed>>}
      */
     public function toData(): array

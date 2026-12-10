@@ -52,6 +52,11 @@ final class Section
         return new self($legend, true);
     }
 
+    /**
+     * Adds fields, repeaters and other sections, in order.
+     *
+     * @param Field|Section|Repeater ...$items The items.
+     */
     public function add(Field|Section|Repeater ...$items): self
     {
         array_push($this->items, ...$items);
@@ -59,6 +64,11 @@ final class Section
         return $this;
     }
 
+    /**
+     * A line under the heading or legend, read with it by screen readers.
+     *
+     * @param string|null $description The text; null for none.
+     */
     public function description(?string $description): self
     {
         $this->description = $description;
@@ -90,6 +100,9 @@ final class Section
         return $this;
     }
 
+    /**
+     * The columns the section takes, or null for the full width.
+     */
     public function getColumnSpan(): int|string|null
     {
         return $this->columnSpan;
@@ -219,16 +232,25 @@ final class Section
         ], Html::tag('div', ['class' => 'card-body'], $heading . $body));
     }
 
+    /**
+     * The section's heading or legend.
+     */
     public function getHeading(): string
     {
         return $this->heading;
     }
 
+    /**
+     * Whether the section is a fieldset (Section::fieldset()).
+     */
     public function isFieldset(): bool
     {
         return $this->fieldset;
     }
 
+    /**
+     * Whether the user can open and close the section.
+     */
     public function isCollapsible(): bool
     {
         return $this->collapsible;

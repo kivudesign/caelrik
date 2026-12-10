@@ -142,3 +142,87 @@ Skeleton::make()->label('Loading profile')->avatar()->heading()->lines(3);
 
 - **Both are status regions** that say what is loading. The spinner and the skeleton's shapes are hidden from screen readers.
 - **Reduced motion**: the skeleton stops glowing and the spinner slows down. `Skeleton::still()` never glows.
+
+## Methods
+
+Every component takes `make($id)` (an id of its own by default), `addClass()` and `attribute()`. An unknown color, size or status throws an `InvalidArgumentException`; a missing required text throws a `LogicException` when it renders.
+
+### Badge
+
+| Method | Default | Use |
+|---|---|---|
+| `text($text)` | | Its text: a word or a count. |
+| `color($color)` | `secondary` | `primary`, `secondary`, `success`, `danger`, `warning`, `info`, `light` or `dark`. |
+| `pill($pill = true)` | off | Fully rounded ends. |
+| `hiddenText($text)` | none | Read after the text by screen readers only ("unread messages"). |
+| `icon($icon)` | none | An icon before the text: a [Bootstrap icon](../guide/icons)'s name, an `Icon`, or HTML you trust. |
+
+### Avatar
+
+| Method | Default | Use |
+|---|---|---|
+| `person($name)` | | The person's name: it names the image, and gives the initials and their color. |
+| `image($url)` | initials | A picture: a relative, `http` or `https` URL. |
+| `size($size)` | `md` | `sm`, `md`, `lg` or `xl`. |
+| `status($status)` | none | A dot said with the name: `online`, `away`, `busy` or `offline`. |
+| `square($square = true)` | circle | Rounded corners, for teams and companies. |
+| `decorative($decorative = true)` | off | Hidden from screen readers, when the name is written next to it. |
+| `labels($labels)` | English | Translates `online`, `away`, `busy`, `offline` (each with `{name}`). |
+
+### Chip
+
+| Method | Default | Use |
+|---|---|---|
+| `label($label)` | **required** | Its text. |
+| `avatar($avatar)` | none | A small `Avatar` before the label. |
+| `removable($name = null, $value = null)` | off | A Remove button. With `$name`, a hidden field posts `$value` (the label by default) while the chip is there. |
+| `checkbox($name, $value, $checked = false)` | off | A filter chip: a checkbox posting `$value` when checked. |
+| `labels($labels)` | English | Translates `remove` and `removed` (with `{label}`). |
+
+### Tooltip
+
+| Method | Default | Use |
+|---|---|---|
+| `text($text)` | **required** | The hint, said with the control. |
+| `trigger($trigger)` | | The control it describes: a component, `Html::raw()`, or a text (escaped, made focusable). |
+| `placement($placement)` | `top` | `top` or `bottom`; it flips when there is no room. |
+
+### Popover
+
+| Method | Default | Use |
+|---|---|---|
+| `button($text, $label = null)` | **required** | The button's text, and its name for screen readers when the text is a symbol. |
+| `variant($variant)` | `outline-secondary` | A Bootstrap button variant: a color, `outline-` and a color, or `link`. |
+| `title($title)` | none | A title at the top of the panel. |
+| `content($content)` | | The panel's content: a component or `Html::raw()`; a string is escaped. |
+| `align($align)` | `start` | Lines the panel up with the button's `start` or `end`. |
+
+### Progress
+
+| Method | Default | Use |
+|---|---|---|
+| `label($label, $visible = true)` | **required** | What progresses; `visible: false` for screen readers only. |
+| `value($value)` | indeterminate | 0 to `max()`; `null` for indeterminate. |
+| `max($max)` | `100` | The value when done: above 0. |
+| `showValue($show = true)` | off | Writes the percentage. |
+| `circle($circle = true)` | bar | A circle instead of a bar. |
+| `color($color)` | `primary` | `primary`, `secondary`, `success`, `danger`, `warning`, `info` or `dark`. |
+| `size($size)` | `md` | `sm`, `md` or `lg`. |
+| `url($url)`, `refresh($seconds)` | none, `1` | Follows an operation: see [Following an operation on the server](#following-an-operation-on-the-server). `$seconds` is 0.25 to 60. |
+| `stream($url)` | none | The same, through Server-Sent Events. |
+| `status($status)` | none | The first status line. |
+| `labels($labels)` | English | Translates `done`, `failed` and `lost`. |
+
+### Loader and Skeleton
+
+| Method | Default | Use |
+|---|---|---|
+| `Loader::label($label)` | `'Loading…'` | What is loading, said by screen readers. |
+| `Loader::showLabel($show = true)` | off | Writes the label next to the spinner. |
+| `Loader::size($size)` | `md` | `sm` or `md`. |
+| `Loader::grow($grow = true)` | ring | A growing dot instead of a turning ring. |
+| `Loader::color($color)` | `primary` | A Bootstrap color, `light` and `dark` included. |
+| `Skeleton::label($label)` | `'Loading…'` | What is loading, said by screen readers. |
+| `Skeleton::avatar()`, `heading()`, `image()` | off | The places of an avatar, a heading and a picture. |
+| `Skeleton::lines($lines)` | `3` | Lines of text: 0 to 20. |
+| `Skeleton::still($still = true)` | glows | Still shapes. |

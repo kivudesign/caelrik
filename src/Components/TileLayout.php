@@ -62,7 +62,11 @@ final class TileLayout extends Component
     }
 
     /**
-     * The grid's columns, 1 to 12 (3 by default). Small screens show one.
+     * The grid's columns on wide screens; small screens show one. A tile cannot span more:
+     * render() throws a LogicException.
+     *
+     * @param int $columns 1 to 12; 3 by default.
+     * @throws InvalidArgumentException When $columns is outside 1 to 12.
      */
     public function columns(int $columns): self
     {
@@ -75,8 +79,16 @@ final class TileLayout extends Component
     }
 
     /**
-     * A tile: its key (for ids and saved layouts), its title, its content (a component or
-     * Html::raw(); a string is escaped text), and how many columns and rows it spans.
+     * Adds a tile: a region named by its heading. A layout needs one at least: render() throws a
+     * LogicException without.
+     *
+     * @param string $key Names the tile in ids and saved layouts: letters, digits, - and _; unique.
+     * @param string $title Its heading.
+     * @param string|Stringable $content A component, or Html::raw(); a string is escaped text.
+     * @param int $cols The columns it spans: 1 (the default) to 12, at most columns().
+     * @param int $rows The rows it spans: 1 (the default) to 6.
+     * @throws InvalidArgumentException When $key is invalid or taken, $title is empty, or a span is
+     *     out of range.
      */
     public function tile(string $key, string $title, string|Stringable $content, int $cols = 1, int $rows = 1): self
     {
@@ -98,7 +110,10 @@ final class TileLayout extends Component
     }
 
     /**
-     * The tiles' headings, h2 (the default) to h6.
+     * The tiles' heading level.
+     *
+     * @param int $level 2 (the default) to 6: one below the heading above the layout.
+     * @throws InvalidArgumentException When $level is outside 2 to 6.
      */
     public function headingLevel(int $level): self
     {
@@ -110,6 +125,12 @@ final class TileLayout extends Component
         return $this;
     }
 
+    /**
+     * Lets the user move tiles: an Arrange button in each tile's header, with Move earlier and
+     * Move later, the arrow keys, or dragging it onto another tile.
+     *
+     * @param bool $reorderable True to allow it.
+     */
     public function reorderable(bool $reorderable = true): self
     {
         $this->reorderable = $reorderable;
@@ -117,6 +138,12 @@ final class TileLayout extends Component
         return $this;
     }
 
+    /**
+     * Lets the user resize tiles: Narrower, Wider, Shorter and Taller in the Arrange tools,
+     * Shift and the arrow keys, or dragging the tile's corner.
+     *
+     * @param bool $resizable True to allow it.
+     */
     public function resizable(bool $resizable = true): self
     {
         $this->resizable = $resizable;
@@ -127,6 +154,8 @@ final class TileLayout extends Component
     /**
      * Keeps the user's layout in the browser (localStorage), per layout id. To keep it on the
      * server, listen to the caelrik:change event.
+     *
+     * @param bool $remember True to keep it.
      */
     public function remember(bool $remember = true): self
     {
@@ -136,7 +165,12 @@ final class TileLayout extends Component
     }
 
     /**
-     * @param array<string, string> $labels
+     * Translates the Arrange tools and announcements: TileLayout::LABELS lists every key with its
+     * English text ({tile}, {position}, {count}, {cols}, {columns}, {rows} and {maxRows} are filled
+     * in).
+     *
+     * @param array<string, string> $labels Text by key.
+     * @throws InvalidArgumentException When a key is unknown.
      */
     public function labels(array $labels): self
     {

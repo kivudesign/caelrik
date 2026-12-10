@@ -58,6 +58,11 @@ final class Form extends Component
         return 'form';
     }
 
+    /**
+     * Where the form is sent.
+     *
+     * @param string $action The URL.
+     */
     public function action(string $action): self
     {
         $this->action = $action;
@@ -81,6 +86,12 @@ final class Form extends Component
         return $this;
     }
 
+    /**
+     * A hidden CSRF field.
+     *
+     * @param string $token The token: csrf_token() in Laravel, the token manager's in Symfony.
+     * @param string $field The field's name: '_token' by default.
+     */
     public function csrf(string $token, string $field = '_token'): self
     {
         $this->csrfToken = $token;

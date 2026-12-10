@@ -34,7 +34,10 @@ final class Toolbar extends Component
     }
 
     /**
-     * The toolbar's accessible name, e.g. 'Members' or 'Text formatting'. Required.
+     * The toolbar's accessible name ("Members", "Text formatting"). Required: render() throws a
+     * LogicException without it.
+     *
+     * @param string $label The name.
      */
     public function label(string $label): self
     {
@@ -44,8 +47,10 @@ final class Toolbar extends Component
     }
 
     /**
-     * Controls: components (Action, MenuButton, SplitButton...) or Html::raw() (a string is
-     * escaped text).
+     * Adds controls, after the others. The arrow keys move between them.
+     *
+     * @param string|Stringable ...$items Components (Action, MenuButton, SplitButton…), or
+     *     Html::raw(); a string is escaped text.
      */
     public function add(string|Stringable ...$items): self
     {
@@ -54,6 +59,9 @@ final class Toolbar extends Component
         return $this;
     }
 
+    /**
+     * A line between groups of controls.
+     */
     public function separator(): self
     {
         $this->items[] = null;

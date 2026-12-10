@@ -36,15 +36,15 @@ Or nested, each row's children under `children`:
 
 ## Options
 
-| Method | Use |
-|---|---|
-| `column($field, $title = null, $configure = null)` | A column; `$configure` receives a [Grid column](./grid#columns): `className()`, `width()`, `hidden()`. |
-| `caption($caption, $visuallyHidden = false)` | The table's caption, which names it. Always set one. |
-| `rows(iterable $rows, $id = 'id', $parent = 'parent_id')` | The rows, flat or nested. |
-| `expanded(...$ids)`, `expandAll()` | Rows open at first. |
-| `actions(Action ...$actions)` | [Actions](./actions) for each row, in a last column, including ones that open a form. A `DELETE` that succeeds removes the row and its descendants. |
-| `rowTitle($field)` | The field that names a row in its buttons ("Delete Design"); the first column by default. |
-| `labels([...])` | Translates `expandAll`, `collapseAll` and `actions`. |
+| Method | Default | Use |
+|---|---|---|
+| `column($field, $title = null, $configure = null)` | **one column at least** | A column; `$configure` receives a [Grid column](./grid#columns): `className()`, `width()`, `hidden()`. |
+| `caption($caption, $visuallyHidden = false)` | none | The table's caption, which names it. Always set one. |
+| `rows(iterable $rows, $id = 'id', $parent = 'parent_id')` | none | The rows, flat or nested. |
+| `expanded(...$ids)`, `expandAll()` | closed | Rows open at first. |
+| `actions(Action ...$actions)` | none | [Actions](./actions) for each row, in a last column, including ones that open a form. A `DELETE` that succeeds removes the row and its descendants. |
+| `rowTitle($field)` | the first column | The field that names a row in its buttons ("Delete Design"); the first column by default. |
+| `labels([...])` | English | Translates `expandAll`, `collapseAll` and `actions`. |
 
 ## Keyboard
 

@@ -12,5 +12,11 @@ namespace Caelrik\Ui\Data;
  */
 interface DataSourceInterface
 {
+    /**
+     * The rows of the page asked for, searched, filtered and sorted, with the counts. Implement
+     * it for your own storage; ArrayDataSource, and the Eloquent and Doctrine sources, do.
+     *
+     * @param DataRequest $request What the component asked for: page, size, sort, search, filters.
+     */
     public function fetch(DataRequest $request): DataResult;
 }

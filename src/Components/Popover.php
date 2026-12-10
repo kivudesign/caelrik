@@ -34,7 +34,10 @@ final class Popover extends Component
     }
 
     /**
-     * The button's text; $label names it for screen readers when the text is a symbol ("?").
+     * The button that opens the panel. Required: render() throws a LogicException without it.
+     *
+     * @param string $text Its text ("Details", or a symbol such as "?").
+     * @param string|null $label Its name for screen readers, when the text is a symbol ("Help").
      */
     public function button(string $text, ?string $label = null): self
     {
@@ -45,7 +48,11 @@ final class Popover extends Component
     }
 
     /**
-     * Bootstrap's button variant: outline-secondary (the default), primary, link...
+     * The button's Bootstrap variant.
+     *
+     * @param string $variant outline-secondary (the default), a color (primary, secondary, success,
+     *     danger, warning, info, light, dark), outline- and a color, or link.
+     * @throws InvalidArgumentException When $variant is another.
      */
     public function variant(string $variant): self
     {
@@ -58,6 +65,11 @@ final class Popover extends Component
         return $this;
     }
 
+    /**
+     * A title at the top of the panel.
+     *
+     * @param string|null $title The title; null for none.
+     */
     public function title(?string $title): self
     {
         $this->title = $title;
@@ -66,7 +78,9 @@ final class Popover extends Component
     }
 
     /**
-     * The panel's content: a component or Html::raw(); a string is escaped text.
+     * What the panel holds.
+     *
+     * @param string|Stringable $content A component, or Html::raw(); a string is escaped text.
      */
     public function content(string|Stringable $content): self
     {
@@ -76,7 +90,10 @@ final class Popover extends Component
     }
 
     /**
-     * Aligns the panel with the button's start (the default) or end.
+     * Which side of the button the panel lines up with.
+     *
+     * @param string $align start (the default) or end.
+     * @throws InvalidArgumentException When $align is another.
      */
     public function align(string $align): self
     {

@@ -106,7 +106,10 @@ final class OrgChart extends Component
     }
 
     /**
-     * Names the chart: its region and its top list.
+     * Names the chart: its region and its top list ("Company"). Required: render() throws a
+     * LogicException without it.
+     *
+     * @param string $label The chart's name.
      */
     public function label(string $label): self
     {
@@ -116,9 +119,20 @@ final class OrgChart extends Component
     }
 
     /**
-     * A person: their job title, the id of their manager, a picture and a link. With teamUrl(),
-     * teamSize is the number of people under someone whose team is not in the page yet: it is
-     * loaded when it is opened.
+     * A person. Each person reports to one manager ($parent), or to nobody at the top. A chart
+     * needs one person at least: render() throws a LogicException without, or when someone reports to
+     * an unknown person.
+     *
+     * @param string $id The person's id, unique in the chart: $parent names managers by it.
+     * @param string $name Their name, shown and said.
+     * @param string|null $title Their job title, under the name.
+     * @param string|null $parent Their manager's id; null for someone at the top.
+     * @param string|null $image A picture's URL (relative, http or https), in a round avatar; their
+     *     initials without one.
+     * @param string|null $url Makes their name a link: a relative, http or https URL.
+     * @param int|null $teamSize With teamUrl(): how many people are under them when their team is
+     *     not in the page yet; it is loaded when it is opened.
+     * @throws InvalidArgumentException When $id is taken, $name is empty, or $teamSize is below 0.
      */
     public function node(
         string $id,
@@ -151,9 +165,20 @@ final class OrgChart extends Component
     }
 
     /**
-     * People from rows (arrays, or objects with public properties), such as database rows.
+     * People from rows (arrays, or objects with public properties), such as database rows. Each
+     * argument names the row's field; empty fields count as none.
      *
-     * @param iterable<array<string, mixed>|object> $rows
+     * @param iterable<array<string, mixed>|object> $rows The rows.
+     * @param string $id The field holding the person's id ('id').
+     * @param string $parent The field holding their manager's id ('parent_id'): empty or null at
+     *     the top.
+     * @param string $name The field holding their name ('name').
+     * @param string $title The field holding their job title ('title').
+     * @param string|null $image The field holding a picture's URL; null (the default) for none.
+     * @param string|null $url The field holding a link; null (the default) for none.
+     * @param string|null $teamSize The field holding the size of a team not in the page (see
+     *     node()); null (the default) for none.
+     * @throws InvalidArgumentException As node() does.
      */
     public function fromRows(
         iterable $rows,
@@ -190,7 +215,10 @@ final class OrgChart extends Component
     }
 
     /**
-     * A button on each manager shows or hides their team (needs JavaScript).
+     * A button on each manager shows or hides their team. Needs JavaScript: without it, every
+     * team shows.
+     *
+     * @param bool $collapsible True to add the buttons.
      */
     public function collapsible(bool $collapsible = true): self
     {
@@ -200,7 +228,11 @@ final class OrgChart extends Component
     }
 
     /**
-     * How many levels are open at first (1: the top people only); all by default.
+     * How many levels are open at first. Makes sense with collapsible(), controls() or
+     * teamUrl().
+     *
+     * @param int|null $levels 1 (the top people only) or more; null (the default) opens all.
+     * @throws InvalidArgumentException When $levels is below 1.
      */
     public function expandLevels(?int $levels): self
     {
@@ -214,8 +246,10 @@ final class OrgChart extends Component
     }
 
     /**
-     * A field that finds people by name or job title (needs JavaScript): it highlights them,
-     * opens their teams, and Enter goes from one to the next. It finds the people in the page.
+     * A field that finds people in the page by name or job title: it highlights them, opens
+     * their teams, and Enter goes from one to the next. Needs JavaScript.
+     *
+     * @param bool $search True to add the field.
      */
     public function search(bool $search = true): self
     {
@@ -226,7 +260,9 @@ final class OrgChart extends Component
 
     /**
      * Buttons that show or hide every team, and on each manager a button that shows only their
-     * team, with a path back to everyone (needs JavaScript; makes the chart collapsible).
+     * team, with a path back to everyone. Needs JavaScript; makes the chart collapsible.
+     *
+     * @param bool $controls True to add them.
      */
     public function controls(bool $controls = true): self
     {
@@ -237,8 +273,11 @@ final class OrgChart extends Component
     }
 
     /**
-     * Choosing a person (a click, or their name's button) sends caelrik:select from the chart,
-     * with {id, name, title}. A person with a url keeps their link.
+     * Lets the user choose people: a click, or their name's button, sends a caelrik:select
+     * event from the chart, with {id, name, title} in its detail. A person with a url keeps their
+     * link.
+     *
+     * @param bool $selectable True to make people selectable.
      */
     public function selectable(bool $selectable = true): self
     {
@@ -248,9 +287,13 @@ final class OrgChart extends Component
     }
 
     /**
-     * Loads a team the first time it is opened: {id} is the manager's id. The endpoint answers
-     * the team as an org chart with the same id, made with team($id). Without JavaScript the
-     * button is a link to the same address. Makes the chart collapsible.
+     * Loads a team the first time it is opened, for large organizations: give the people under
+     * a manager with node(teamSize:) instead of the people themselves. The endpoint answers the team
+     * as an org chart with the same id, made with team(). Without JavaScript, the button is a link to
+     * the same address. Makes the chart collapsible.
+     *
+     * @param string|null $url Where a team is loaded from; {id} is replaced by the manager's id:
+     *     '/people/{id}/team'. Null removes it.
      */
     public function teamUrl(?string $url): self
     {
@@ -261,8 +304,11 @@ final class OrgChart extends Component
     }
 
     /**
-     * This chart is the team of one person, as teamUrl()'s endpoint answers it: the people who
-     * report to them are at the top. Their name is the manager the Change forms show.
+     * Makes this chart the team of one person, as teamUrl()'s endpoint answers it: the people who
+     * report to them are at the top.
+     *
+     * @param string|null $managerId The manager's id; null for a whole chart.
+     * @param string|null $managerName Their name, shown as the manager in Change forms.
      */
     public function team(?string $managerId, ?string $managerName = null): self
     {
@@ -274,8 +320,10 @@ final class OrgChart extends Component
 
     /**
      * Adds an "Add a person" button, whose form is sent to this URL: a form-encoded POST with
-     * `name`, `title` and `parent` (the manager's id, empty for the top), and the CSRF token.
-     * Read it with newPerson() and give the person an id.
+     * `name`, `title`, `parent` (the manager's id, empty for the top) and the CSRF token. Read it
+     * with newPerson(), then give the person an id.
+     *
+     * @param string|null $url Where a new person is sent; null removes the button.
      */
     public function createUrl(?string $url): self
     {
@@ -285,10 +333,14 @@ final class OrgChart extends Component
     }
 
     /**
-     * Makes people changeable, and where a change is sent, e.g. '/people/{id}' ({id} is the
-     * person's id): a form-encoded POST with `name`, `title`, `parent`, `_method` and the CSRF
-     * token. Read it with personChange(); a new parent moves the person, with their team. Each
-     * person gets a Change button (a pencil) and its form.
+     * Makes people changeable: each person gets a Change button (a pencil) and its form, sent as
+     * a form-encoded POST with `name`, `title`, `parent`, `_method` and the CSRF token. Read it with
+     * personChange(); a new parent moves the person, with their team.
+     *
+     * @param string|null $url Where a change is sent; {id} is replaced by the person's id:
+     *     '/people/{id}'. Null makes people read-only.
+     * @param string $method PATCH (the default), PUT or POST, sent in `_method`.
+     * @throws InvalidArgumentException When $method is another.
      */
     public function updateUrl(?string $url, string $method = 'PATCH'): self
     {
@@ -303,9 +355,13 @@ final class OrgChart extends Component
     }
 
     /**
-     * Adds a Remove button to each person's Change form, sent to this URL ({id} is the person's
-     * id) after a confirmation, with `_method` and the CSRF token. Remove the person; the people
-     * who reported to them report to their manager. Needs updateUrl().
+     * Adds a Remove button to each person's Change form. After a confirmation, it is sent to this
+     * URL with `_method` and the CSRF token: remove the person; the people who reported to them then
+     * report to their manager. render() throws a LogicException without updateUrl().
+     *
+     * @param string|null $url Where a removal is sent; {id} is replaced by the person's id.
+     * @param string $method DELETE (the default) or POST.
+     * @throws InvalidArgumentException When $method is another.
      */
     public function deleteUrl(?string $url, string $method = 'DELETE'): self
     {
@@ -320,7 +376,12 @@ final class OrgChart extends Component
     }
 
     /**
-     * The CSRF token: a hidden field of every form, and a header of the requests the script sends.
+     * Adds a CSRF token to the forms (a hidden field) and to the requests the script sends (a
+     * header).
+     *
+     * @param string $token The token: csrf_token() in Laravel, the token manager's in Symfony.
+     * @param string $field The hidden field's name: '_token' by default.
+     * @param string $header The request header's name: 'X-CSRF-TOKEN' by default.
      */
     public function csrf(string $token, string $field = '_token', string $header = 'X-CSRF-TOKEN'): self
     {
@@ -419,7 +480,12 @@ final class OrgChart extends Component
     }
 
     /**
-     * @param array<string, string> $labels
+     * Translates the chart's texts: teams ('team', 'teamOne'), search ('find', 'found'…), the
+     * controls, the forms and their messages. OrgChart::LABELS lists every key with its English text;
+     * {name}, {count} and {index} are filled in.
+     *
+     * @param array<string, string> $labels Text by key.
+     * @throws InvalidArgumentException When a key is unknown.
      */
     public function labels(array $labels): self
     {

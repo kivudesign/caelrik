@@ -28,6 +28,11 @@ final class Loader extends Component
         return 'loader';
     }
 
+    /**
+     * What is loading, said by screen readers: "Loading…" by default.
+     *
+     * @param string $label The text ("Loading the orders…").
+     */
     public function label(string $label): self
     {
         $this->label = $label;
@@ -36,7 +41,9 @@ final class Loader extends Component
     }
 
     /**
-     * Shows the label next to the spinner; otherwise only screen readers read it.
+     * Writes the label next to the spinner; otherwise only screen readers read it.
+     *
+     * @param bool $show True to write it.
      */
     public function showLabel(bool $show = true): self
     {
@@ -45,6 +52,12 @@ final class Loader extends Component
         return $this;
     }
 
+    /**
+     * The spinner's size.
+     *
+     * @param string $size sm (small, for a button or a line of text) or md (the default).
+     * @throws InvalidArgumentException When $size is another.
+     */
     public function size(string $size): self
     {
         if (!in_array($size, ['sm', 'md'], true)) {
@@ -57,6 +70,8 @@ final class Loader extends Component
 
     /**
      * A growing dot instead of a turning ring.
+     *
+     * @param bool $grow True for a dot.
      */
     public function grow(bool $grow = true): self
     {
@@ -65,6 +80,13 @@ final class Loader extends Component
         return $this;
     }
 
+    /**
+     * The spinner's color.
+     *
+     * @param string $color primary (the default), secondary, success, danger, warning, info, light or
+     *     dark.
+     * @throws InvalidArgumentException When $color is unknown.
+     */
     public function color(string $color): self
     {
         if (!in_array($color, Badge::COLORS, true)) {

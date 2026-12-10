@@ -35,6 +35,12 @@ final class SplitButton extends Component
         return 'splitbutton';
     }
 
+    /**
+     * The main action: the button's own click. Required, with items: render() throws a
+     * LogicException otherwise. The other actions are in the menu of the arrow beside it.
+     *
+     * @param Action $action The action.
+     */
     public function main(Action $action): self
     {
         $this->main = $action;
@@ -44,6 +50,11 @@ final class SplitButton extends Component
 
     /**
      * The arrow's color: the main action's, if you set its variant.
+     *
+     * @param string $variant secondary (the default), primary, success, danger, warning, info, light
+     *     or dark.
+     * @param bool $solid True: a filled button.
+     * @throws InvalidArgumentException When $variant is unknown.
      */
     public function variant(string $variant, bool $solid = false): self
     {
@@ -57,7 +68,10 @@ final class SplitButton extends Component
     }
 
     /**
-     * @param array<string, string> $labels
+     * Translates the arrow's name.
+     *
+     * @param array<string, string> $labels 'more': "More options" by default.
+     * @throws InvalidArgumentException When a key is unknown.
      */
     public function labels(array $labels): self
     {

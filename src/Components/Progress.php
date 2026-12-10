@@ -54,6 +54,13 @@ final class Progress extends Component
         return 'progress';
     }
 
+    /**
+     * What progresses ("Members report"): it names the progress bar. Required: render() throws a
+     * LogicException without it.
+     *
+     * @param string $label The name.
+     * @param bool $visible True (the default): written above it. False: for screen readers only.
+     */
     public function label(string $label, bool $visible = true): self
     {
         $this->label = $label;
@@ -63,7 +70,10 @@ final class Progress extends Component
     }
 
     /**
-     * The value, from 0 to max; null for an indeterminate progress.
+     * How far it is.
+     *
+     * @param int|float|null $value 0 to max(); null (the default) for an indeterminate progress:
+     *     something is going on, how far is not known.
      */
     public function value(int|float|null $value): self
     {
@@ -72,6 +82,12 @@ final class Progress extends Component
         return $this;
     }
 
+    /**
+     * The value when it is done: 100 by default.
+     *
+     * @param int|float $max Above 0.
+     * @throws InvalidArgumentException When $max is not above 0.
+     */
     public function max(int|float $max): self
     {
         if ($max <= 0) {
@@ -83,7 +99,9 @@ final class Progress extends Component
     }
 
     /**
-     * Shows the percentage.
+     * Writes the percentage next to the bar, or in the circle.
+     *
+     * @param bool $show True to write it; false (the default) not to.
      */
     public function showValue(bool $show = true): self
     {
@@ -92,6 +110,11 @@ final class Progress extends Component
         return $this;
     }
 
+    /**
+     * A circle instead of a bar.
+     *
+     * @param bool $circle True for a circle.
+     */
     public function circle(bool $circle = true): self
     {
         $this->circle = $circle;
@@ -99,6 +122,12 @@ final class Progress extends Component
         return $this;
     }
 
+    /**
+     * The progress's color.
+     *
+     * @param string $color primary (the default), secondary, success, danger, warning, info or dark.
+     * @throws InvalidArgumentException When $color is unknown.
+     */
     public function color(string $color): self
     {
         if (!in_array($color, Color::NAMES, true)) {
@@ -110,7 +139,10 @@ final class Progress extends Component
     }
 
     /**
-     * sm, md or lg: the bar's thickness, the circle's diameter.
+     * The bar's thickness, or the circle's diameter.
+     *
+     * @param string $size sm, md (the default) or lg.
+     * @throws InvalidArgumentException When $size is unknown.
      */
     public function size(string $size): self
     {
@@ -123,8 +155,12 @@ final class Progress extends Component
     }
 
     /**
-     * Follows an operation: this endpoint answers its progress as JSON, asked again every
-     * refresh() seconds until its state is "done" or "failed".
+     * Follows an operation on the server: this endpoint answers its progress as JSON, {"value": 3,
+     * "max": 12, "status": "Page 4 of 12", "state": "running"} (every key optional), and is asked
+     * again every refresh() seconds until the state is "done" or "failed". Not while the page is
+     * hidden.
+     *
+     * @param string $url The endpoint's URL, asked with GET.
      */
     public function url(string $url): self
     {
@@ -134,7 +170,10 @@ final class Progress extends Component
     }
 
     /**
-     * How often url() is asked, from 0.25 to 60 seconds (1 by default).
+     * How often url() is asked.
+     *
+     * @param int|float $seconds 0.25 to 60; 1 by default.
+     * @throws InvalidArgumentException When $seconds is outside 0.25 to 60.
      */
     public function refresh(int|float $seconds): self
     {
@@ -149,6 +188,8 @@ final class Progress extends Component
     /**
      * Follows an operation through Server-Sent Events: each message's data is the same JSON as
      * url()'s answer. The connection is closed once the state is "done" or "failed".
+     *
+     * @param string $url The event stream's URL.
      */
     public function stream(string $url): self
     {
@@ -158,8 +199,10 @@ final class Progress extends Component
     }
 
     /**
-     * The status line under the progress: what is going on ("Page 4 of 12"). It is a status
-     * region: screen readers say each new status, not each new value.
+     * The first status line, under the progress: what is going on ("Waiting for a worker."). It
+     * is a status region: screen readers say each new status, not each new value.
+     *
+     * @param string $status The text.
      */
     public function status(string $status): self
     {
@@ -169,10 +212,11 @@ final class Progress extends Component
     }
 
     /**
-     * The status texts that are not the server's: done, failed (when the answer has no status)
-     * and lost (when the endpoint does not answer).
+     * The status texts that are not the server's.
      *
-     * @param array<string, string> $labels
+     * @param array<string, string> $labels 'done' ("Done") and 'failed' ("Failed"), said when the
+     *     answer has no status; 'lost', said when the endpoint does not answer three times in a row.
+     * @throws InvalidArgumentException When a key is unknown.
      */
     public function labels(array $labels): self
     {

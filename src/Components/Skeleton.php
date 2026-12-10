@@ -32,6 +32,12 @@ final class Skeleton extends Component
         return 'skeleton';
     }
 
+    /**
+     * What is loading, said by screen readers: "Loading…" by default. The shapes are hidden from
+     * them.
+     *
+     * @param string $label The text.
+     */
     public function label(string $label): self
     {
         $this->label = $label;
@@ -39,6 +45,11 @@ final class Skeleton extends Component
         return $this;
     }
 
+    /**
+     * A round avatar's place, before the text.
+     *
+     * @param bool $avatar True to draw it.
+     */
     public function avatar(bool $avatar = true): self
     {
         $this->avatar = $avatar;
@@ -46,6 +57,11 @@ final class Skeleton extends Component
         return $this;
     }
 
+    /**
+     * A heading's place, above the lines.
+     *
+     * @param bool $heading True to draw it.
+     */
     public function heading(bool $heading = true): self
     {
         $this->heading = $heading;
@@ -55,6 +71,8 @@ final class Skeleton extends Component
 
     /**
      * A picture's place, above the text.
+     *
+     * @param bool $image True to draw it.
      */
     public function image(bool $image = true): self
     {
@@ -63,6 +81,12 @@ final class Skeleton extends Component
         return $this;
     }
 
+    /**
+     * How many lines of text; their widths vary, like text.
+     *
+     * @param int $lines 0 to 20; 3 by default.
+     * @throws InvalidArgumentException When $lines is outside 0 to 20.
+     */
     public function lines(int $lines): self
     {
         if ($lines < 0 || $lines > 20) {
@@ -74,7 +98,9 @@ final class Skeleton extends Component
     }
 
     /**
-     * Still shapes, without the glow.
+     * Still shapes, without the glow. The glow also stops when the user asked for less motion.
+     *
+     * @param bool $still True for still shapes.
      */
     public function still(bool $still = true): self
     {

@@ -68,25 +68,25 @@ echo json_encode($list->respond(new EloquentDataSource(Article::query()), $reque
 
 ## Options
 
-| Method | Use |
-|---|---|
-| `label($label)` | The list's accessible name, e.g. 'Articles'. It also names the pager ("Pages of Articles"). |
-| `title($field)` | The field that titles each item, as a heading. It also names the item's actions ("Delete Notes on the Engine"). Required. |
-| `link('/articles/{id}')` | Makes the title a link; `{field}` takes the row's value, URL-encoded. |
-| `description($field)` | A paragraph under the title. |
-| `meta($field, ...)` | Short texts under it, e.g. the author and the date. |
-| `image($field, $altField = null)` | A picture from a URL field: relative, `http` or `https` only. Without `$altField`, it is decorative. See [Pictures](#pictures). |
-| `icon($icon, $field = null, $color = 'primary', $colorField = null)` | An icon where an item has no picture: the same for every item, or named by a field; its color too. See [Icons](#icons). |
-| `headingLevel(3)` | The titles' heading level, 2 to 6: one below the heading above the list. |
-| `layout('list')`, `layout('cards', 3)` | One item per line, or cards: one column on phones, two on small screens, `$columns` on large ones. |
-| `rows(iterable $rows)` | Client-side items. |
-| `url($url)` | Server-side mode. |
-| `pageSize(10)` | Items per page. |
-| `searchable()` | A search box over the titles, descriptions and meta texts. |
-| `sorts(['-published' => 'Newest first', 'title' => 'Title'])` | The orders to choose from, the first by default; `-` sorts descending. |
-| `actions(Action ...$actions)` | [Actions](./actions) for each item, including ones that open a form. |
-| `emptyState($title, $description = null, $action = null)` | What the list shows without items. |
-| `labels([...])` | Translates `search`, `sort`, `pages` (with `{label}`), `previous`, `next`, `page` (with `{page}`), `showing` (with `{from}`, `{to}`, `{total}`), `empty`, `noMatches`, `reset`, `loading` and `failed`. |
+| Method | Default | Use |
+|---|---|---|
+| `label($label)` | none | The list's accessible name, e.g. 'Articles'. It also names the pager ("Pages of Articles"). |
+| `title($field)` | **required** | The field that titles each item, as a heading. It also names the item's actions ("Delete Notes on the Engine"). Required. |
+| `link('/articles/{id}')` | none | Makes the title a link; `{field}` takes the row's value, URL-encoded. |
+| `description($field)` | none | A paragraph under the title. |
+| `meta($field, ...)` | none | Short texts under it, e.g. the author and the date. |
+| `image($field, $altField = null)` | none | A picture from a URL field: relative, `http` or `https` only. Without `$altField`, it is decorative. See [Pictures](#pictures). |
+| `icon($icon, $field = null, $color = 'primary', $colorField = null)` | none | An icon where an item has no picture: the same for every item, or named by a field; its color too. See [Icons](#icons). |
+| `headingLevel(3)` | `3` | The titles' heading level, 2 to 6: one below the heading above the list. |
+| `layout('list')`, `layout('cards', 3)` | `list` | One item per line, or cards: one column on phones, two on small screens, `$columns` on large ones. |
+| `rows(iterable $rows)` | none | Client-side items. |
+| `url($url)` | none | Server-side mode. |
+| `pageSize(10)` | `10` | Items per page. |
+| `searchable()` | off | A search box over the titles, descriptions and meta texts. |
+| `sorts(['-published' => 'Newest first', 'title' => 'Title'])` | none | The orders to choose from, the first by default; `-` sorts descending. |
+| `actions(Action ...$actions)` | none | [Actions](./actions) for each item, including ones that open a form. |
+| `emptyState($title, $description = null, $action = null)` | "No items to show" | What the list shows without items. |
+| `labels([...])` | English | Translates `search`, `sort`, `pages` (with `{label}`), `previous`, `next`, `page` (with `{page}`), `showing` (with `{from}`, `{to}`, `{total}`), `empty`, `noMatches`, `reset`, `loading` and `failed`. |
 
 ## Accessibility
 

@@ -46,7 +46,11 @@ final class Sparkline extends Component
     }
 
     /**
-     * What the values are ("Revenue"): the start of the image's name.
+     * What the values are ("Revenue"): the start of the sparkline's name, which screen readers
+     * say ("Revenue, last 7 values: from 8 to 16, lowest 8, highest 16."). Required, unless
+     * decorative(): render() throws a LogicException without either.
+     *
+     * @param string $label The name of the values.
      */
     public function label(string $label): self
     {
@@ -56,7 +60,10 @@ final class Sparkline extends Component
     }
 
     /**
-     * @param list<int|float> $values two or more numbers, oldest first
+     * The values, oldest first: one point or bar each.
+     *
+     * @param list<int|float> $values Two or more numbers (ints or floats: strings are refused).
+     * @throws InvalidArgumentException With fewer than two values, or a value that is not a number.
      */
     public function values(array $values): self
     {
@@ -66,7 +73,11 @@ final class Sparkline extends Component
     }
 
     /**
-     * line (default), area (a line over a tinted area) or bar.
+     * How the values are drawn.
+     *
+     * @param string $type line (the default), area (a line over a tinted area) or bar (bars from
+     *     zero; negative values are outlined bars below the zero line).
+     * @throws InvalidArgumentException When $type is unknown.
      */
     public function type(string $type): self
     {
@@ -79,7 +90,10 @@ final class Sparkline extends Component
     }
 
     /**
-     * sm, md (default) or lg; it scales with the text around it.
+     * The sparkline's size. It scales with the font size of the text around it.
+     *
+     * @param string $size sm, md (the default) or lg.
+     * @throws InvalidArgumentException When $size is unknown.
      */
     public function size(string $size): self
     {
@@ -92,7 +106,10 @@ final class Sparkline extends Component
     }
 
     /**
-     * Bootstrap's colors, kept at 3:1 against the page: primary by default.
+     * The line's or the bars' color.
+     *
+     * @param string $color primary (the default), secondary, success, danger, warning, info or dark.
+     * @throws InvalidArgumentException When $color is unknown.
      */
     public function color(string $color): self
     {
@@ -105,7 +122,9 @@ final class Sparkline extends Component
     }
 
     /**
-     * A dot on the last value (line and area).
+     * A dot on the last value, on line and area sparklines: the latest figure stands out.
+     *
+     * @param bool $mark True to draw it, false not to (the default).
      */
     public function markLast(bool $mark = true): self
     {
@@ -115,7 +134,10 @@ final class Sparkline extends Component
     }
 
     /**
-     * Hidden from screen readers, when the values are written next to it.
+     * Hides the sparkline from screen readers, when the values are written next to it (a
+     * table with the numbers, a stat's value). It then needs no label().
+     *
+     * @param bool $decorative True to hide it, false (the default) for an image named by its values.
      */
     public function decorative(bool $decorative = true): self
     {
@@ -125,7 +147,12 @@ final class Sparkline extends Component
     }
 
     /**
-     * @param array<string, string> $labels
+     * Translates the sparkline's name.
+     *
+     * @param array<string, string> $labels Text by key. 'name': the name screen readers say, with
+     *     {label}, {count}, {first}, {last}, {min} and {max} ("{label}, last {count} values: from
+     *     {first} to {last}, lowest {min}, highest {max}." by default).
+     * @throws InvalidArgumentException When a key is unknown.
      */
     public function labels(array $labels): self
     {
@@ -173,9 +200,12 @@ final class Sparkline extends Component
     }
 
     /**
-     * The name of a sparkline: the template with {label}, {count}, {first}, {last}, {min}, {max}.
+     * The name of a sparkline: the template with {label}, {count}, {first}, {last}, {min} and
+     * {max} filled in, the numbers written with up to 2 decimals. Stat uses it for its own sparkline.
      *
-     * @param list<float> $values
+     * @param string $template The name's template (see labels()).
+     * @param string $label What the values are.
+     * @param list<float> $values The values, oldest first.
      */
     public static function describe(string $template, string $label, array $values): string
     {
@@ -190,7 +220,10 @@ final class Sparkline extends Component
     }
 
     /**
-     * @param array<mixed> $values
+     * Checks values for a sparkline and returns them as floats.
+     *
+     * @param array<mixed> $values The values to check.
+     * @throws InvalidArgumentException With fewer than two values, or a value that is not a number.
      *
      * @return list<float>
      */

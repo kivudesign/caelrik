@@ -100,6 +100,11 @@ final class TaskBoard extends Component
         return 'taskboard';
     }
 
+    /**
+     * The board's accessible name: it is a region named "Sprint 12", for example.
+     *
+     * @param string $label The board's name.
+     */
     public function label(string $label): self
     {
         $this->label = $label;
@@ -108,11 +113,14 @@ final class TaskBoard extends Component
     }
 
     /**
-     * The columns, in order: key => label, or key => ['label' => ..., 'limit' => 3]. A limit
-     * stops cards from being dropped into a full column in the browser; check it on the
-     * server too.
+     * The columns, in order. A limit stops cards from being dropped into a full column in the
+     * browser; check it on the server too (newCard() and your move endpoint). Without
+     * columnUrl(), a board needs one column at least: render() throws a LogicException without.
      *
-     * @param array<string|int, string|array{label: string, limit?: int|null}> $columns
+     * @param array<string|int, string|array{label: string, limit?: int|null}> $columns Key =>
+     *     label (['todo' => 'To do', 'done' => 'Done']), or key => ['label' => 'Doing', 'limit' =>
+     *     3]. A key is letters, digits, - and _: it is what a card's column field holds.
+     * @throws InvalidArgumentException When a key is invalid, or a limit is not a number above 0.
      */
     public function columns(array $columns): self
     {
@@ -137,10 +145,14 @@ final class TaskBoard extends Component
     }
 
     /**
-     * The cards, in order within each column. `$column` is the field that holds a card's
-     * column key; cards whose column is not on the board are left out.
+     * The cards, from rows (arrays), in order within each column. Cards whose column is not on
+     * the board are left out.
      *
-     * @param iterable<array<string, mixed>> $rows
+     * @param iterable<array<string, mixed>> $rows The rows: a database result as arrays.
+     * @param string $id The field holding a card's id ('id'), sent with its moves.
+     * @param string $column The field holding its column's key ('status').
+     * @param string $title The field holding its title ('title').
+     * @throws InvalidArgumentException When a field name is invalid.
      */
     public function cards(iterable $rows, string $id = 'id', string $column = 'status', string $title = 'title'): self
     {
@@ -158,6 +170,12 @@ final class TaskBoard extends Component
         return $this;
     }
 
+    /**
+     * A paragraph under each card's title, from this field; null for none.
+     *
+     * @param string|null $field The field ('summary'); 'a.b' reads a nested field.
+     * @throws InvalidArgumentException When the field name is invalid.
+     */
     public function description(?string $field): self
     {
         $this->descriptionField = $field === null ? null : self::field($field);
@@ -165,6 +183,13 @@ final class TaskBoard extends Component
         return $this;
     }
 
+    /**
+     * Short texts under each card's title and description, one per field ('assignee',
+     * 'due'); empty values are left out.
+     *
+     * @param string ...$fields The fields.
+     * @throws InvalidArgumentException When a field name is invalid.
+     */
     public function meta(string ...$fields): self
     {
         $this->metaFields = array_map(self::field(...), array_values($fields));
@@ -173,7 +198,10 @@ final class TaskBoard extends Component
     }
 
     /**
-     * Makes a card's title a link: `{field}` takes the card's value, URL-encoded.
+     * Makes each card's title a link.
+     *
+     * @param string|null $template The URL, where {field} takes the card's value, URL-encoded:
+     *     '/tasks/{id}'. Null for no link.
      */
     public function link(?string $template): self
     {
@@ -183,9 +211,14 @@ final class TaskBoard extends Component
     }
 
     /**
-     * Where a move is sent, e.g. '/tasks/{id}/move': a form-encoded POST with `column`,
-     * `position` (from 0; left out without JavaScript), `_method` and the CSRF token. Read it
-     * with cardMove(); answer a refused move with a 422 and InvalidCardMove::toArray().
+     * Where a move is sent: a form-encoded POST with `column`, `position` (from 0; left out
+     * without JavaScript), `_method` and the CSRF token. Read it with cardMove(); answer a refused
+     * move with a 422 and InvalidCardMove::toArray(): the card goes back. Without it, cards cannot
+     * be moved.
+     *
+     * @param string $url The endpoint, where {id} is the card's id: '/tasks/{id}/move'.
+     * @param string $method PATCH (the default), PUT or POST, sent in `_method`.
+     * @throws InvalidArgumentException When $method is another.
      */
     public function moveUrl(string $url, string $method = 'PATCH'): self
     {
@@ -200,9 +233,12 @@ final class TaskBoard extends Component
     }
 
     /**
-     * Each column gets an Add a card button, whose form posts here: `title`, `column`,
-     * `description` (with description()) and the CSRF token. Read it with newCard(); answer a
-     * refused card with a 422 and InvalidBoardChange::toArray().
+     * Gives each column an Add a card button, whose form posts here: `title`, `column`,
+     * `description` (with description()) and the CSRF token. Read it with newCard(), save the card
+     * and redirect back to the board's page (303), or answer with the page; refuse it with a 422
+     * and InvalidBoardChange::toArray(). With JavaScript, the board is drawn from that page.
+     *
+     * @param string|null $url The endpoint; null removes the buttons.
      */
     public function createUrl(?string $url): self
     {
@@ -212,8 +248,11 @@ final class TaskBoard extends Component
     }
 
     /**
-     * The board gets an Add a column button, whose form posts here: `name`, `limit` (empty for
-     * none) and the CSRF token. Read it with newColumn().
+     * Gives the board an Add a column button, whose form posts here: `name`, `limit` (empty for
+     * none) and the CSRF token. Read it with newColumn(), save the column and redirect back to
+     * the board's page (303), as for createUrl(). A board with it may start with no columns.
+     *
+     * @param string|null $url The endpoint; null removes the button.
      */
     public function columnUrl(?string $url): self
     {
@@ -222,6 +261,14 @@ final class TaskBoard extends Component
         return $this;
     }
 
+    /**
+     * Adds a CSRF token to the forms (a hidden field) and to the requests the script sends (a
+     * header).
+     *
+     * @param string $token The token: csrf_token() in Laravel, the token manager's in Symfony.
+     * @param string $field The hidden field's name: '_token' by default.
+     * @param string $header The request header's name: 'X-CSRF-TOKEN' by default.
+     */
     public function csrf(string $token, string $field = '_token', string $header = 'X-CSRF-TOKEN'): self
     {
         $this->csrfToken = $token;
@@ -232,7 +279,10 @@ final class TaskBoard extends Component
     }
 
     /**
-     * The columns' heading level, 2 to 5; the cards' titles are one level below.
+     * The columns' heading level; the cards' titles are one level below.
+     *
+     * @param int $level 2 (the default) to 5: one below the heading above the board.
+     * @throws InvalidArgumentException When $level is outside 2 to 5.
      */
     public function headingLevel(int $level): self
     {
@@ -245,7 +295,12 @@ final class TaskBoard extends Component
     }
 
     /**
-     * @param array<string, string> $labels
+     * Translates the board's texts: TaskBoard::LABELS lists every key with its English text
+     * ('move', 'moveTo' with {card}, the keyboard help and announcements, the forms and their
+     * messages).
+     *
+     * @param array<string, string> $labels Text by key.
+     * @throws InvalidArgumentException When a key is unknown.
      */
     public function labels(array $labels): self
     {

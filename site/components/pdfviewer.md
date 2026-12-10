@@ -25,6 +25,21 @@ PdfViewer::make('report')
 
 The viewer fires `caelrik:pdf-loaded` (with the number of pages) and `caelrik:pdf-error`. PDF.js and its worker (1.3 MB) are loaded only by pages that have a viewer. Under a Content Security Policy, allow `worker-src 'self' blob:` (and `blob:` alone when the bundle comes from a CDN, since a worker cannot load from another origin).
 
+## Methods
+
+| Method | Default | Use |
+|---|---|---|
+| `PdfViewer::make($id)` | an id of its own | The element's `id`. |
+| `url($url)` | **required** | The PDF: a relative, `http` or `https` URL, on the page's origin or served with CORS. |
+| `label($label)` | **required** | The document's title, which names the viewer and its pages. |
+| `page($page)` | `1` | The page shown first; past the last page, the last. |
+| `zoom($zoom)` | `'fit'` | `'fit'` (the viewer's width) or a percentage: 50, 75, 100, 125, 150, 200, 300. |
+| `size($size)` | `md` | The height: `sm` (24rem), `md` (40rem) or `lg` (60rem), never more than the screen. |
+| `download($download = true)` | shown | The link to download the PDF; `download(false)` hides it. |
+| `labels($labels)` | English | Translates `toolbar`, `previous`, `next`, `page`, `of` (`{total}`), `zoomOut`, `zoomIn`, `zoom`, `fit`, `pages` (`{label}`), `pageName` (`{page}`, `{total}`), `download`, `loading`, `error`, `noscript`. |
+
+A viewer without a URL or a label throws a `LogicException` when it renders.
+
 ## Accessibility
 
 - **The text of every page is in the page**: a transparent text layer over each drawn page, which screen readers read, the browser's search (Ctrl+F) finds, and the mouse selects. The drawings are hidden from assistive technology.

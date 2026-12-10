@@ -8,16 +8,16 @@ Bootstrap forms with client-side validation ([Parsley.js](https://parsleyjs.org/
 
 ## The form
 
-| Method | Use |
-|---|---|
-| `action($url)`, `method('POST')` | `PUT`, `PATCH` and `DELETE` are sent as `POST` with a `_method` field (the Laravel and Symfony convention). |
-| `csrf($token, $field = '_token')` | A hidden CSRF field. |
-| `add(Field ...$fields)` | The fields, in order. |
-| `errors([...])` | Server-side errors: `field => message` or `field => [messages]`; `address.city` matches `address[city]`, and an error on one item of an array field (`tags.1`) shows under the field. |
-| `values($_POST)` | Old input after a failed submit (passwords are never refilled). |
-| `errorSummary($enabled = true, $title = 'There is a problem')` | Lists every error at the top with a link to each field, and moves focus to it after a failed submit. |
-| `floatingLabels()` | Bootstrap floating labels. |
-| `submit($label)` | The submit button's label; `null` renders none (e.g. a form whose button is in a modal footer). |
+| Method | Default | Use |
+|---|---|---|
+| `action($url)`, `method('POST')` | the page, `POST` | `PUT`, `PATCH` and `DELETE` are sent as `POST` with a `_method` field (the Laravel and Symfony convention). |
+| `csrf($token, $field = '_token')` | none | A hidden CSRF field. |
+| `add(Field ...$fields)` |  | The fields, in order. |
+| `errors([...])` | none | Server-side errors: `field => message` or `field => [messages]`; `address.city` matches `address[city]`, and an error on one item of an array field (`tags.1`) shows under the field. |
+| `values($_POST)` | none | Old input after a failed submit (passwords are never refilled). |
+| `errorSummary($enabled = true, $title = 'There is a problem')` | off | Lists every error at the top with a link to each field, and moves focus to it after a failed submit. |
+| `floatingLabels()` | off | Bootstrap floating labels. |
+| `submit($label)` | `'Submit'` | The submit button's label; `null` renders none (e.g. a form whose button is in a modal footer). |
 
 Client-side validation is a convenience: always validate again on the server and pass the messages to `errors()`.
 
@@ -27,15 +27,15 @@ Client-side validation is a convenience: always validate again on the server and
 
 <<< @/demos/form-layout.php
 
-| Method | Use |
-|---|---|
-| `columns($count, $breakpoint = 'md')` | On the form or a section: 1, 2, 3, 4 or 6 columns from a Bootstrap breakpoint (`sm` to `xxl`) up, one column below it. |
-| `columnSpan(2)`, `columnSpan('full')` | On a field or a section: how many columns it takes. |
-| `Section::make($heading)` | A card with a heading: `h2`, or `h3` in another section. |
-| `Section::fieldset($legend)` | A fieldset whose legend names its fields for screen readers: for fields that belong together, such as an address. |
-| `description($text)` | A line under the heading or legend, read with it by screen readers. |
-| `collapsible($collapsed = false)` | A section the user can open and close (a native `<details>`). It opens by itself when a field inside it has an error, from the server or the browser. |
-| `add(...)` | Fields and other sections. |
+| Method | Default | Use |
+|---|---|---|
+| `columns($count, $breakpoint = 'md')` | `1` | On the form or a section: 1, 2, 3, 4 or 6 columns from a Bootstrap breakpoint (`sm` to `xxl`) up, one column below it. |
+| `columnSpan(2)`, `columnSpan('full')` | `1` | On a field or a section: how many columns it takes. |
+| `Section::make($heading)` |  | A card with a heading: `h2`, or `h3` in another section. |
+| `Section::fieldset($legend)` |  | A fieldset whose legend names its fields for screen readers: for fields that belong together, such as an address. |
+| `description($text)` | none | A line under the heading or legend, read with it by screen readers. |
+| `collapsible($collapsed = false)` | off | A section the user can open and close (a native `<details>`). It opens by itself when a field inside it has an error, from the server or the browser. |
+| `add(...)` |  | Fields and other sections. |
 
 Fields keep their order in the error summary and for screen readers: columns only change where they appear on wide screens.
 
@@ -64,16 +64,16 @@ On phones, the indicator names only the current step. The wizard needs JavaScrip
 
 A repeater is a group of fields the user repeats: order lines, addresses, contacts. Each row submits as `name[key][field]`, here `lines[0][description]`, `lines[0][quantity]`.
 
-| Method | Use |
-|---|---|
-| `Repeater::make($name, $label)` | Added to a form or a section like a field. |
-| `schema(Field ...$fields)` | One row's fields, named relative to the row. Any field except files, rich text and hidden fields. |
-| `columns()`, and `columnSpan()` on the fields | The row's layout. `columnSpan()` on the repeater sets its width in the form. |
-| `min($n)`, `max($n)` | Remove is disabled at `min`, Add at `max`. Check both on the server too. |
-| `defaultItems($n)` | How many empty rows a new form starts with (1; at least `min`). |
-| `reorderable()` | Move up and Move down buttons; rows submit in their order on screen. |
-| `value([...])` | The rows to edit, e.g. a record's lines: a list of `field => value` arrays. |
-| `labels(add:, remove:, up:, down:, item: 'Line %d')`, `help()` | Texts; `item` names each row by its position. |
+| Method | Default | Use |
+|---|---|---|
+| `Repeater::make($name, $label)` |  | Added to a form or a section like a field. |
+| `schema(Field ...$fields)` | **required** | One row's fields, named relative to the row. Any field except files, rich text and hidden fields. |
+| `columns()`, and `columnSpan()` on the fields | `1` | The row's layout. `columnSpan()` on the repeater sets its width in the form. |
+| `min($n)`, `max($n)` | `0`, none | Remove is disabled at `min`, Add at `max`. Check both on the server too. |
+| `defaultItems($n)` | `1` | How many empty rows a new form starts with (1; at least `min`). |
+| `reorderable()` | off | Move up and Move down buttons; rows submit in their order on screen. |
+| `value([...])` | none | The rows to edit, e.g. a record's lines: a list of `field => value` arrays. |
+| `labels(add:, remove:, up:, down:, item: 'Line %d')`, `help()` | English | Texts; `item` names each row by its position. |
 
 **Keys are kept.** Rows keep their key when others are removed or moved, and new rows count on from the largest key. After a failed submit, the old input, the errors (`lines.3.quantity`) and the error summary all find their row. The keys may skip numbers: use `array_values($request->input('lines'))` for a plain list. An error on the repeater itself (`lines`, e.g. "add at least one line") shows under it.
 
@@ -118,6 +118,26 @@ Every kind of field:
 | `editor` | Rich text (Quill) | [Rich text editor](./editor) |
 | `file` | A file input, uploads (FilePond) | [File upload](./upload) |
 | `file` with `imageEditor()` | A picture cropped, rotated and resized before it is sent | [Editing a picture](./upload#editing-a-picture) |
+
+Every builder takes the field's name (what the form submits: letters, digits, `_`, `-` and `[ ]`, such as `address[city]`) and its label, by default the name made readable (`first_name` gives "First name").
+
+### Every field takes
+
+| Method | Default | Use |
+|---|---|---|
+| `required($required = true)` | off | Must be filled: the browser checks it, and the label shows a mark. Check it on the server too. |
+| `placeholder($placeholder)` | none | A hint inside an empty field, or a select's first, empty choice. Not a label. |
+| `help($help)` | none | A short text under the field, read with it by screen readers. |
+| `value($value)` | empty | The value at first: a string or a number; a list for a multiple select or checkboxes; `true` to check a checkbox. The form's `values()` take its place after a failed submit. |
+| `minLength($length)`, `maxLength($length)` | none | The fewest and most characters of a text, e-mail, password or text area. |
+| `min($min)`, `max($max)` | none | The smallest and largest value of a number, range, date or time: a number, `'2026-01-01'`, `'09:00'`. |
+| `step($step)` | any | The step of a number, range, date or time: `0.01`, or `900` (15 minutes, in seconds) for a time. |
+| `pattern($pattern)` | none | An HTML pattern the value matches, without delimiters: `[A-Z]{2}[0-9]{4}`. |
+| `equalTo($fieldName)` | none | The same value as another field (a password confirmation). |
+| `mask($mask)` | none | An input mask: `'(999) 999-9999'`, `'99/99/9999'` (9 a digit, a a letter, * either). |
+| `message($message)` | the browser's | One error message for every rule of this field, in the browser. |
+| `columnSpan($span)` | `1` | The columns it takes in its form or section: a number, or `'full'`. |
+| `attribute($name, $value = true)` | | Any other HTML attribute: `autocomplete`, `inputmode`, `data-…`. |
 
 ### Dates, times and ranges
 

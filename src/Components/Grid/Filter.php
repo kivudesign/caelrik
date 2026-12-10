@@ -28,6 +28,9 @@ final class Filter
     {
     }
 
+    /**
+     * A text field: rows whose value contains it, ignoring case, pass.
+     */
     public static function text(): self
     {
         return new self(self::TEXT);
@@ -50,16 +53,26 @@ final class Filter
         return new self(self::SELECT, $normalized);
     }
 
+    /**
+     * Any, Yes or No: rows whose value is true or false pass.
+     */
     public static function boolean(): self
     {
         return new self(self::BOOLEAN);
     }
 
+    /**
+     * From and To dates: rows whose day is between them, both included, pass. Either may be
+     * empty.
+     */
     public static function dateRange(): self
     {
         return new self(self::DATE_RANGE);
     }
 
+    /**
+     * The filter's type: text, select, boolean or dateRange.
+     */
     public function getType(): string
     {
         return $this->type;

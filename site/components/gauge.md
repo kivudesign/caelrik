@@ -34,6 +34,28 @@ Gauge::make('quota')->label('Storage used')->value(1250)->range(0, 2000)->format
 - **`size()`** (`sm`, `md`, `lg`), **`color()`** (the value's color outside the bands), **`scale(false)`** hides the minimum and maximum (a small dial has no room for them).
 - **`labels(['target' => 'objectif {target}'])`** translates the target's text.
 
+### Gauge methods
+
+| Method | Default | Use |
+|---|---|---|
+| `Gauge::make($id)` | an id of its own | The element's `id`. Give one to update it from a script (`Caelrik.updateChart($id, 81)`). |
+| `label($label)` | **required** | Its name, written above it, which names the meter for screen readers. |
+| `value($value)` | none | The value: an int or a float. Outside `range()`, the gauge is full (or empty), and its text gives the real value. |
+| `range($min, $max)` | `0`, `100` | The scale. `$max` is above `$min`. |
+| `target($target)` | none | A mark across the scale, said in the value text ("target 90"). `null` removes it. |
+| `format($format)` | `'{value}'` | How numbers are written: a text with `{value}`, such as `'{value}%'`, `'{value} ms'`, `'${value}'`. |
+| `decimals($decimals)` | up to 2 | Decimals written: 0 to 4, or `null` for up to 2 without trailing zeros. |
+| `band($from, $to, $color, $label = null)` | none | A colored range of the scale. A value in it takes its color, and `$label` ("High") is written and said with the value. Call it once per band. |
+| `shape($shape)`, `linear($linear = true)` | `arc` | `arc`: a dial with a needle. `linear`: a horizontal bar, with the label and value above it. |
+| `size($size)` | `md` | `sm`, `md` or `lg`. |
+| `color($color)` | `primary` | The value's color where no band covers it. |
+| `scale($scale = true)` | shown | Writes the minimum and maximum at the ends of the scale; `scale(false)` hides them. |
+| `labels($labels)` | English | Translates `target`: `['target' => 'objectif {target}']`. |
+| `url($url)` | none | Loads the value from an endpoint answering `{"value": 81}`. |
+| `refresh($seconds)` | none | With `url()`: loads it again every `$seconds` (1 or more), not while the page is hidden. |
+
+Colors are `primary`, `secondary`, `success`, `danger`, `warning`, `info` and `dark`. An unknown size, shape or color, or a range that ends before it starts, throws an `InvalidArgumentException`.
+
 ### Live values
 
 ```php
@@ -71,4 +93,18 @@ Sparkline::make()->values([120, 140, 90])->decorative();   // next to the writte
 - **New values** from the page's script: `Caelrik.updateChart('visits', [120, 140, 90, 160])`; its name follows.
 - **An image named after its values' range**: "Revenue, last 7 values: from 8 to 16, lowest 8, highest 16." `labels(['name' => …])` translates it (`{label}`, `{count}`, `{first}`, `{last}`, `{min}`, `{max}`).
 - **`decorative()`** hides it from screen readers when the values are written next to it.
+### Sparkline methods
+
+| Method | Default | Use |
+|---|---|---|
+| `Sparkline::make($id)` | an id of its own | The element's `id`. Give one to update it from a script. |
+| `label($label)` | **required**, unless decorative | What the values are ("Revenue"): the start of the name screen readers say. |
+| `values($values)` | **required** | Two or more numbers (ints or floats), oldest first. |
+| `type($type)` | `line` | `line`, `area` or `bar`. |
+| `size($size)` | `md` | `sm`, `md` or `lg`, relative to the text around it. |
+| `color($color)` | `primary` | `primary`, `secondary`, `success`, `danger`, `warning`, `info` or `dark`. |
+| `markLast($mark = true)` | off | A dot on the last value (line and area). |
+| `decorative($decorative = true)` | off | Hidden from screen readers, when the values are written next to it. |
+| `labels($labels)` | English | Translates `name`, the name screen readers say. |
+
 - [Stat tiles](./stats) show one too: `Stat::sparkline()` is a sparkline the width of the tile, with the id `{stat id}-sparkline`.

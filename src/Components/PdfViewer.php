@@ -60,7 +60,11 @@ final class PdfViewer extends Component
     }
 
     /**
-     * The document: a relative, http or https URL, on the same origin or served with CORS.
+     * The document. Required: render() throws a LogicException without it. PDF.js reads it in
+     * the browser, so it is on the page's origin or served with CORS.
+     *
+     * @param string $url A relative, http or https URL.
+     * @throws InvalidArgumentException When $url is not.
      */
     public function url(string $url): self
     {
@@ -74,7 +78,10 @@ final class PdfViewer extends Component
     }
 
     /**
-     * The document's title ("Annual report 2026"): it names the viewer.
+     * The document's title ("Annual report 2026"): it names the viewer and its pages. Required:
+     * render() throws a LogicException without it.
+     *
+     * @param string $label The title.
      */
     public function label(string $label): self
     {
@@ -84,7 +91,10 @@ final class PdfViewer extends Component
     }
 
     /**
-     * The page shown first.
+     * The page shown first: 1 by default.
+     *
+     * @param int $page 1 or more; past the last page, the last.
+     * @throws InvalidArgumentException When $page is below 1.
      */
     public function page(int $page): self
     {
@@ -97,7 +107,11 @@ final class PdfViewer extends Component
     }
 
     /**
-     * "fit" (the width of the viewer, default) or a percentage: 50, 75, 100, 125, 150, 200, 300.
+     * The zoom it opens with.
+     *
+     * @param string|int $zoom 'fit' (the viewer's width, the default) or a percentage: 50, 75,
+     *     100, 125, 150, 200, 300.
+     * @throws InvalidArgumentException When $zoom is another.
      */
     public function zoom(string|int $zoom): self
     {
@@ -110,8 +124,10 @@ final class PdfViewer extends Component
     }
 
     /**
-     * The height of the viewer: sm (24rem), md (40rem, default) or lg (60rem), never more than
-     * the screen.
+     * The viewer's height, never more than the screen.
+     *
+     * @param string $size sm (24rem), md (40rem, the default) or lg (60rem).
+     * @throws InvalidArgumentException When $size is unknown.
      */
     public function size(string $size): self
     {
@@ -124,8 +140,10 @@ final class PdfViewer extends Component
     }
 
     /**
-     * Whether the download link is shown (yes by default). Without it, the document still
-     * downloads from the error and no-JavaScript messages.
+     * Shows a link to download the PDF (the default). Without it, the document still downloads
+     * from the error and no-JavaScript messages.
+     *
+     * @param bool $download False to hide the link.
      */
     public function download(bool $download = true): self
     {
@@ -135,7 +153,12 @@ final class PdfViewer extends Component
     }
 
     /**
-     * @param array<string, string> $labels
+     * Translates the viewer's texts: the toolbar ('toolbar', 'previous', 'next', 'page', 'of'
+     * with {total}, 'zoomOut', 'zoomIn', 'zoom', 'fit'), the pages ('pages' with {label},
+     * 'pageName' with {page} and {total}), 'download', 'loading', 'error' and 'noscript'.
+     *
+     * @param array<string, string> $labels Text by key.
+     * @throws InvalidArgumentException When a key is unknown.
      */
     public function labels(array $labels): self
     {

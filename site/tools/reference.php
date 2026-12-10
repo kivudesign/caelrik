@@ -69,21 +69,36 @@ $docblock = static function (string|false $comment) use ($escapeProse): array {
             $code = [];
         }
     };
+    // The tag a line continues: a @param's or @throws' description may go on over the next
+    // lines, up to a blank line or another tag.
+    $continues = null;
     foreach ($lines as $line) {
-        if (preg_match('/^@param\s+\S+\s+(?:\.\.\.)?\$(\w+)\s*(.*)$/', $line, $match) === 1) {
+        // The type may hold spaces (array<string, mixed>): it ends before the parameter's name.
+        if (preg_match('/^@param\s+.+?\s+&?(?:\.\.\.)?\$(\w+)\s*(.*)$/', $line, $match) === 1) {
             $flushCode();
-            if (trim($match[2]) !== '') {
-                $params[$match[1]] = trim($match[2]);
-            }
+            $params[$match[1]] = trim($match[2]);
+            $continues = ['param', $match[1]];
             continue;
         }
         if (preg_match('/^@throws\s+(\S+)\s*(.*)$/', $line, $match) === 1) {
             $throws[] = trim($match[1] . ' ' . $match[2]);
+            $continues = ['throws', array_key_last($throws)];
             continue;
         }
         if (str_starts_with($line, '@')) {
+            $continues = null;
             continue; // @return, @var, @phpstan…: the types are in the signature
         }
+        if ($continues !== null && trim($line) !== '') {
+            [$tag, $key] = $continues;
+            if ($tag === 'param') {
+                $params[$key] = trim($params[$key] . ' ' . trim($line));
+            } else {
+                $throws[$key] = trim($throws[$key] . ' ' . trim($line));
+            }
+            continue;
+        }
+        $continues = null;
         if (preg_match('/^ {4}(.*)$/', $line, $match) === 1) {
             $code[] = $match[1];
             continue;
@@ -97,7 +112,7 @@ $docblock = static function (string|false $comment) use ($escapeProse): array {
 
     return [
         'text' => $prose,
-        'params' => array_map($escapeProse, $params),
+        'params' => array_map($escapeProse, array_filter($params, static fn (string $text): bool => $text !== '')),
         'throws' => array_map($escapeProse, $throws),
     ];
 };

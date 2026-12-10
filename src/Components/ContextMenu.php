@@ -41,7 +41,11 @@ final class ContextMenu extends Component
     }
 
     /**
-     * A CSS selector for the elements the menu opens on.
+     * The elements the menu opens on: a right click, the context menu key, or Shift+F10.
+     * Required, with items: render() throws a LogicException otherwise.
+     *
+     * @param string $selector A CSS selector: '#files tbody tr'.
+     * @throws InvalidArgumentException When $selector is empty.
      */
     public function for(string $selector): self
     {
@@ -54,7 +58,9 @@ final class ContextMenu extends Component
     }
 
     /**
-     * The menu's accessible name; 'Actions' by default.
+     * The menu's accessible name: 'Actions' by default.
+     *
+     * @param string $label The name.
      */
     public function label(string $label): self
     {
@@ -64,8 +70,12 @@ final class ContextMenu extends Component
     }
 
     /**
-     * @param string|Stringable|null $icon Before the label: a Bootstrap icon's name, an Icon,
-     *                                     or trusted HTML (an action has its own: Action::icon()).
+     * A link in the menu.
+     *
+     * @param string $label Its text.
+     * @param string $url Its URL.
+     * @param string|Stringable|null $icon Before the label: a Bootstrap icon's name ('house'), an Icon, HTML you
+     *     trust, or null for none.
      */
     public function link(string $label, string $url, string|Stringable|null $icon = null): self
     {
@@ -81,8 +91,11 @@ final class ContextMenu extends Component
     }
 
     /**
-     * An Action::link() or Action::request() (confirmations included; forms in modals are
-     * not supported here).
+     * An action in the menu: Action::link(), or Action::request() with its confirmation. A form
+     * in a modal cannot open from here: use a MenuButton.
+     *
+     * @param Action $action The action.
+     * @throws InvalidArgumentException When the action has a form.
      */
     public function action(Action $action): self
     {
@@ -94,6 +107,9 @@ final class ContextMenu extends Component
         return $this;
     }
 
+    /**
+     * A line between groups of items.
+     */
     public function divider(): self
     {
         $this->items[] = ['type' => 'divider'];

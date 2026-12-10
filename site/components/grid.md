@@ -227,27 +227,27 @@ Write `{id}` in a plain path, not through `route()` or `generateUrl()`: they enc
 
 ## Options
 
-| Method | Use |
-|---|---|
-| `column($field, $title = null, $configure = null)` | Adds a column; the title defaults to the field name. `$configure` receives the `Column`. |
-| `addColumn(Column ...$columns)` | Adds prepared columns (`Column::make('email', 'E-mail')`). |
-| `caption($caption, $visuallyHidden = false)` | The table's caption, which names it for screen readers. Always set one. |
-| `rows(iterable $rows)` | Client-side data: arrays or objects with the column fields (dot notation for nested values). |
-| `url($url)` | Loads the rows by Ajax from this endpoint, which answers with `respond()` (see [Loading rows by Ajax](#loading-rows-by-ajax)). |
-| `pageSize($size)`, `pageSizes([10, 25, 50])` | Rows per page, and the choices offered. |
-| `searchable(false)` | Hides the search box. |
-| `export('copy', 'csv', 'print')` | Export buttons. |
-| `actions(Action ...$actions)` | Buttons for each row, in a last column (see [Row actions](#row-actions)). |
-| `inlineEdit($url, $method = 'PATCH')`, `csrf($token)` | Where cell changes are saved, and the CSRF token sent with them (see [Inline editing](#inline-editing)). |
-| `addRows($url, $method = 'POST')` | An Add row button, for new rows typed with the inline editors; needs `inlineEdit()` (see [Adding rows](#adding-rows)). |
-| `groupBy($field)` | Groups the rows by a column, with a heading row per group (see [Totals and groups](#totals-and-groups)). |
-| `emptyState($title, $description = null, $action = null)` | What the grid shows when it has no rows (see [Empty states](#empty-states)). |
-| `columnToggle($enabled = true, $remember = true)` | A Columns menu to show or hide columns (see [Columns the user can show or hide](#columns-the-user-can-show-or-hide)). |
-| `selectable($key = 'id', $name = 'ids')` | A checkbox per row (see [Row selection](#row-selection-and-bulk-actions)). |
-| `bulkActions(Action ...$actions)` | Request actions for the selected rows, in a bar above the table. |
-| `rowTitle($field)` | The field that names a row in its buttons' and checkbox's accessible names. Default: the first visible column. |
-| `labels([...])` | Translates the filter bar, the actions column and the selection: `filters`, `any`, `yes`, `no`, `from`, `to`, `clear`, `actions`, `select`, `selectAll`, `selected` (with `{count}`), `noneSelected`, `bulkActions`, `columns`, `showColumns`, `empty`, `noMatches`, `reset`, the totals' `sum`, `avg`, `count`, `min`, `max`, the groups' `groupRow` and `groupRows` (with `{count}`) and `noGroup`, the number separators `decimal` and `thousands`, inline editing's `edit` and `editField` (with `{column}` and `{row}`), `saved`, `editFailed`, `required`, `invalid`, `tooLong`, `tooLow` and `tooHigh`, and new rows' `add`, `newRow` (the `{row}` in their fields' names, "the new row"), `saveRow`, `cancelRow`, `added` and `addFailed`. |
-| `options([...])` | Raw DataTables options, applied last. |
+| Method | Default | Use |
+|---|---|---|
+| `column($field, $title = null, $configure = null)` | **one column at least** | Adds a column; the title defaults to the field name. `$configure` receives the `Column`. |
+| `addColumn(Column ...$columns)` |  | Adds prepared columns (`Column::make('email', 'E-mail')`). |
+| `caption($caption, $visuallyHidden = false)` | none | The table's caption, which names it for screen readers. Always set one. |
+| `rows(iterable $rows)` | none | Client-side data: arrays or objects with the column fields (dot notation for nested values). |
+| `url($url)` | none | Loads the rows by Ajax from this endpoint, which answers with `respond()` (see [Loading rows by Ajax](#loading-rows-by-ajax)). |
+| `pageSize($size)`, `pageSizes([10, 25, 50])` | `10`, `[10, 25, 50, 100]` | Rows per page, and the choices offered. |
+| `searchable(false)` | shown | Hides the search box. |
+| `export('copy', 'csv', 'print')` | none | Export buttons. |
+| `actions(Action ...$actions)` | none | Buttons for each row, in a last column (see [Row actions](#row-actions)). |
+| `inlineEdit($url, $method = 'PATCH')`, `csrf($token)` | none | Where cell changes are saved, and the CSRF token sent with them (see [Inline editing](#inline-editing)). |
+| `addRows($url, $method = 'POST')` | none | An Add row button, for new rows typed with the inline editors; needs `inlineEdit()` (see [Adding rows](#adding-rows)). |
+| `groupBy($field)` | none | Groups the rows by a column, with a heading row per group (see [Totals and groups](#totals-and-groups)). |
+| `emptyState($title, $description = null, $action = null)` | "No rows to show" | What the grid shows when it has no rows (see [Empty states](#empty-states)). |
+| `columnToggle($enabled = true, $remember = true)` | off | A Columns menu to show or hide columns (see [Columns the user can show or hide](#columns-the-user-can-show-or-hide)). |
+| `selectable($key = 'id', $name = 'ids')` | off | A checkbox per row (see [Row selection](#row-selection-and-bulk-actions)). |
+| `bulkActions(Action ...$actions)` | none | Request actions for the selected rows, in a bar above the table. |
+| `rowTitle($field)` | the first visible column | The field that names a row in its buttons' and checkbox's accessible names. Default: the first visible column. |
+| `labels([...])` | English | Translates the filter bar, the actions column and the selection: `filters`, `any`, `yes`, `no`, `from`, `to`, `clear`, `actions`, `select`, `selectAll`, `selected` (with `{count}`), `noneSelected`, `bulkActions`, `columns`, `showColumns`, `empty`, `noMatches`, `reset`, the totals' `sum`, `avg`, `count`, `min`, `max`, the groups' `groupRow` and `groupRows` (with `{count}`) and `noGroup`, the number separators `decimal` and `thousands`, inline editing's `edit` and `editField` (with `{column}` and `{row}`), `saved`, `editFailed`, `required`, `invalid`, `tooLong`, `tooLow` and `tooHigh`, and new rows' `add`, `newRow` (the `{row}` in their fields' names, "the new row"), `saveRow`, `cancelRow`, `added` and `addFailed`. |
+| `options([...])` |  | Raw DataTables options, applied last. |
 
 ### Columns
 
@@ -259,17 +259,17 @@ Grid::make('orders')
     ->column('internal_ref', null, static fn (Column $column) => $column->hidden());
 ```
 
-| Method | Use |
-|---|---|
-| `sortable(false)` | Not sortable (also refused by `respond()`). |
-| `searchable(false)` | Not searched (also refused as a filter). |
-| `hidden()` | Sent to the client but not shown, e.g. an id for row actions. Never in the Columns menu. |
-| `toggleable(false)` | Always shown: not in the Columns menu. |
-| `initiallyHidden()` | Hidden until the user shows it from the Columns menu. |
-| `className($class)`, `width($width)` | CSS class of the cells, and the column width. |
-| `filter(Filter::text())` | A filter in the filter bar (see [Column filters](#column-filters)). |
-| `editable(Editor::text())` | The cell can be changed in place (see [Inline editing](#inline-editing)). |
-| `total($function = 'sum', $decimals = null)` | A total in the footer: `sum`, `avg`, `count`, `min` or `max` (see [Totals and groups](#totals-and-groups)). |
+| Method | Default | Use |
+|---|---|---|
+| `sortable(false)` | sortable | Not sortable (also refused by `respond()`). |
+| `searchable(false)` | searched | Not searched (also refused as a filter). |
+| `hidden()` | shown | Sent to the client but not shown, e.g. an id for row actions. Never in the Columns menu. |
+| `toggleable(false)` | in the menu | Always shown: not in the Columns menu. |
+| `initiallyHidden()` | shown | Hidden until the user shows it from the Columns menu. |
+| `className($class)`, `width($width)` | none | CSS class of the cells, and the column width. |
+| `filter(Filter::text())` | none | A filter in the filter bar (see [Column filters](#column-filters)). |
+| `editable(Editor::text())` | none | The cell can be changed in place (see [Inline editing](#inline-editing)). |
+| `total($function = 'sum', $decimals = null)` | none | A total in the footer: `sum`, `avg`, `count`, `min` or `max` (see [Totals and groups](#totals-and-groups)). |
 
 ## Column filters
 

@@ -6,6 +6,10 @@ The same version is published on Packagist (`caelrik/ui`) and npm (`@caelrik/ui`
 
 ## [Unreleased]
 
+### Changed
+
+- **Documentation**: every component's methods, in full. Each component page has a Methods table with every method, its default and what it takes: Gauge, Sparkline, Stat and Stats, Map, Diagram, Org chart, Gantt, Timeline, PDF viewer, Media player, QR code and Barcode, the badges, chips, tooltips and progress page, Carousel, Tile layout, Accordion, Card and Splitter, Navigation, Breadcrumb, UserMenu, SplitButton, Toolbar, ContextMenu and Record view get one; the tables already there give the defaults. The Scheduler page says what an event's keys take (an all-day event's end is the day after its last) and what each endpoint receives and answers; the Form page lists what every field takes (`required()`, `placeholder()`, `help()`, `value()`, lengths, `min()` and `max()`, `step()`, `pattern()`, `equalTo()`, `mask()`, `message()`, `columnSpan()`, `attribute()`).
+- **API reference**: every public method has a docblock that says what it does, what each parameter takes (its values, units and default) and what it throws. A parameter whose type holds a space (`array<string, mixed>`) is now read, and a description that goes on over several lines stays one.
 ### Fixed
 
 - **Chart**: ECharts' `label` in a dataset's options (`['label' => ['show' => true]]`, the values written on the chart) was lost: the dataset's name took its place. `dataset()` now sends it under the dataset's `series` key, which the chart merges into the series; an endpoint can send it there too.

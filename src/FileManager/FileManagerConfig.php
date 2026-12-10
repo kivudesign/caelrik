@@ -51,8 +51,12 @@ final class FileManagerConfig
     }
 
     /**
-     * @param string $root Existing directory, ideally outside the web root.
-     * @param UploadRules|null $rules Accepted uploads (defaults to images and documents up to 5 MB).
+     * A folder on this server, the root users see, and the uploads it accepts.
+     *
+     * @param string $root An existing directory, best outside the web root.
+     * @param UploadRules|null $rules The accepted uploads; null: images, PDF and plain text, up to
+     *     5 MB each.
+     * @throws InvalidArgumentException When $root is not a directory.
      */
     public static function local(string $root, ?UploadRules $rules = null): self
     {
@@ -70,7 +74,9 @@ final class FileManagerConfig
     }
 
     /**
-     * Name of the root folder shown to users.
+     * The root folder's name, shown to users; the folder's own name by default.
+     *
+     * @param string $alias The name ("Shared files").
      */
     public function alias(string $alias): self
     {
@@ -80,7 +86,10 @@ final class FileManagerConfig
     }
 
     /**
-     * Browse and download only: every command that changes files is disabled.
+     * Browse and download only: every command that changes files (mkdir, rm, rename, upload…)
+     * is refused.
+     *
+     * @param bool $readOnly True for read-only; false (the default) to allow changes.
      */
     public function readOnly(bool $readOnly = true): self
     {
@@ -90,8 +99,12 @@ final class FileManagerConfig
     }
 
     /**
-     * Enables optional commands (mkfile, put, zipdl, resize). Archive, extract, netmount and
-     * chmod can never be enabled.
+     * Enables optional commands, off by default: mkfile (create a text file), put (edit a text
+     * file), zipdl (download as zip), resize (resize an image). archive, extract, netmount and chmod
+     * can never be enabled.
+     *
+     * @param string ...$commands The commands.
+     * @throws InvalidArgumentException When a command is not optional.
      */
     public function allow(string ...$commands): self
     {
@@ -109,6 +122,9 @@ final class FileManagerConfig
         return $this;
     }
 
+    /**
+     * The root folder's real path.
+     */
     public function getRoot(): string
     {
         return $this->root;

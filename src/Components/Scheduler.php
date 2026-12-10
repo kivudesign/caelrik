@@ -85,7 +85,10 @@ final class Scheduler extends Component
     }
 
     /**
-     * Initial view: month, week, day or list.
+     * The view the calendar opens with.
+     *
+     * @param string $view month (the default), week, day or list (the week's events as a list).
+     * @throws InvalidArgumentException When $view is unknown.
      */
     public function view(string $view): self
     {
@@ -95,7 +98,10 @@ final class Scheduler extends Component
     }
 
     /**
-     * Views offered in the toolbar, in order.
+     * The views offered in the toolbar, in order; all four by default.
+     *
+     * @param string ...$views month, week, day and list.
+     * @throws InvalidArgumentException When a view is unknown.
      */
     public function views(string ...$views): self
     {
@@ -105,7 +111,10 @@ final class Scheduler extends Component
     }
 
     /**
-     * Initially displayed date (defaults to today).
+     * The date the calendar opens on; today by default.
+     *
+     * @param DateTimeInterface|string $date A date, or a string such as "2026-11-05".
+     * @throws InvalidArgumentException When the string is not a date.
      */
     public function date(DateTimeInterface|string $date): self
     {
@@ -115,7 +124,10 @@ final class Scheduler extends Component
     }
 
     /**
-     * Loads events for each visible range from this endpoint (answered by respond()).
+     * Loads the events of each range shown from this endpoint: a GET with ?start=…&end=… (ISO
+     * 8601), answered by respond(). It is asked again when the user moves to another range.
+     *
+     * @param string $url The endpoint's URL.
      */
     public function url(string $url): self
     {
@@ -125,9 +137,14 @@ final class Scheduler extends Component
     }
 
     /**
-     * Embedded events, also rendered as a list for browsers without JavaScript.
+     * Events written in the page: shown in the calendar, and listed for browsers without
+     * JavaScript. Use url() for many events.
      *
-     * @param iterable<Event|array<string, mixed>> $events
+     * @param iterable<Event|array<string, mixed>> $events Events, or arrays as Event::fromArray()
+     *     reads them: 'title' and 'start' required; 'end', 'allDay', 'id', 'color' (#hex or a color
+     *     name), 'url', 'extendedProps'. A start without a time ("2026-11-12") is an all-day event.
+     * @throws InvalidArgumentException When an event is invalid (no title or start, an end before
+     *     its start, an unsafe color or URL).
      */
     public function events(iterable $events): self
     {
@@ -141,9 +158,13 @@ final class Scheduler extends Component
     }
 
     /**
-     * Highlights working hours, e.g. businessHours('08:00', '18:00', [1, 2, 3, 4, 5]).
+     * Highlights working hours in the week and day views.
      *
-     * @param list<int> $days 0 = Sunday ... 6 = Saturday
+     * @param string $start Their start, "HH:MM": "09:00" by default.
+     * @param string $end Their end, "HH:MM": "17:00" by default.
+     * @param list<int> $days The working days, 0 (Sunday) to 6 (Saturday): Monday to Friday by
+     *     default.
+     * @throws InvalidArgumentException When a time is not HH:MM, or a day is outside 0 to 6.
      */
     public function businessHours(string $start = '09:00', string $end = '17:00', array $days = [1, 2, 3, 4, 5]): self
     {
@@ -163,7 +184,11 @@ final class Scheduler extends Component
     }
 
     /**
-     * Visible hours in the week and day views, e.g. slotTimes('07:00', '20:00').
+     * The hours shown in the week and day views; the whole day by default.
+     *
+     * @param string $min The first hour, "HH:MM" ("07:00").
+     * @param string $max The last, "HH:MM" ("20:00").
+     * @throws InvalidArgumentException When a time is not HH:MM.
      */
     public function slotTimes(string $min, string $max): self
     {
@@ -174,7 +199,10 @@ final class Scheduler extends Component
     }
 
     /**
-     * First day of the week: 0 = Sunday, 1 = Monday...
+     * The first day of the week, in the month and week views; the locale's by default.
+     *
+     * @param int $day 0 (Sunday) to 6 (Saturday): 1 for Monday.
+     * @throws InvalidArgumentException When $day is outside 0 to 6.
      */
     public function firstDay(int $day): self
     {
@@ -188,7 +216,11 @@ final class Scheduler extends Component
     }
 
     /**
-     * BCP 47 locale for dates and toolbar texts, e.g. "fr" or "en-GB".
+     * The language of the dates and the toolbar's texts; English by default. The event dialog's
+     * texts are translated with labels().
+     *
+     * @param string $locale A BCP 47 code: "fr", "en-GB", "pt-BR".
+     * @throws InvalidArgumentException When $locale is not one.
      */
     public function locale(string $locale): self
     {
@@ -202,7 +234,11 @@ final class Scheduler extends Component
     }
 
     /**
-     * "local" (browser time zone, default), "UTC" or an IANA name such as "Europe/Paris".
+     * The time zone events are shown in.
+     *
+     * @param string $timeZone "local" (the browser's, the default), "UTC", or an IANA name such as
+     *     "Europe/Paris".
+     * @throws InvalidArgumentException When $timeZone is unknown.
      */
     public function timeZone(string $timeZone): self
     {
@@ -218,7 +254,9 @@ final class Scheduler extends Component
     }
 
     /**
-     * Accessible name of the calendar region.
+     * The calendar region's accessible name: "Calendar" by default.
+     *
+     * @param string $title The name ("Team calendar").
      */
     public function title(string $title): self
     {
@@ -228,7 +266,12 @@ final class Scheduler extends Component
     }
 
     /**
-     * Endpoint receiving new events (selecting a time range creates one).
+     * Lets users create events: clicking a day or a time, selecting several, or the toolbar's New
+     * event button opens the event dialog. The new event is POSTed to this URL as JSON, {"title",
+     * "start", "end", "allDay"}: save it and answer {"data": event} with its id, or an error status
+     * (it is then removed).
+     *
+     * @param string $url The endpoint's URL.
      */
     public function createUrl(string $url): self
     {
@@ -238,8 +281,12 @@ final class Scheduler extends Component
     }
 
     /**
-     * Endpoint receiving moved and resized events, from dragging or from the event dialog
-     * (Enter, Space or a click on an event), so dates can be changed without a mouse.
+     * Lets users move and resize events, by dragging or in the event dialog (Enter, Space or a
+     * click on an event), so dates can be changed without a mouse. Each change is POSTed to this URL
+     * as JSON, {"id", "title", "start", "end", "allDay"}: answer {"data": event}, or an error status
+     * (the change is then rolled back).
+     *
+     * @param string $url The endpoint's URL.
      */
     public function updateUrl(string $url): self
     {
@@ -249,8 +296,12 @@ final class Scheduler extends Component
     }
 
     /**
-     * Endpoint receiving deleted events. With updateUrl() the event dialog has a Delete
-     * button; otherwise clicking (or Enter on) an event without a URL asks to delete it.
+     * Lets users delete events, after a confirmation: from the event dialog's Delete button with
+     * updateUrl(), or else by clicking (or Enter on) an event without a URL. The event is POSTed to
+     * this URL as JSON, {"id", "title", "start", "end", "allDay"}: answer a 2xx, or an error status
+     * (it then stays).
+     *
+     * @param string $url The endpoint's URL.
      */
     public function deleteUrl(string $url): self
     {
@@ -260,7 +311,11 @@ final class Scheduler extends Component
     }
 
     /**
-     * CSRF token sent in a header with every change (Laravel reads X-CSRF-TOKEN natively).
+     * Sends a CSRF token in a header with every change.
+     *
+     * @param string $token The token: csrf_token() in Laravel, the token manager's in Symfony.
+     * @param string $header The header's name: 'X-CSRF-TOKEN' by default, which Laravel reads.
+     * @throws InvalidArgumentException When $header is not a valid header name.
      */
     public function csrf(string $token, string $header = 'X-CSRF-TOKEN'): self
     {

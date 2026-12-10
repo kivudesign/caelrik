@@ -18,8 +18,14 @@ trait HasMenuItems
     private array $items = [];
 
     /**
-     * A link. A disabled one is shown, and cannot be chosen. $icon: a Bootstrap icon's name,
-     * an Icon, or trusted HTML (an action has its own: Action::icon()).
+     * A link in the menu.
+     *
+     * @param string $label Its text.
+     * @param string $url Its URL.
+     * @param bool $disabled True: shown, but it cannot be chosen.
+     * @param string|Stringable|null $icon Before the label: a Bootstrap icon's name ('house'), an Icon, HTML you
+     *     trust, or null for none (an action has its own:
+     *     Action::icon()).
      */
     public function link(
         string $label,
@@ -33,7 +39,10 @@ trait HasMenuItems
     }
 
     /**
-     * An action: Action::link() or Action::request() (with its confirmation, or a form).
+     * An action in the menu: Action::link(), or Action::request() with its confirmation or its
+     * form.
+     *
+     * @param Action $action The action.
      */
     public function action(Action $action): static
     {
@@ -42,6 +51,9 @@ trait HasMenuItems
         return $this;
     }
 
+    /**
+     * A line between groups of items.
+     */
     public function divider(): static
     {
         $this->items[] = ['type' => 'divider'];

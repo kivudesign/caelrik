@@ -38,8 +38,13 @@ final class UserMenu extends Component
     }
 
     /**
-     * The user's name, a detail under it in the menu (e.g. their e-mail), and their picture's
-     * URL (relative, http or https; otherwise their initials are shown).
+     * The signed-in user, shown as the menu's button. Required: render() throws a LogicException
+     * without it.
+     *
+     * @param string $name Their name: the button's name, and their initials.
+     * @param string|null $detail A line under the name in the menu: their e-mail, their role.
+     * @param string|null $avatar Their picture: a relative, http or https URL; their initials
+     *     otherwise.
      */
     public function user(string $name, ?string $detail = null, ?string $avatar = null): self
     {
@@ -51,8 +56,12 @@ final class UserMenu extends Component
     }
 
     /**
-     * @param string|Stringable|null $icon Before the label: a Bootstrap icon's name, an Icon,
-     *                                     or trusted HTML (an action has its own: Action::icon()).
+     * A link in the menu: Profile, Settings.
+     *
+     * @param string $label Its text.
+     * @param string $url Its URL.
+     * @param string|Stringable|null $icon Before the label: a Bootstrap icon's name ('house'), an Icon, HTML you
+     *     trust, or null for none.
      */
     public function link(string $label, string $url, string|Stringable|null $icon = null): self
     {
@@ -62,7 +71,9 @@ final class UserMenu extends Component
     }
 
     /**
-     * An action in the menu, e.g. Sign out: Action::request('logout', 'Sign out', '/logout').
+     * An action in the menu: Sign out is Action::request('logout', 'Sign out', '/logout').
+     *
+     * @param Action $action The action, with its icon, confirmation or form.
      */
     public function action(Action $action): self
     {
@@ -71,6 +82,9 @@ final class UserMenu extends Component
         return $this;
     }
 
+    /**
+     * A line between groups of items.
+     */
     public function divider(): self
     {
         $this->items[] = ['type' => 'divider'];
