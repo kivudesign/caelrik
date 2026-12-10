@@ -21,6 +21,7 @@ TileLayout::make('dashboard')
 - **Spans are classes**, not inline styles: pages keep a strict Content Security Policy.
 - **Small screens** show one column, each tile as high as its content.
 - **The key** names the tile in ids and in saved layouts: letters, digits, `-` and `_`.
+- **Without a visible title**: `tile('visits', 'Visits', $stat, titleVisible: false)` has no header, and its content fills the tile, for content that says what it is (a stat, a chart with its own title). The title is still required: it stays for screen readers, as the tile's name and heading, and names its Arrange button ("Arrange Visits"), which sits in the tile's top corner, the content leaving room for it.
 
 ## Rearranging
 
@@ -43,7 +44,7 @@ TileLayout::make('dashboard')
 | Method | Default | Use |
 |---|---|---|
 | `TileLayout::make($id)` | an id of its own | The layout's `id`: `remember()` saves per id. |
-| `tile($key, $title, $content, $cols = 1, $rows = 1)` | **one tile at least** | A tile. `$key`: letters, digits, `-` and `_`, unique. `$content`: a component or `Html::raw()`; a string is escaped. `$cols`: 1 to `columns()`; `$rows`: 1 to 6. |
+| `tile($key, $title, $content, $cols = 1, $rows = 1, $titleVisible = true)` | **one tile at least** | A tile. `$key`: letters, digits, `-` and `_`, unique. `$title`: required, its name. `$content`: a component or `Html::raw()`; a string is escaped. `$cols`: 1 to `columns()`; `$rows`: 1 to 6. `titleVisible: false`: no header, the title for screen readers only. |
 | `columns($columns)` | `3` | The grid's columns on wide screens: 1 to 12. Small screens show one. |
 | `headingLevel($level)` | `2` | The tiles' heading level: 2 to 6. |
 | `reorderable($reorderable = true)` | off | The user moves tiles. |

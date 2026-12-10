@@ -50,6 +50,26 @@ test.describe('dashboard', () => {
     }
   });
 
+  test('a tile without a visible title is still a named region, its Arrange button in its corner', async ({ page }) => {
+    await openComponents(page, { path: '/dashboard' });
+    const tile = page.getByRole('region', { name: 'Visits', exact: true });
+    await expect(tile).toBeVisible();
+    // No header: the stat starts at the top of the tile; the heading is for screen readers.
+    await expect(tile.locator('.card-header')).toHaveCount(0);
+    await expect(tile.getByRole('heading', { name: 'Visits', exact: true })).toHaveClass(/visually-hidden/);
+    const handle = tile.getByRole('button', { name: 'Arrange Visits' });
+    const box = await tile.boundingBox();
+    const at = await handle.boundingBox();
+    expect(at.y - box.y).toBeLessThan(16);
+    expect(box.x + box.width - (at.x + at.width)).toBeLessThan(16);
+    // The content leaves room for it: they do not overlap.
+    const stat = await tile.locator('.caelrik-stat-label').boundingBox();
+    expect(stat.x + stat.width <= at.x || stat.y >= at.y + at.height).toBe(true);
+    // Its tools open under it, and still work.
+    await handle.click();
+    await expect(tile.getByRole('group', { name: 'Visits' })).toBeVisible();
+  });
+
   test('a chart in a tile grows with it', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 900 });
     await open(page);

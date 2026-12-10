@@ -50,7 +50,7 @@ final class TileLayout extends Component
     private bool $resizable = false;
     private bool $remember = false;
 
-    /** @var array<string, array{title: string, content: string|Stringable, cols: int, rows: int}> */
+    /** @var array<string, array{title: string, content: string|Stringable, cols: int, rows: int, titleVisible: bool}> */
     private array $tiles = [];
 
     /** @var array<string, string> */
@@ -83,15 +83,25 @@ final class TileLayout extends Component
      * LogicException without.
      *
      * @param string $key Names the tile in ids and saved layouts: letters, digits, - and _; unique.
-     * @param string $title Its heading.
+     * @param string $title Its heading, which names the tile (a region) and its Arrange button.
+     *     Required, even when it is not shown.
      * @param string|Stringable $content A component, or Html::raw(); a string is escaped text.
      * @param int $cols The columns it spans: 1 (the default) to 12, at most columns().
      * @param int $rows The rows it spans: 1 (the default) to 6.
+     * @param bool $titleVisible True (the default): the title in the tile's header. False: no
+     *     header, the content fills the tile (a stat, a chart that says what it is); the title
+     *     stays for screen readers, and the Arrange button sits in the tile's top corner.
      * @throws InvalidArgumentException When $key is invalid or taken, $title is empty, or a span is
      *     out of range.
      */
-    public function tile(string $key, string $title, string|Stringable $content, int $cols = 1, int $rows = 1): self
-    {
+    public function tile(
+        string $key,
+        string $title,
+        string|Stringable $content,
+        int $cols = 1,
+        int $rows = 1,
+        bool $titleVisible = true,
+    ): self {
         if (preg_match('/^[A-Za-z0-9_-]+$/', $key) !== 1) {
             throw new InvalidArgumentException(sprintf('Invalid tile key "%s": letters, digits, - and _.', $key));
         }
@@ -104,7 +114,13 @@ final class TileLayout extends Component
         if ($cols < 1 || $cols > self::MAX_COLUMNS || $rows < 1 || $rows > self::MAX_ROWS) {
             throw new InvalidArgumentException('A tile spans 1 to 12 columns and 1 to 6 rows.');
         }
-        $this->tiles[$key] = ['title' => $title, 'content' => $content, 'cols' => $cols, 'rows' => $rows];
+        $this->tiles[$key] = [
+            'title' => $title,
+            'content' => $content,
+            'cols' => $cols,
+            'rows' => $rows,
+            'titleVisible' => $titleVisible,
+        ];
 
         return $this;
     }
@@ -226,9 +242,13 @@ final class TileLayout extends Component
                 ));
             }
             $id = $this->id . '-tile-' . $key;
+            // A hidden title still names the tile, for screen readers and their list of headings.
             $header = Html::tag(
                 'h' . $this->headingLevel,
-                ['class' => 'caelrik-tile-title', 'id' => $id . '-title'],
+                [
+                    'class' => Html::classes(['caelrik-tile-title', $tile['titleVisible'] ? null : 'visually-hidden']),
+                    'id' => $id . '-title',
+                ],
                 Html::escape($tile['title']),
             );
             $tools = '';
@@ -253,6 +273,7 @@ final class TileLayout extends Component
                 'class' => Html::classes([
                     'caelrik-tile',
                     'card',
+                    $tile['titleVisible'] ? null : 'caelrik-tile-untitled',
                     'caelrik-tile-cols-' . $tile['cols'],
                     'caelrik-tile-rows-' . $tile['rows'],
                 ]),
@@ -261,7 +282,11 @@ final class TileLayout extends Component
                 'data-tile' => $key,
                 'data-cols' => (string) $tile['cols'],
                 'data-rows' => (string) $tile['rows'],
-            ], Html::tag('div', ['class' => 'caelrik-tile-header card-header'], $header)
+            ], Html::tag('div', [
+                'class' => $tile['titleVisible']
+                    ? 'caelrik-tile-header card-header'
+                    : 'caelrik-tile-header caelrik-tile-header-bare',
+            ], $header)
                 . $tools
                 . Html::tag('div', ['class' => 'caelrik-tile-body card-body'], Html::content($tile['content']))
                 . ($this->resizable ? '<span class="caelrik-tile-grip" aria-hidden="true"></span>' : ''));

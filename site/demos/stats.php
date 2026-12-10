@@ -42,7 +42,8 @@ return [
             ->labels(['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'])
             ->dataset('Sales', [120, 190, 150, 210, 240, 230]), cols: 2, rows: 2)
         ->tile('visits', 'Visits', Stat::make('tile-visits')->label('Visits today')->value(1204)
-            ->trend(8, 'vs yesterday')->sparkline([900, 1010, 980, 1100, 1204]))
+            // The stat says what it is: no header, its title for screen readers.
+            ->trend(8, 'vs yesterday')->sparkline([900, 1010, 980, 1100, 1204]), titleVisible: false)
         ->tile('orders', 'Latest orders', Grid::make('orders-grid')->caption('Three most recent orders')
             ->column('id', 'Order')->column('total', 'Total')
             ->rows([
