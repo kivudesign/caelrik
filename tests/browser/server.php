@@ -687,6 +687,19 @@ if ($path === '/live-chart/cpu') {
     exit;
 }
 
+if ($path === '/chart-periods') {
+    require __DIR__ . '/chart-periods-page.php';
+    exit;
+}
+
+// The sales of chart-periods-page.php, for the period asked for (?period=month).
+if ($path === '/chart-periods/sales') {
+    $charts = (require __DIR__ . '/chart-periods-charts.php')($_GET);
+    header('Content-Type: application/json');
+    echo json_encode(['data' => $charts['sales']->toData()]);
+    exit;
+}
+
 if ($path === '/live-chart') {
     require __DIR__ . '/live-chart-page.php';
     exit;

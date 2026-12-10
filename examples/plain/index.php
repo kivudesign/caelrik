@@ -79,6 +79,16 @@ if (str_starts_with($path, '/demo-api/diagram/')) {
     exit;
 }
 
+// The sales of the chart periods demo (Chart::url() with periods()): the demo's own chart, for
+// the period asked for (?period=week), as its data.
+if ($path === '/demo-api/chart/sales') {
+    $salesChart = require dirname(__DIR__, 2) . '/site/demos/chart-periods.php';
+    header('Content-Type: application/json');
+    header('Cache-Control: no-store');
+    echo json_encode(['data' => $salesChart->toData()]);
+    exit;
+}
+
 // The demos' requests (an action, a cell edit, a new row, a card moved) are answered as on
 // the documentation site: an edit is accepted quietly, anything else with a message. Nothing
 // is saved; the example's own pages have real endpoints.

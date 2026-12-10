@@ -79,6 +79,25 @@ document.addEventListener('submit', (event) => {
   }
 });
 
+// Links that update one element of the page (Action::ajax(), Chart::ajax()): the element with
+// the link's data-caelrik-ajax id is fetched and put in place; Back and Forward follow. A click
+// with a modifier key, or to another site, stays an ordinary link.
+document.addEventListener('click', (event) => {
+  const link = event.target instanceof Element ? event.target.closest('a[data-caelrik-ajax]') : null;
+  if (!link || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey
+    || event.shiftKey || event.altKey || (link.target && link.target !== '_self')
+    || new URL(link.href, window.location.href).origin !== window.location.origin) {
+    return;
+  }
+  event.preventDefault();
+  import('./partial.js').then(({ followLink }) => followLink(link));
+});
+window.addEventListener('popstate', (event) => {
+  if (event.state?.caelrikAjax) {
+    import('./partial.js').then(({ restore }) => restore(event.state.caelrikAjax));
+  }
+});
+
 // Gives a chart new data, e.g. from a WebSocket: Caelrik.updateChart('sales', {labels: [...],
 // datasets: [{label: 'Sales', data: [...]}]}); its data table follows. A gauge takes a value
 // (Caelrik.updateChart('cpu', 81)), a sparkline its values (Caelrik.updateChart('visits', [3, 5, 4])).

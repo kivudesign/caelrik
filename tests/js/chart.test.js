@@ -1,5 +1,6 @@
 import {
-  buildChartOption, buildSeries, chartShape, LINE_DASHES, needsExtras, renderDataTable, SYMBOLS, withOwnOptions,
+  buildChartOption, buildSeries, chartShape, LINE_DASHES, markPeriod, needsExtras, periodUrl, renderDataTable, SYMBOLS,
+  withOwnOptions,
 } from '../../resources/js/chart-config.js';
 import {
   colorMode, pickTheme, registerChartTheme, registeredThemes, resolveTheme, unwrapTheme,
@@ -202,6 +203,24 @@ describe('chart option', () => {
     // In a visually hidden div: a table cannot be shrunk to 1px.
     expect(table.parentElement.classList.contains('visually-hidden')).toBe(true);
     expect(table.classList.contains('visually-hidden')).toBe(false);
+  });
+});
+
+describe('chart periods', () => {
+  test('the period chosen goes with the request for the data, the URL keeping its own query', () => {
+    expect(periodUrl('/stats/sales', 'period', 'week')).toBe('/stats/sales?period=week');
+    expect(periodUrl('/stats/sales?shop=2&period=day', 'period', 'year')).toBe('/stats/sales?shop=2&period=year');
+    expect(periodUrl('/stats/sales', undefined, null)).toBe('/stats/sales');
+  });
+
+  test('markPeriod marks the chosen link only', () => {
+    document.body.innerHTML = '<figure id="f"><a data-caelrik-period="week" class="btn-secondary" aria-current="true"></a>'
+      + '<a data-caelrik-period="year" class="btn-outline-secondary"></a></figure>';
+    markPeriod(document.getElementById('f'), 'year');
+    const [week, year] = document.querySelectorAll('a');
+    expect([week.getAttribute('aria-current'), year.getAttribute('aria-current')]).toEqual([null, 'true']);
+    expect(week.className).toBe('btn-outline-secondary');
+    expect(year.className).toBe('btn-secondary');
   });
 });
 

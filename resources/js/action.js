@@ -41,7 +41,8 @@ export function actionHtml(action, row, ariaLabel = null, small = true) {
   const title = attribute('title', action.iconOnly ? action.label : null);
 
   if (!action.request) {
-    return `<a${attribute('href', url)}${attribute('class', className)}${attribute('aria-label', name)}${title}>${label}</a>`;
+    return `<a${attribute('href', url)}${attribute('class', className)}${attribute('aria-label', name)}${title}`
+      + `${attribute('data-caelrik-ajax', action.ajax)}>${label}</a>`;
   }
 
   let fields = '';

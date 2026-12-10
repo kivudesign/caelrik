@@ -259,6 +259,38 @@ var caelrikExample = (function () {
 
   return {
     handles: function (url) { return pathOf(url) !== null; },
+    // A page of the example as a link that updates a part of it fetches it (?period=week):
+    // site/demos/example/build.php rendered it; null when it did not.
+    page: function (url) {
+      var name = /\/example\/([a-z0-9-]+)\.html$/.exec(url.pathname);
+      if (!name) {
+        return Promise.resolve(null);
+      }
+      var prefix = 'ajax:' + (name[1] === 'index' ? '/' : '/' + name[1]) + '?';
+      // The page rendered with the most of the request's parameters, and none it does not have
+      // (?period=month&visits=year takes the one for ?visits=year).
+      return answers().then(function (all) {
+        var best = null;
+        var most = -1;
+        Object.keys(all).forEach(function (key) {
+          if (key.indexOf(prefix) !== 0) {
+            return;
+          }
+          var params = new URLSearchParams(key.slice(prefix.length));
+          var count = 0;
+          var matches = true;
+          params.forEach(function (value, param) {
+            count += 1;
+            matches = matches && url.searchParams.get(param) === value;
+          });
+          if (matches && count > most) {
+            best = all[key].body;
+            most = count;
+          }
+        });
+        return best;
+      });
+    },
     order: order,
     answer: answer,
   };
@@ -272,7 +304,16 @@ var caelrikExample = (function () {
   var gaugeValues = {};
   var diagramStep = 0;
   window.fetch = function (resource, init) {
-    var url = new URL(typeof resource === 'string' ? resource : resource.url, window.location.href);
+    var url = new URL(typeof resource === 'string' || resource instanceof URL ? String(resource) : resource.url,
+      window.location.href);
+    // A link that updates a part of the page (Action::ajax(), Chart::ajax()), in the example app.
+    if (init && init.headers && init.headers['X-Caelrik-Target']) {
+      return caelrikExample.page(url).then(function (html) {
+        return html === null
+          ? send(resource, init)
+          : new Response(html, { status: 200, headers: { 'Content-Type': 'text/html' } });
+      });
+    }
     if (url.pathname.indexOf('/demo-api/') === -1) {
       return send(resource, init);
     }
@@ -313,6 +354,26 @@ var caelrikExample = (function () {
       diagramStep = (diagramStep + 1) % steps.length;
       return Promise.resolve(new Response(JSON.stringify({
         current: steps[diagramStep], done: steps.slice(0, diagramStep),
+      }), { status: 200, headers: { 'Content-Type': 'application/json' } }));
+    }
+    // The chart periods demo (site/demos/chart-periods.php): its sales for the period asked for,
+    // as the demo builds them.
+    if (/\/demo-api\/chart\/sales$/.test(url.pathname)) {
+      var period = url.searchParams.get('period') || 'week';
+      var periods = {
+        today: [['8h', '10h', '12h', '14h', '16h', '18h'], 12],
+        week: [['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'], 140],
+        month: [['Week 1', 'Week 2', 'Week 3', 'Week 4'], 900],
+        year: [['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], 3800],
+      };
+      var chosen = periods[period] || periods.week;
+      return Promise.resolve(new Response(JSON.stringify({
+        data: {
+          labels: chosen[0],
+          datasets: [{ label: 'Sales', data: chosen[0].map(function (label, index) {
+            return Math.round(chosen[1] * (1 + 0.35 * Math.sin(index * 1.3)));
+          }) }],
+        },
       }), { status: 200, headers: { 'Content-Type': 'application/json' } }));
     }
     // A live chart (Chart::url()->refresh()): a value that moves a little each time.

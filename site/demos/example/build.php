@@ -164,8 +164,10 @@ if (!is_dir($public . '/example')) {
 array_map('unlink', glob($public . '/example/*') ?: []);
 copy($root . '/examples/plain/example.css', $public . '/demo-assets/example.css');
 
+$rendered = [];
 foreach (array_keys($examplePages) as $route) {
-    file_put_contents($public . '/example/' . $slug($route) . '.html', $static((string) $render($route), $route));
+    $rendered[$route] = (string) $render($route);
+    file_put_contents($public . '/example/' . $slug($route) . '.html', $static($rendered[$route], $route));
 }
 
 // What the pages ask the server for when they open.
@@ -206,6 +208,19 @@ foreach (array_unique($people[1]) as $id) {
     $team = $render('/people/' . $id . '/team', true);
     if ($team !== null) {
         $answers['/people/' . $id . '/team'] = ['type' => 'text/html', 'body' => $static($team, '/org-chart')];
+    }
+}
+// The pages that links updating a part of a page (Action::ajax(), Chart::ajax()) fetch: the
+// same page with their query (?period=week). The runtime answers such a request (it has an
+// X-Caelrik-Target header) with that page, as the example's server does.
+foreach ($rendered as $route => $html) {
+    preg_match_all('~<a href="(\?[^"]*)"[^>]*\sdata-caelrik-ajax="~', $html, $links);
+    foreach (array_unique($links[1]) as $query) {
+        $query = html_entity_decode($query, ENT_QUOTES | ENT_HTML5);
+        $answers['ajax:' . $route . $query] = [
+            'type' => 'text/html',
+            'body' => $static((string) $render($route . $query), $route),
+        ];
     }
 }
 file_put_contents(

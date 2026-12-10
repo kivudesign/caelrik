@@ -62,6 +62,20 @@ final class Chart extends Component
 
     private string $renderer = 'svg';
 
+    /** @var array<string, string> key => label */
+    private array $periods = [];
+    private ?string $periodDefault = null;
+    private ?string $period = null;
+    private string $periodName = 'period';
+    private string $periodLabel = 'Period';
+
+    /** @var array<string, mixed> the request's query, kept in the periods' links */
+    private array $query = [];
+
+    /** @var list<Action> */
+    private array $actions = [];
+    private bool $ajax = false;
+
     public static function name(): string
     {
         return 'chart';
@@ -216,6 +230,100 @@ final class Chart extends Component
     }
 
     /**
+     * Choices of period above the chart, top right ("Today", "This week", "This month"…): a group
+     * of links, the chosen one marked (aria-current). Each link adds `?period=key` to the page's
+     * address, so without JavaScript the page opens again with that period, and period() reads it
+     * to build the data. With url(), the chart loads its data again with the period, in place;
+     * with ajax(), the chart is updated in place from the page itself.
+     *
+     * @param array<string, string> $periods Key => label, in order: ['today' => 'Today', 'month'
+     *     => 'This month']. A key is letters, digits, - and _.
+     * @param string|null $default The key chosen when the request has none; the first by default.
+     * @param string $name The query parameter: 'period' by default.
+     * @param string $label The group's accessible name: 'Period' by default.
+     * @throws InvalidArgumentException When there is no period, a key or $name is invalid, or
+     *     $default is not a key.
+     */
+    public function periods(
+        array $periods,
+        ?string $default = null,
+        string $name = 'period',
+        string $label = 'Period',
+    ): self {
+        if ($periods === []) {
+            throw new InvalidArgumentException('A chart needs one period at least.');
+        }
+        foreach (array_keys($periods) as $key) {
+            if (preg_match('/^[A-Za-z0-9_-]+$/', (string) $key) !== 1) {
+                throw new InvalidArgumentException(sprintf('Invalid period "%s": letters, digits, - and _.', $key));
+            }
+        }
+        if (preg_match('/^[A-Za-z_][A-Za-z0-9_-]*$/', $name) !== 1) {
+            throw new InvalidArgumentException(sprintf('Invalid period parameter "%s".', $name));
+        }
+        $periods = array_combine(array_map('strval', array_keys($periods)), array_values($periods));
+        if ($default !== null && !isset($periods[$default])) {
+            throw new InvalidArgumentException(sprintf('The default period "%s" is not one of the periods.', $default));
+        }
+        $this->periods = $periods;
+        $this->periodDefault = $default ?? (string) array_key_first($periods);
+        $this->periodName = $name;
+        $this->periodLabel = $label;
+
+        return $this;
+    }
+
+    /**
+     * The period the request asks for, checked against periods(): its key, or the default when
+     * the request has none or an unknown one. Call it with the same chart definition on the page
+     * and in url()'s endpoint, to build the data for that period. The request's other
+     * parameters are kept in the periods' links.
+     *
+     * @param array<string, mixed> $query The request's query: $_GET, $request->query->all(),
+     *     $request->query().
+     * @throws LogicException When the chart has no periods().
+     */
+    public function period(array $query = []): string
+    {
+        if ($this->periods === []) {
+            throw new LogicException(sprintf('Chart "%s": period() needs periods().', $this->id));
+        }
+        $asked = $query[$this->periodName] ?? null;
+        $this->period = is_string($asked) && isset($this->periods[$asked]) ? $asked : $this->periodDefault;
+        unset($query[$this->periodName]);
+        $this->query = $query;
+
+        return (string) $this->period;
+    }
+
+    /**
+     * Actions above the chart, top right, after the periods: a link to a full report, an export.
+     *
+     * @param Action ...$actions The actions, in order.
+     */
+    public function actions(Action ...$actions): self
+    {
+        array_push($this->actions, ...$actions);
+
+        return $this;
+    }
+
+    /**
+     * Updates the chart in place when a period is chosen: the period's page is fetched in the
+     * background, and the chart in its answer takes this one's place, without a data endpoint.
+     * The address bar follows, so a reload or Back keeps the period. With url(), the chart loads
+     * its data from there instead.
+     *
+     * @param bool $ajax True to update it in place; false (the default) to open the page again.
+     */
+    public function ajax(bool $ajax = true): self
+    {
+        $this->ajax = $ajax;
+
+        return $this;
+    }
+
+    /**
      * A fixed height. Without it, the chart is twice as wide as high, or square for pie,
      * doughnut, polar area, radar and gauge charts, and follows its container's width.
      *
@@ -319,7 +427,13 @@ final class Chart extends Component
             'data' => $this->url === null || $this->datasets !== [] ? $this->toData() : null,
             'url' => $this->url,
             'refresh' => $this->refresh,
-            'title' => $this->showTitle ? $this->title : null,
+            // A header (periods, actions) writes the title itself.
+            'title' => $this->showTitle && !$this->hasHeader() ? $this->title : null,
+            'period' => $this->periods === [] || $this->url === null ? null : [
+                'name' => $this->periodName,
+                'current' => $this->currentPeriod(),
+                'default' => $this->periodDefault,
+            ],
             'height' => $this->height,
             'patterns' => $this->patterns,
             'theme' => $this->theme === null ? null : array_filter(
@@ -341,11 +455,80 @@ final class Chart extends Component
             'role' => 'img',
             'aria-label' => $this->title,
         ], '');
+        $attributes = $this->rootAttributes(['caelrik-chart']);
+        if ($this->periods !== []) {
+            // What is said once the chart is updated in place: "Sales: This week".
+            $attributes['data-caelrik-updated'] = $this->title . ': ' . $this->periods[$this->currentPeriod()];
+        }
 
         return Html::tag(
             'figure',
-            $this->rootAttributes(['caelrik-chart']),
-            Html::tag('div', ['class' => 'caelrik-chart__canvas'], $surface) . $this->dataTable(),
+            $attributes,
+            $this->renderHeader()
+            . Html::tag('div', ['class' => 'caelrik-chart__canvas'], $surface) . $this->dataTable(),
+        );
+    }
+
+    private function hasHeader(): bool
+    {
+        return $this->periods !== [] || $this->actions !== [];
+    }
+
+    private function currentPeriod(): string
+    {
+        return $this->period ?? (string) $this->periodDefault;
+    }
+
+    /**
+     * The title, the periods and the actions, above the chart.
+     */
+    private function renderHeader(): string
+    {
+        if (!$this->hasHeader()) {
+            return '';
+        }
+        $tools = '';
+        if ($this->periods !== []) {
+            $links = '';
+            foreach ($this->periods as $key => $label) {
+                $current = $key === $this->currentPeriod();
+                $links .= Html::tag('a', [
+                    'href' => '?' . http_build_query([...$this->query, $this->periodName => $key]),
+                    'class' => 'btn btn-sm caelrik-action-button '
+                        . ($current ? 'btn-secondary' : 'btn-outline-secondary'),
+                    'aria-current' => $current ? 'true' : null,
+                    'data-caelrik-period' => $key,
+                    // Its parameter: in the browser, the link sets it in the page's current
+                    // address, which keeps what other charts chose.
+                    'data-caelrik-param' => $this->periodName,
+                    // With url(), chart.js loads the data itself.
+                    'data-caelrik-ajax' => $this->ajax && $this->url === null ? $this->id : null,
+                ], Html::escape($label));
+            }
+            $tools .= Html::tag('div', [
+                'class' => 'btn-group caelrik-chart__periods',
+                'role' => 'group',
+                'aria-label' => $this->periodLabel,
+            ], $links);
+        }
+        foreach ($this->actions as $action) {
+            $tools .= $action->render(small: true);
+        }
+        $title = $this->showTitle
+            ? Html::tag('p', ['class' => 'caelrik-chart__title'], Html::escape($this->title))
+            : '';
+        $status = $this->periods !== [] && $this->url !== null
+            ? Html::tag('div', [
+                'class' => 'visually-hidden',
+                'role' => 'status',
+                'data-caelrik-chart-status' => true,
+            ], '')
+            : '';
+
+        return Html::tag(
+            'div',
+            ['class' => 'caelrik-chart__header'],
+            $title . Html::tag('div', ['class' => 'caelrik-chart__tools'], $tools) . $status,
         );
     }
 
