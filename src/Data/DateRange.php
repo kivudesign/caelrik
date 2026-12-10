@@ -17,6 +17,9 @@ final class DateRange
     /** Longest range accepted from a request, to keep event queries bounded. */
     public const MAX_DAYS = 400;
 
+    /**
+     * The dates from $start to $end: the end after the start, at most 400 days apart.
+     */
     public function __construct(
         public readonly DateTimeImmutable $start,
         public readonly DateTimeImmutable $end,
@@ -31,6 +34,8 @@ final class DateRange
     }
 
     /**
+     * Reads the range a calendar asks for: start and end in the query string.
+     *
      * @param array<string, mixed> $query Usually `$_GET` or `$request->query()`.
      */
     public static function fromQuery(array $query, ?DateTimeZone $timeZone = null): self

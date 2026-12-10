@@ -150,6 +150,9 @@ final class Section
     }
 
     /**
+     * The section's HTML in a form: a heading, or a fieldset, and its fields. Form::render() calls
+     * it.
+     *
      * @param Closure(Field|Repeater): string $renderField the form renders each field or repeater,
      *                                                with its error and value
      * @param Closure(Field|Repeater): bool   $hasError
@@ -257,6 +260,8 @@ final class Section
     }
 
     /**
+     * The section's fields, sections and repeaters, in order.
+     *
      * @return list<Field|Section|Repeater>
      */
     public function getItems(): array

@@ -121,6 +121,9 @@ final class ComponentRegistry
     }
 
     /**
+     * Adds a component class under its name(), replacing one of the same name. Register its
+     * initializer in the browser with Caelrik.register(name, fn).
+     *
      * @param class-string<Component> $class
      */
     public function register(string $class): self
@@ -161,6 +164,8 @@ final class ComponentRegistry
     }
 
     /**
+     * The registered components: name => class.
+     *
      * @return array<string, class-string<Component>>
      */
     public function all(): array

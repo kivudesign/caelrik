@@ -168,6 +168,8 @@ final class ThemeBuilder extends Component
     }
 
     /**
+     * Has no effect.
+     *
      * @deprecated Since 0.2.0, without effect: it switched the Material and Tailwind looks,
      *             which were removed. It will be removed in 1.0.
      */
@@ -176,7 +178,12 @@ final class ThemeBuilder extends Component
         return $this;
     }
 
-    /** @param array<string, string> $labels Keys from self::LABELS, or token names for their label. */
+    /**
+     * Translates the builder's texts: ThemeBuilder::LABELS lists every key with its English text; a
+     * color token's name (ThemeBuilder::TOKENS) translates that color's label.
+     *
+     * @param array<string, string> $labels Keys from self::LABELS, or token names for their label.
+     */
     public function labels(array $labels): self
     {
         foreach ($labels as $key => $text) {

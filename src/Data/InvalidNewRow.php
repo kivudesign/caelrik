@@ -13,6 +13,8 @@ use RuntimeException;
 final class InvalidNewRow extends RuntimeException
 {
     /**
+     * A refused new row, with a message for each refused field.
+     *
      * @param array<string, string> $errors A message per refused field.
      */
     public function __construct(public readonly array $errors)

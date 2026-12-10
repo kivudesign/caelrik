@@ -233,6 +233,9 @@ final class ListView extends Component
     }
 
     /**
+     * The items, for a client-side list: arrays of field => value. The browser pages, searches and
+     * sorts them; without JavaScript, they are all shown. Not with url().
+     *
      * @param iterable<array<string, mixed>> $rows
      */
     public function rows(iterable $rows): self
@@ -322,6 +325,8 @@ final class ListView extends Component
     }
 
     /**
+     * Translates the list's texts: ListView::LABELS lists every key with its English text.
+     *
      * @param array<string, string> $labels Keys from self::LABELS.
      */
     public function labels(array $labels): self

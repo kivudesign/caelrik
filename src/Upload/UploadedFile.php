@@ -13,6 +13,10 @@ namespace Caelrik\Ui\Upload;
  */
 final class UploadedFile
 {
+    /**
+     * A received file: its temporary path, the name the browser sent, and PHP's upload error. In
+     * plain PHP, use UploadedFile::fromGlobals().
+     */
     public function __construct(
         public readonly string $path,
         public readonly string $clientName,

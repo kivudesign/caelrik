@@ -12,6 +12,9 @@ namespace Caelrik\Ui\Data;
  */
 final class StepChange
 {
+    /**
+     * A step's change, as Diagram::stepChange() makes it once checked.
+     */
     public function __construct(
         public readonly string $text,
         public readonly string $shape,

@@ -27,6 +27,9 @@ use Doctrine\ORM\QueryBuilder;
 final class DoctrineDataSource implements DataSourceInterface
 {
     /**
+     * A data source on a Doctrine query builder: respond() pages, sorts, searches, filters and
+     * totals it in DQL. Scope the query to what the user may see.
+     *
      * @param list<string> $searchable Search fields used when the request does not specify any.
      * @param array<string, string> $fieldMap Public field name => DQL path (e.g. 'author' => 'a.name').
      */

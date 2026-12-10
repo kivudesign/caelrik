@@ -10,6 +10,9 @@ namespace Caelrik\Ui\Support;
 final class Arr
 {
     /**
+     * The value at a path: 'user.name' reads $row['user']['name']; a key with a dot is read first
+     * as it is. Null when it is missing.
+     *
      * @param array<array-key, mixed> $row
      */
     public static function get(array $row, string $path): mixed
@@ -32,6 +35,9 @@ final class Arr
     }
 
     /**
+     * Sets the value at a path, making the nested arrays it needs: 'user.name' sets
+     * $row['user']['name'].
+     *
      * @param array<array-key, mixed> $row
      */
     public static function set(array &$row, string $path, mixed $value): void

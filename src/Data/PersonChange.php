@@ -12,6 +12,9 @@ namespace Caelrik\Ui\Data;
  */
 final class PersonChange
 {
+    /**
+     * A person's change, as OrgChart::personChange() makes it once checked.
+     */
     public function __construct(
         public readonly string $name,
         public readonly ?string $title,

@@ -182,7 +182,18 @@ final class Grid extends Component
     }
 
     /**
-     * @param (callable(Column): mixed)|null $configure
+     * Adds a column, after the others. The function, when given, receives the Column to set it:
+     * sortable(), searchable(), hidden(), filter(), total(), editable() and the others; what it
+     * returns is ignored. A grid needs one column at least.
+     *
+     *     ->column('id', 'ID', static fn (Column $c) => $c->hidden())
+     *     ->column('total', 'Total', static fn (Column $c) => $c->total()->className('text-end'))
+     *
+     * @param string $field The rows' field it shows: 'email', or 'customer.name' for a nested one.
+     * @param string|null $title Its header; the field by default ('customer_name' reads "Customer
+     *     name").
+     * @param (callable(Column): mixed)|null $configure Sets the column's options; null for none.
+     * @throws InvalidArgumentException When $field is not a valid field name.
      */
     public function column(string $field, ?string $title = null, ?callable $configure = null): self
     {
@@ -210,6 +221,8 @@ final class Grid extends Component
     }
 
     /**
+     * The grid's columns, in order.
+     *
      * @return list<Column>
      */
     public function getColumns(): array
@@ -228,6 +241,10 @@ final class Grid extends Component
     }
 
     /**
+     * The rows, for a client-side grid: arrays of field => value, nested for a dot field
+     * ('customer.name'). The browser sorts, searches and pages them; without JavaScript, they are
+     * all shown. Not with url().
+     *
      * @param iterable<array<string, mixed>> $rows
      */
     public function rows(iterable $rows): self

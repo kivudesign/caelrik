@@ -98,6 +98,9 @@ final class Theme
     }
 
     /**
+     * A theme read from an array, as in theme.json: its name, its light and dark colors, and its
+     * radius, font and shadow when given.
+     *
      * @param array<mixed> $data A theme as in theme/theme.schema.json.
      * @throws InvalidArgumentException When a value is missing, unknown or malformed.
      */
@@ -145,7 +148,11 @@ final class Theme
         return $theme;
     }
 
-    /** @throws InvalidArgumentException When the JSON is invalid or the theme is malformed. */
+    /**
+     * A theme read from JSON, as in theme.json.
+     *
+     * @throws InvalidArgumentException When the JSON is invalid or the theme is malformed.
+     */
     public static function fromJson(string $json): self
     {
         try {
@@ -160,6 +167,9 @@ final class Theme
         return self::fromArray($data);
     }
 
+    /**
+     * The theme's name, written at the top of its stylesheet.
+     */
     public function name(string $name): self
     {
         if (preg_match('/^[\p{L}\p{N} ._-]{1,60}$/u', $name) !== 1) {
@@ -172,7 +182,11 @@ final class Theme
         return $this;
     }
 
-    /** @param string $color "#rrggbb" */
+    /**
+     * Sets a color of a mode: a token of Theme::TOKENS (primary, body-bg...) in light or dark.
+     *
+     * @param string $color "#rrggbb"
+     */
     public function color(string $mode, string $token, string $color): self
     {
         if (!in_array($mode, self::MODES, true)) {
@@ -242,7 +256,11 @@ final class Theme
         return $this->name;
     }
 
-    /** @return array<string, string> token => #rrggbb */
+    /**
+     * Every color of a mode: token => #rrggbb.
+     *
+     * @return array<string, string> token => #rrggbb
+     */
     public function palette(string $mode): array
     {
         if (!in_array($mode, self::MODES, true)) {
@@ -294,13 +312,21 @@ final class Theme
         return Stylesheet::render($this);
     }
 
-    /** @return list<ContrastResult> */
+    /**
+     * The contrast of each color pair, in both modes, against its WCAG minimum.
+     *
+     * @return list<ContrastResult>
+     */
     public function contrast(): array
     {
         return Contrast::report($this);
     }
 
-    /** @return array<string, mixed> The theme as in theme/theme.schema.json. */
+    /**
+     * The theme as an array, to save as theme.json.
+     *
+     * @return array<string, mixed> The theme as in theme/theme.schema.json.
+     */
     public function toArray(): array
     {
         return array_filter([

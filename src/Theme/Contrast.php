@@ -52,7 +52,11 @@ final class Contrast
         return $results;
     }
 
-    /** @return list<ContrastResult> Only the pairs below their minimum. */
+    /**
+     * The theme's color pairs whose contrast is below their WCAG minimum, in both modes.
+     *
+     * @return list<ContrastResult> Only the pairs below their minimum.
+     */
     public static function failures(Theme $theme): array
     {
         $failed = static fn (ContrastResult $result): bool => !$result->passes();
@@ -60,7 +64,12 @@ final class Contrast
         return array_values(array_filter(self::report($theme), $failed));
     }
 
-    /** @return list<array{foreground: string, background: string, minimum: float, label: string, wcag: string}> */
+    /**
+     * The color pairs that are checked, with their minimum ratio, what they are and their WCAG
+     * criterion.
+     *
+     * @return list<array{foreground: string, background: string, minimum: float, label: string, wcag: string}>
+     */
     public static function pairs(): array
     {
         if (self::$pairs === null) {

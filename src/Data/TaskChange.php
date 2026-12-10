@@ -16,6 +16,9 @@ use DateTimeImmutable;
  */
 final class TaskChange
 {
+    /**
+     * A task's change, as Gantt::taskChange() makes it once checked.
+     */
     public function __construct(
         public readonly DateTimeImmutable $start,
         public readonly DateTimeImmutable $end,

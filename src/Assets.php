@@ -70,6 +70,9 @@ final class Assets
     }
 
     /**
+     * The tags that load Caelrik UI, for the page's <head>: its stylesheet, its script (deferred),
+     * and a custom theme's stylesheet last. Load Bootstrap's CSS and JS before them.
+     *
      * @param string|null $nonce CSP nonce. Also printed as <meta name="csp-nonce">, which
      *                           FullCalendar reads to allow the styles it injects at runtime.
      * @param string $theme Deprecated: always "bootstrap", the only look since 0.2.0. Kept

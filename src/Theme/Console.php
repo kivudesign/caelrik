@@ -45,6 +45,8 @@ final class Console
     private $err;
 
     /**
+     * The command, writing its output and its errors to these streams (STDOUT and STDERR).
+     *
      * @param resource $out
      * @param resource $err
      */
@@ -54,7 +56,12 @@ final class Console
         $this->err = $err;
     }
 
-    /** @param list<string> $argv Arguments without the script name. */
+    /**
+     * Runs the command and returns its exit code: 0 done, 1 a contrast check failed, 2 invalid
+     * usage or an invalid theme.
+     *
+     * @param list<string> $argv Arguments without the script name.
+     */
     public function run(array $argv): int
     {
         $options = array_values(array_filter($argv, static fn (string $arg): bool => str_starts_with($arg, '--')));

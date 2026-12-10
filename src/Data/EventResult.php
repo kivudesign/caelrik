@@ -14,6 +14,8 @@ use JsonSerializable;
 final class EventResult implements JsonSerializable
 {
     /**
+     * The events of a range, as an event source returns them.
+     *
      * @param list<Event> $events
      */
     public function __construct(
@@ -23,6 +25,8 @@ final class EventResult implements JsonSerializable
     }
 
     /**
+     * The answer to send as JSON: the events under data, the range and their count under meta.
+     *
      * @return array{data: list<array<string, mixed>>, meta: array<string, mixed>}
      */
     public function toArray(): array

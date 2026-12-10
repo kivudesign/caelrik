@@ -56,6 +56,9 @@ final class Grid
     }
 
     /**
+     * Writes the items in a Bootstrap grid of $columns columns, each as wide as its column span,
+     * from the breakpoint up.
+     *
      * @param list<Field|Section|Repeater>            $items
      * @param Closure(Field|Section|Repeater): string $render
      */

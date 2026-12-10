@@ -14,6 +14,9 @@ use DateTimeImmutable;
  */
 final class NewTask
 {
+    /**
+     * A new task, as Gantt::newTask() makes it once checked.
+     */
     public function __construct(
         public readonly string $name,
         public readonly DateTimeImmutable $start,

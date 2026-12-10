@@ -12,6 +12,9 @@ use JsonSerializable;
 final class StoredFile implements JsonSerializable
 {
     /**
+     * A stored upload: where it is, its random name, the name it was sent with, its real MIME type
+     * and its size in bytes.
+     *
      * @param string $name Random stored file name (e.g. "3f2a…9c.pdf"), safe to use in paths.
      * @param string $originalName Sanitized client name, for display only: never use it in a path.
      */

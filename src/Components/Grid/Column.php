@@ -29,6 +29,9 @@ final class Column
     private ?Editor $editor = null;
     private ?Closure $format = null;
 
+    /**
+     * A column of a grid; Column::make() and Grid::column() are the same.
+     */
     public function __construct(private readonly string $field, ?string $title = null)
     {
         if (!DataRequest::isValidField($field)) {
@@ -313,6 +316,8 @@ final class Column
     }
 
     /**
+     * The column's options for the grid's script.
+     *
      * @return array<string, mixed>
      */
     public function toArray(): array

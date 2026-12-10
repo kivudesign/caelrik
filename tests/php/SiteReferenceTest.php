@@ -70,6 +70,43 @@ final class SiteReferenceTest extends TestCase
         self::assertSame([], $missing);
     }
 
+    /**
+     * A docblock of @param and @return lines only says nothing on the site: each method says
+     * what it does. A method that implements an interface's or overrides a parent's (render(),
+     * toArray(), jsonSerialize()) is described there.
+     */
+    public function testEveryPublicMethodSaysWhatItDoes(): void
+    {
+        $missing = [];
+        $root = dirname(__DIR__, 2) . '/src/';
+        $files = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($root, FilesystemIterator::SKIP_DOTS));
+        foreach ($files as $file) {
+            $class = 'Caelrik\\Ui\\' . str_replace(['/', '\\'], '\\', substr($file->getPathname(), strlen($root), -4));
+            try {
+                $reflection = new ReflectionClass($class);
+            } catch (Throwable) {
+                continue;
+            }
+            foreach ($reflection->getMethods(ReflectionMethod::IS_PUBLIC) as $method) {
+                $name = $method->getName();
+                if (
+                    $method->getDeclaringClass()->getName() !== $class
+                    || (str_starts_with($name, '__') && $name !== '__construct')
+                    || $method->hasPrototype()
+                ) {
+                    continue;
+                }
+                $text = preg_replace('#^\s*/\*\*|\*/\s*$|^\s*\*#m', '', (string) $method->getDocComment());
+                $first = trim(strtok(trim((string) $text), "\n") ?: '');
+                if ($first === '' || str_starts_with($first, '@')) {
+                    $missing[] = $class . '::' . $name;
+                }
+            }
+        }
+
+        self::assertSame([], $missing);
+    }
+
     public function testDocblocksAreSafeForTheSite(): void
     {
         $components = (string) file_get_contents($this->output . '/components.md');

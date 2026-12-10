@@ -10,6 +10,9 @@ namespace Caelrik\Ui\Data;
  */
 final class CellEdit
 {
+    /**
+     * A cell's new value, as Grid::cellEdit() makes it once checked.
+     */
     public function __construct(
         public readonly string $field,
         public readonly string|int|float|bool|null $value,

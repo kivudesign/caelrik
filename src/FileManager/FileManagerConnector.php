@@ -17,6 +17,9 @@ use LogicException;
 final class FileManagerConnector
 {
     /**
+     * Answers the file manager's request and ends it: a 403 when the user may not, else elFinder's
+     * answer on the configured folder.
+     *
      * @param bool $authorized Result of the application's authorization check (policy, voter,
      *                         role...). There is deliberately no default.
      */

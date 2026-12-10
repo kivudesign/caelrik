@@ -260,6 +260,9 @@ final class Repeater
     }
 
     /**
+     * The repeater's HTML in a form: its rows of fields, with their Add, Remove and Move buttons.
+     * Form::render() calls it.
+     *
      * @param Closure(Field): string $renderField the form renders each field, with its error and value
      */
     public function render(string $formId, Closure $renderField, ?string $error): string

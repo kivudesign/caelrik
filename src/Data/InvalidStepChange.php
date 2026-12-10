@@ -13,6 +13,8 @@ use RuntimeException;
 final class InvalidStepChange extends RuntimeException
 {
     /**
+     * The answer to send as JSON, with a 422: {"message": "..."}, shown to the user.
+     *
      * @return array{message: string}
      */
     public function toArray(): array

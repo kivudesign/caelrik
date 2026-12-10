@@ -12,6 +12,9 @@ namespace Caelrik\Ui\Data;
  */
 final class NewColumn
 {
+    /**
+     * A new column, as TaskBoard::newColumn() makes it once checked.
+     */
     public function __construct(
         public readonly string $key,
         public readonly string $label,

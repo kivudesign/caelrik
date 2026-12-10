@@ -12,6 +12,9 @@ use Caelrik\Ui\Support\Arr;
 final class ArrayDataSource implements DataSourceInterface
 {
     /**
+     * A data source on rows in memory: respond() pages, sorts, searches, filters and totals them in
+     * PHP.
+     *
      * @param list<array<string, mixed>> $rows
      */
     public function __construct(private readonly array $rows)

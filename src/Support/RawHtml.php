@@ -12,6 +12,9 @@ use Stringable;
  */
 final class RawHtml implements Stringable
 {
+    /**
+     * HTML you trust, inserted as it is; Html::raw() is the same.
+     */
     public function __construct(private readonly string $html)
     {
     }
