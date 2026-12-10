@@ -55,11 +55,11 @@ Card::make('quota')
     ->footer('Checked 5 minutes ago', 'warning'); // a tinted footer
 ```
 
-| Method | Use |
-|---|---|
-| `header($color = null, $solid = false)` | Puts the title and subtitle in a header box at the top. Without a color, it is Bootstrap's gray header. Needs a `title()`. |
-| `footer($footer, $color = null, $solid = false)` | The footer, tinted or filled. Without a color, it is gray text on the card. |
-| `border($color)` | The card's border in that color. |
+| Method | Default | Use |
+|---|---|---|
+| `header($color = null, $solid = false)` | off | Puts the title and subtitle in a header box at the top. Without a color, it is Bootstrap's gray header. Needs a `title()`. |
+| `footer($footer, $color = null, $solid = false)` | none | The footer, tinted or filled. Without a color, it is gray text on the card. |
+| `border($color)` | the page's | The card's border in that color. |
 
 - **The colors** are `primary`, `secondary`, `success`, `danger`, `warning`, `info` and `dark`.
 - **Soft or solid**: by default, a box is tinted, with Bootstrap's subtle background and emphasis text (`bg-warning-subtle text-warning-emphasis`). With `solid: true`, it is filled (`text-bg-warning`), for what must be seen first. Use solid for one box of a card, and soft for the rest.

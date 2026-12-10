@@ -8,11 +8,11 @@ A [Quill 2](https://quilljs.com/) editor in a form field. It submits HTML, which
 
 ## Options
 
-| Method | Use |
-|---|---|
-| `Field::editor($name, $label = null)` | The field. Without JavaScript it is a textarea. |
-| `toolbar('basic' \| 'standard' \| 'full')` | Toolbar presets (default `standard`), or a Quill toolbar array. Presets limit pasted content to the same formats. |
-| `required()`, `help()`, `value($html)` | As for other fields. |
+| Method | Default | Use |
+|---|---|---|
+| `Field::editor($name, $label = null)` |  | The field. Without JavaScript it is a textarea. |
+| `toolbar('basic' \| 'standard' \| 'full')` | `standard` | Toolbar presets (default `standard`), or a Quill toolbar array. Presets limit pasted content to the same formats. |
+| `required()`, `help()`, `value($html)` |  | As for other fields. |
 
 ## Sanitize on the server
 
