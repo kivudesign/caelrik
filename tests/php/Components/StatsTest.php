@@ -125,10 +125,11 @@ final class StatsTest extends TestCase
     {
         $start = Stat::make('s')->label('People')->value(250)->icon('people', position: 'start')->render();
         self::assertStringContainsString('caelrik-stat-icon-start', $start);
+        // The label on top, as without a square; the square beside the value and trend.
         self::assertMatchesRegularExpression(
-            '~<div class="caelrik-stat-main"><span class="caelrik-stat-icon"><span class="caelrik-stat-icon-box">'
-            . '<svg[^>]*aria-hidden="true".*</span></span><div class="caelrik-stat-text">'
-            . '<p class="caelrik-stat-label">People</p>~',
+            '~<div class="card-body"><p class="caelrik-stat-label">People</p><div class="caelrik-stat-main">'
+            . '<span class="caelrik-stat-icon"><span class="caelrik-stat-icon-box"><svg[^>]*aria-hidden="true".*'
+            . '</span></span><div class="caelrik-stat-text"><p class="caelrik-stat-value">250</p>~',
             $start,
         );
 
@@ -146,8 +147,10 @@ final class StatsTest extends TestCase
     public function testAnIconAtTheEndCannotShareItWithAnInlineSparkline(): void
     {
         $side = Stat::make('s')->label('People')->value(250)->sparkline([1, 2], inline: true);
-        self::assertStringContainsString(
-            'caelrik-stat-icon-box',
+        // The label on top; under it the square, the value, and the sparkline.
+        self::assertMatchesRegularExpression(
+            '~<p class="caelrik-stat-label">People</p><div class="caelrik-stat-main"><span class="caelrik-stat-icon">'
+            . '.*<div class="caelrik-stat-text"><p class="caelrik-stat-value">250</p></div><span[^>]*caelrik-stat-sparkline~',
             (clone $side)->icon('people', position: 'start')->render(),
         );
 

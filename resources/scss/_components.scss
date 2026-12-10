@@ -1499,8 +1499,9 @@ html:not(.caelrik-js) {
   padding-top: 0.5rem;
 }
 
-// icon($icon, position: 'start' | 'end'): the icon in a tinted square beside the text (label,
-// value, trend, description), as high as the text (2.5rem to 5rem), the glyph half its size.
+// icon($icon, position: 'start' | 'end'): under the label, the icon in a tinted square beside
+// the value, trend and description, as high as they are (2.5rem to 5rem), the glyph half its
+// size. With value(inline: true), the square is beside the label's row and the description.
 .caelrik-stat-main {
   display: flex;
   gap: 1rem;
@@ -1509,6 +1510,20 @@ html:not(.caelrik-js) {
 
 .caelrik-stat-main > .caelrik-stat-text {
   flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+// An inline sparkline after the square and the text, as beside the text without a square.
+.caelrik-stat-main > .caelrik-sparkline.caelrik-stat-sparkline {
+  flex: 0 0 40%;
+  align-self: center;
+  width: 40%;
+  height: 3rem;
+  margin-top: 0;
+  padding-top: 0;
 }
 
 // The column of the square: as high as the text, the square centred in it.

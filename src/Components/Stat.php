@@ -226,7 +226,8 @@ final class Stat extends Component
      *     trust, or null for none.
      * @param string $position Where it goes:
      *     - label (the default): small, before the label;
-     *     - start: in a tinted square left of the label, value and trend, as high as they are;
+     *     - start: under the label, in a tinted square left of the value and trend, as high as they
+     *       are (beside the label's row with value(inline: true));
      *     - end: the same square on the right. Not with an inline sparkline, which takes that
      *       place: render() throws a LogicException.
      * @throws InvalidArgumentException When $position is another.
@@ -278,21 +279,25 @@ final class Stat extends Component
                 Icon::html($this->icon),
             ))
             : '';
-        $beside = fn (string $text): string => Html::tag(
+        // The square beside the text under the label (and an inline sparkline after them).
+        $beside = fn (string $text, string $after = ''): string => Html::tag(
             'div',
             ['class' => 'caelrik-stat-main'],
             $iconBox === '' || $this->iconPosition === 'end'
-                ? Html::tag('div', ['class' => 'caelrik-stat-text'], $text) . $iconBox
-                : $iconBox . Html::tag('div', ['class' => 'caelrik-stat-text'], $text),
+                ? Html::tag('div', ['class' => 'caelrik-stat-text'], $text) . $iconBox . $after
+                : $iconBox . Html::tag('div', ['class' => 'caelrik-stat-text'], $text) . $after,
         );
         if ($boxed) {
             $classes[] = 'caelrik-stat-icon-' . $this->iconPosition;
         }
 
-        if ($side) {
+        if ($side && $boxed) {
+            // The label on top; under it the square, the value and trend, and the sparkline.
+            $body = $label . $beside($figure . $description, $this->renderSparkline());
+        } elseif ($side) {
             // The sparkline beside the text, which stays one stacked block.
             $classes[] = 'caelrik-stat-side';
-            $body = $iconBox . Html::tag('div', ['class' => 'caelrik-stat-text'], $label . $figure . $description)
+            $body = Html::tag('div', ['class' => 'caelrik-stat-text'], $label . $figure . $description)
                 . $this->renderSparkline();
         } elseif ($this->valueInline) {
             // The value on the label's row, its trend attached under it.
@@ -301,8 +306,9 @@ final class Stat extends Component
                 . Html::tag('div', ['class' => 'caelrik-stat-figure'], $figure)) . $description;
             $body = ($boxed ? $beside($text) : $text) . $this->renderSparkline();
         } else {
-            $text = $label . $figure . $description;
-            $body = ($boxed ? $beside($text) : $text) . $this->renderSparkline();
+            // The label on top, as without a square; the square beside the value and trend.
+            $body = $label . ($boxed ? $beside($figure . $description) : $figure . $description)
+                . $this->renderSparkline();
         }
 
         return Html::tag(

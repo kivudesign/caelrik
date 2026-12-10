@@ -50,7 +50,7 @@ Stat::make('projects')->label('Projects')->value(12)->icon('kanban', position: '
 ```
 
 - **`label`** (the default): a small icon before the label, in the stat's color.
-- **`start`** and **`end`**: the icon in a square tinted with the stat's color, beside the label, value, trend and description. The square is as high as that text, from 2.5rem to 5rem, and centred on it; the icon is half its size. A sparkline under them keeps the tile's width.
+- **`start`** and **`end`**: the label stays on top, and under it the icon is in a square tinted with the stat's color, beside the value, trend and description. The square is as high as they are, from 2.5rem to 5rem, and centred on them; the icon is half its size. A sparkline under them keeps the tile's width. With `value($value, inline: true)`, the value is on the label's row: the square is beside that row and the description.
 - **With an inline sparkline**, the sparkline takes the end: the square goes at the `start`. `end` there throws a `LogicException` when the stat renders.
 - The icon is decorative (hidden from screen readers): the label says what the figure is. Its colors keep 3:1 against the tint, in light and dark mode.
 
