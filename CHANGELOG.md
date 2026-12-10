@@ -6,6 +6,13 @@ The same version is published on Packagist (`caelrik/ui`) and npm (`@caelrik/ui`
 
 ## [Unreleased]
 
+### Fixed
+
+- **Chart**: ECharts' `label` in a dataset's options (`['label' => ['show' => true]]`, the values written on the chart) was lost: the dataset's name took its place. `dataset()` now sends it under the dataset's `series` key, which the chart merges into the series; an endpoint can send it there too.
+- **Chart**: an axis name (`'yAxis' => ['name' => 'Revenue']`) is written in the page's text color, in light and dark mode, instead of the light grid color, which did not contrast with the page.
+- **Chart**: the data table of a scatter or bubble chart has a row per point, with its `x`, `y` (and `r`) in columns, named by its label or its number. It was empty without labels, and showed `[1,2]` or `{"x":1,"y":2}` with them.
+- **Chart**: the data table's corner cell is a `td`: an empty `th` was a column header without a name (axe-core's `empty-table-header`).
+
 ### Changed
 
 - **Documentation**: Chart explained from the start. How a chart is built (labels, and datasets that are series, not ECharts' `dataset`); the values each chart type takes, points and bubbles included; dataset options, how to read ECharts' documentation as PHP arrays, and the options used most; `fromRows()` with its rows; an endpoint's answer, in plain PHP, Laravel and Symfony, and what stays on the page; chart options and how they merge, with recipes; every method with its default.

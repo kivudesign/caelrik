@@ -39,8 +39,8 @@ ECharts has a component also called [`dataset`](https://echarts.apache.org/en/op
 | `pie`, `doughnut` | The slices | A ring: a second dataset is a second ring inside the first | A number |
 | `polarArea` | The slices: equal angles, the radius shows the value | A ring | A number |
 | `radar` | The axes around the center | A shape over the axes | A number per axis |
-| `scatter` | The points' names, for the data table | A set of points | A point: `[x, y]` or `['x' => 1, 'y' => 2]` |
-| `bubble` | The points' names, for the data table | A set of bubbles | `[x, y, r]` or `['x' => 1, 'y' => 2, 'r' => 10]`: `r` is the radius, in pixels |
+| `scatter` | The points' names, in the data table (optional) | A set of points | A point: `[x, y]` or `['x' => 1, 'y' => 2]` |
+| `bubble` | The points' names, in the data table (optional) | A set of bubbles | `[x, y, r]` or `['x' => 1, 'y' => 2, 'r' => 10]`: `r` is the radius, in pixels |
 | `gauge` | The values' names, under each dial | A dial ([Gauges and live data](#gauges-and-live-data)) | A number |
 
 - **Numbers**: integers or floats. Database drivers often return numbers as strings (`'1200.50'`): cast them (`(float) $row['total']`), or use `fromRows()`, which does.
@@ -85,6 +85,9 @@ The series options are on the page of each series type: a line chart's are under
 | `'lineStyle' => ['type' => 'dashed']` | line, radar | A dashed (`'dashed'`) or dotted (`'dotted'`) line |
 | `'markLine' => ['data' => [['type' => 'average']]]` | line, bar | A line at the average (`'min'`, `'max'`, or a value: `['yAxis' => 100]`) |
 | `'markPoint' => ['data' => [['type' => 'max']]]` | line, bar | A pin on the highest (or lowest) value |
+| `'label' => ['show' => true, 'position' => 'top']` | line, bar, scatter | Writes each value on the chart: above (`'top'`) or inside (`'inside'`) a bar, next to a point |
+
+ECharts' `label` is the only option whose name Caelrik also uses: in the data sent to the browser, a dataset's `label` is its name. `dataset()` puts ECharts' `label` under the dataset's `series` key instead, and the chart merges `series` into the series. An endpoint does the same: `{"label": "Sales", "data": [3, 5], "series": {"label": {"show": true}}}`.
 
 `markLine`, `markPoint` and `markArea` load a second chunk of ECharts, only on the charts that use them (see [More chart types](#more-chart-types)).
 
@@ -213,6 +216,8 @@ Chart::make('revenue')
 | You want | Write |
 |---|---|
 | A unit on the y axis | `->options(['yAxis' => ['axisLabel' => ['formatter' => '{value} €']]])` |
+| A name on an axis | `->options(['yAxis' => ['name' => 'Revenue'], 'xAxis' => ['name' => 'Month']])`: in the page's text color |
+| Values written on the bars | `['label' => ['show' => true, 'position' => 'top']]` in a dataset's options |
 | Whole numbers only on the y axis | `->options(['yAxis' => ['minInterval' => 1]])` |
 | Stacked bars | `['stack' => 'total']` in each dataset's options |
 | Horizontal bars | `->type('bar')->options(['xAxis' => ['type' => 'value'], 'yAxis' => ['type' => 'category', 'data' => $labels]])` |
@@ -327,6 +332,7 @@ Once the chart is ready, its ECharts instance is on its element: `document.getEl
 ## Accessibility
 
 - The chart is an image named by its title (`role="img"`), and a visually hidden data table holds the same numbers, also built for data loaded from `url()`.
+- The data table has a row per label and a column per dataset. A scatter or bubble chart has a row per point instead, named by its label (or its number), with its `x`, `y` and `r` in columns; with several datasets, the row's name starts with its dataset's.
 - Series can be told apart without color (WCAG 1.4.1): each line has its own symbol and dash, in the legend too, and `patterns()` fills bars and slices with patterns.
 - No animation when the user asks for reduced motion.
 - The tooltip is drawn by ECharts, not as HTML, so it works under a strict Content Security Policy (`style-src 'self'`).

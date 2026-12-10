@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import { axeViolations, MODES, openComponents } from './helpers.mjs';
 
 const open = (page, options = {}) => openComponents(page, { path: '/live-chart', ...options });
-const value = (page, id) => page.locator(`#${id} .caelrik-chart__data td`).first();
+const value = (page, id) => page.locator(`#${id} .caelrik-chart__data tbody td`).first();
 
 test.describe('live charts', () => {
   test('a gauge with refresh() loads its value again: the dial and its data table follow', async ({ page }) => {
@@ -15,7 +15,7 @@ test.describe('live charts', () => {
     await expect.poll(() => value(page, 'cpu').textContent(), { timeout: 6000 }).not.toBe(first);
     // The dial writes the table's value, with the dataset's format from PHP (both read at once).
     await expect.poll(() => page.evaluate(() => {
-      const shown = document.querySelector('#cpu .caelrik-chart__data td')?.textContent;
+      const shown = document.querySelector('#cpu .caelrik-chart__data tbody td')?.textContent;
       return [...document.querySelectorAll('#cpu svg text')].some((text) => text.textContent === `${shown}%`);
     }), { timeout: 5000 }).toBe(true);
   });
