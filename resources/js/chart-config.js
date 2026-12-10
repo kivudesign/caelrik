@@ -54,6 +54,12 @@ function ringRadius(type, index, count) {
   return [`${Math.round(from + (index > 0 || type === 'doughnut' ? 2 : 0))}%`, `${Math.round(from + step)}%`];
 }
 
+// A dataset's name, values and own options. Options that would clash with its name or values
+// (ECharts' `label`: the values written on the chart) come under `series`.
+function split({ label, data, series, ...rest }) {
+  return { label, values: data, own: deepMerge(rest, series ?? {}) };
+}
+
 // The series of a chart, one per dataset. A dataset's own options (PHP: dataset($label,
 // $data, $options)) are ECharts series options, merged last: they win.
 export function buildSeries(data, type, { patterns = false, theme = null } = {}) {
@@ -61,7 +67,7 @@ export function buildSeries(data, type, { patterns = false, theme = null } = {})
   const datasets = data.datasets ?? [];
 
   if (ROUND_TYPES.includes(type)) {
-    return datasets.map(({ label, data: values, ...own }, index) => deepMerge({
+    return datasets.map(split).map(({ label, values, own }, index) => deepMerge({
       type: 'pie',
       name: label,
       radius: ringRadius(type, index, datasets.length),
@@ -79,7 +85,7 @@ export function buildSeries(data, type, { patterns = false, theme = null } = {})
   // moves to a new value (valueAnimation), unless the user asked for less motion.
   if (type === 'gauge') {
     const count = Math.max(1, datasets.length);
-    return datasets.map(({ label, data: values, ...own }, index) => deepMerge({
+    return datasets.map(split).map(({ label, values, own }, index) => deepMerge({
       type: 'gauge',
       name: label,
       center: [`${Math.round(((index + 0.5) * 100) / count)}%`, '58%'],
@@ -99,7 +105,7 @@ export function buildSeries(data, type, { patterns = false, theme = null } = {})
   if (type === 'radar') {
     return [{
       type: 'radar',
-      data: datasets.map(({ label, data: values, ...own }, index) => deepMerge({
+      data: datasets.map(split).map(({ label, values, own }, index) => deepMerge({
         name: label,
         value: values ?? [],
         symbol: patterns ? SYMBOLS[index % SYMBOLS.length] : 'circle',
@@ -111,7 +117,7 @@ export function buildSeries(data, type, { patterns = false, theme = null } = {})
     }];
   }
 
-  return datasets.map(({ label, data: values, ...own }, index) => {
+  return datasets.map(split).map(({ label, values, own }, index) => {
     const series = {
       type: POINT_TYPES.includes(type) ? 'scatter' : type,
       name: label,
@@ -161,6 +167,7 @@ export function buildChartOption(options, { reducedMotion = false, theme = null 
     ...(theme ? {
       axisLine: { lineStyle: { color: theme.grid } },
       axisLabel: { color: theme.text },
+      nameTextStyle: { color: theme.text },
       splitLine: { lineStyle: { color: theme.grid } },
     } : {}),
   });
@@ -258,7 +265,7 @@ export function needsExtras(options) {
   ];
   return series.some((item) => item && typeof item === 'object' && (
     (typeof item.type === 'string' && !BASIC_SERIES.includes(item.type))
-    || EXTRA_SERIES_PARTS.some((key) => item[key] !== undefined)
+    || EXTRA_SERIES_PARTS.some((key) => item[key] !== undefined || item.series?.[key] !== undefined)
   ));
 }
 
@@ -274,33 +281,55 @@ export function withOwnOptions(data, previous) {
   };
 }
 
+// A point's x, y (and radius): from [x, y, r] or {x, y, r}.
+function coordinates(point, count) {
+  const values = Array.isArray(point) ? point : [point?.x, point?.y, point?.r];
+  return Array.from({ length: count }, (_, index) => values[index] ?? '');
+}
+
 // Text alternative for charts whose data arrives over HTTP (PHP renders it for embedded data),
-// in a visually hidden div, as PHP writes it.
-export function renderDataTable(figure, caption, data) {
+// in a visually hidden div, as PHP writes it. A scatter or bubble chart has a row per point.
+export function renderDataTable(figure, caption, data, type = 'line') {
   figure.querySelector('.caelrik-chart__data')?.remove();
   const wrapper = document.createElement('div');
   wrapper.className = 'visually-hidden caelrik-chart__data';
   const table = wrapper.appendChild(document.createElement('table'));
   table.createCaption().textContent = caption;
 
+  // The corner cell heads nothing: a td, as an empty th would be a header without a name.
   const head = table.createTHead().insertRow();
-  head.appendChild(document.createElement('th')).scope = 'col';
-  for (const dataset of data.datasets ?? []) {
+  head.appendChild(document.createElement('td'));
+  const header = (text) => {
     const th = head.appendChild(document.createElement('th'));
     th.scope = 'col';
-    th.textContent = dataset.label ?? '';
-  }
-
+    th.textContent = text;
+  };
   const body = table.createTBody();
-  (data.labels ?? []).forEach((label, index) => {
-    const row = body.insertRow();
-    const th = row.appendChild(document.createElement('th'));
+  const row = (name, values) => {
+    const tr = body.insertRow();
+    const th = tr.appendChild(document.createElement('th'));
     th.scope = 'row';
-    th.textContent = String(label);
-    for (const dataset of data.datasets ?? []) {
-      row.insertCell().textContent = dataset.data?.[index] ?? '';
+    th.textContent = name;
+    for (const value of values) {
+      tr.insertCell().textContent = value ?? '';
     }
-  });
+  };
+  const datasets = data.datasets ?? [];
+  const labels = data.labels ?? [];
+
+  if (POINT_TYPES.includes(type)) {
+    const axes = type === 'bubble' ? ['x', 'y', 'r'] : ['x', 'y'];
+    axes.forEach(header);
+    for (const dataset of datasets) {
+      (dataset.data ?? []).forEach((point, index) => {
+        const name = String(labels[index] ?? index + 1);
+        row(datasets.length > 1 ? `${dataset.label ?? ''}: ${name}` : name, coordinates(point, axes.length));
+      });
+    }
+  } else {
+    datasets.forEach((dataset) => header(dataset.label ?? ''));
+    labels.forEach((label, index) => row(String(label), datasets.map((dataset) => dataset.data?.[index])));
+  }
 
   figure.appendChild(wrapper);
   return table;

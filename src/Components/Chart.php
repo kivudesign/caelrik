@@ -118,6 +118,13 @@ final class Chart extends Component
      */
     public function dataset(string $label, array $data, array $options = []): self
     {
+        // ECharts' `label` (the values written on the chart) would take the place of the
+        // dataset's name: it goes under `series`, which chart-config.js merges into the series.
+        if (array_key_exists('label', $options)) {
+            $options['series'] = ['label' => $options['label']] + (array) ($options['series'] ?? []);
+            unset($options['label']);
+        }
+        unset($options['data']);
         $this->datasets[] = ['label' => $label, 'data' => array_values($data)] + $options;
 
         return $this;
@@ -371,18 +378,40 @@ final class Chart extends Component
             return '';
         }
 
-        $headers = Html::tag('th', ['scope' => 'col'], '');
-        foreach ($this->datasets as $dataset) {
-            $headers .= Html::tag('th', ['scope' => 'col'], Html::escape((string) $dataset['label']));
-        }
-
+        // The corner cell heads nothing: a td, as an empty th would be a header without a name.
+        $headers = Html::tag('td', [], '');
         $body = '';
-        foreach ($this->labels as $index => $label) {
-            $cells = Html::tag('th', ['scope' => 'row'], Html::escape($label));
-            foreach ($this->datasets as $dataset) {
-                $cells .= Html::tag('td', [], Html::escape(Arr::toText($dataset['data'][$index] ?? null)));
+        if (in_array($this->type, ['scatter', 'bubble'], true)) {
+            // A row per point, named by its label (and its dataset's when there are several),
+            // with its x, y (and radius) in columns.
+            $axes = $this->type === 'bubble' ? ['x', 'y', 'r'] : ['x', 'y'];
+            foreach ($axes as $axis) {
+                $headers .= Html::tag('th', ['scope' => 'col'], $axis);
             }
-            $body .= Html::tag('tr', [], $cells);
+            foreach ($this->datasets as $dataset) {
+                foreach ($dataset['data'] as $index => $point) {
+                    $name = (string) ($this->labels[$index] ?? $index + 1);
+                    if (count($this->datasets) > 1) {
+                        $name = $dataset['label'] . ': ' . $name;
+                    }
+                    $cells = Html::tag('th', ['scope' => 'row'], Html::escape($name));
+                    foreach (self::coordinates($point, count($axes)) as $value) {
+                        $cells .= Html::tag('td', [], Html::escape(Arr::toText($value)));
+                    }
+                    $body .= Html::tag('tr', [], $cells);
+                }
+            }
+        } else {
+            foreach ($this->datasets as $dataset) {
+                $headers .= Html::tag('th', ['scope' => 'col'], Html::escape((string) $dataset['label']));
+            }
+            foreach ($this->labels as $index => $label) {
+                $cells = Html::tag('th', ['scope' => 'row'], Html::escape($label));
+                foreach ($this->datasets as $dataset) {
+                    $cells .= Html::tag('td', [], Html::escape(Arr::toText($dataset['data'][$index] ?? null)));
+                }
+                $body .= Html::tag('tr', [], $cells);
+            }
         }
 
         // A table cannot be shrunk to Bootstrap's 1px: a long one would make the page taller.
@@ -394,5 +423,20 @@ final class Chart extends Component
                 . Html::tag('thead', [], Html::tag('tr', [], $headers))
                 . Html::tag('tbody', [], $body),
         ));
+    }
+
+    /**
+     * A point's x, y (and radius): from [x, y, r] or ['x' => …, 'y' => …, 'r' => …].
+     *
+     * @return list<mixed>
+     */
+    private static function coordinates(mixed $point, int $count): array
+    {
+        if (!is_array($point)) {
+            return array_fill(0, $count, null);
+        }
+        $values = array_is_list($point) ? $point : [$point['x'] ?? null, $point['y'] ?? null, $point['r'] ?? null];
+
+        return array_map(static fn (int $i): mixed => $values[$i] ?? null, range(0, $count - 1));
     }
 }

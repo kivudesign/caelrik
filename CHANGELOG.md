@@ -10,6 +10,17 @@ The same version is published on Packagist (`caelrik/ui`) and npm (`@caelrik/ui`
 
 - **Documentation**: every component's methods, in full. Each component page has a Methods table with every method, its default and what it takes: Gauge, Sparkline, Stat and Stats, Map, Diagram, Org chart, Gantt, Timeline, PDF viewer, Media player, QR code and Barcode, the badges, chips, tooltips and progress page, Carousel, Tile layout, Accordion, Card and Splitter, Navigation, Breadcrumb, UserMenu, SplitButton, Toolbar, ContextMenu and Record view get one; the tables already there give the defaults. The Scheduler page says what an event's keys take (an all-day event's end is the day after its last) and what each endpoint receives and answers; the Form page lists what every field takes (`required()`, `placeholder()`, `help()`, `value()`, lengths, `min()` and `max()`, `step()`, `pattern()`, `equalTo()`, `mask()`, `message()`, `columnSpan()`, `attribute()`).
 - **API reference**: every public method has a docblock that says what it does, what each parameter takes (its values, units and default) and what it throws. A parameter whose type holds a space (`array<string, mixed>`) is now read, and a description that goes on over several lines stays one.
+### Fixed
+
+- **Chart**: ECharts' `label` in a dataset's options (`['label' => ['show' => true]]`, the values written on the chart) was lost: the dataset's name took its place. `dataset()` now sends it under the dataset's `series` key, which the chart merges into the series; an endpoint can send it there too.
+- **Chart**: an axis name (`'yAxis' => ['name' => 'Revenue']`) is written in the page's text color, in light and dark mode, instead of the light grid color, which did not contrast with the page.
+- **Chart**: the data table of a scatter or bubble chart has a row per point, with its `x`, `y` (and `r`) in columns, named by its label or its number. It was empty without labels, and showed `[1,2]` or `{"x":1,"y":2}` with them.
+- **Chart**: the data table's corner cell is a `td`: an empty `th` was a column header without a name (axe-core's `empty-table-header`).
+
+### Changed
+
+- **Documentation**: Chart explained from the start. How a chart is built (labels, and datasets that are series, not ECharts' `dataset`); the values each chart type takes, points and bubbles included; dataset options, how to read ECharts' documentation as PHP arrays, and the options used most; `fromRows()` with its rows; an endpoint's answer, in plain PHP, Laravel and Symfony, and what stays on the page; chart options and how they merge, with recipes; every method with its default.
+- **Documentation**: one Guide menu instead of Guide and Guides, which split the same guide by where its pages are stored. Its sidebar: Introduction, Setup, Working with Caelrik (data endpoints, icons, theming, accessibility, security), Testing, and Project (roadmap, changelog). The pages keep their URLs.
 
 ## [0.8.5] - 2026-12-09
 

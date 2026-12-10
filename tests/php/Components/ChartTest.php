@@ -30,6 +30,42 @@ final class ChartTest extends TestCase
         self::assertStringContainsString('<th scope="row">Feb</th><td>20.5</td>', $html);
     }
 
+    public function testTheDataTableCornerIsNoHeaderAndPointsHaveARowEach(): void
+    {
+        $bars = Chart::make('b')->type('bar')->title('T')->labels(['Jan'])->dataset('Sales', [3])->render();
+        self::assertStringContainsString('<thead><tr><td></td><th scope="col">Sales</th></tr></thead>', $bars);
+        self::assertStringNotContainsString('<th scope="col"></th>', $bars);
+
+        // A scatter chart: a row per point, named by its label, with x and y.
+        $scatter = Chart::make('s')->type('scatter')->title('T')->labels(['P1', 'P2'])
+            ->dataset('Points', [[1, 2], ['x' => 3, 'y' => 4]])->render();
+        self::assertStringContainsString(
+            '<thead><tr><td></td><th scope="col">x</th><th scope="col">y</th></tr></thead>'
+            . '<tbody><tr><th scope="row">P1</th><td>1</td><td>2</td></tr>'
+            . '<tr><th scope="row">P2</th><td>3</td><td>4</td></tr></tbody>',
+            $scatter,
+        );
+
+        // Bubbles of two datasets, without labels: numbered, with the dataset's name, and r.
+        $bubbles = Chart::make('u')->type('bubble')->title('T')
+            ->dataset('North', [[1, 2, 10]])->dataset('South', [['x' => 3, 'y' => 4, 'r' => 20]])->render();
+        self::assertStringContainsString('<th scope="col">r</th>', $bubbles);
+        self::assertStringContainsString('<tr><th scope="row">North: 1</th><td>1</td><td>2</td><td>10</td></tr>', $bubbles);
+        self::assertStringContainsString('<tr><th scope="row">South: 1</th><td>3</td><td>4</td><td>20</td></tr>', $bubbles);
+    }
+
+    public function testEChartsLabelOptionGoesUnderSeriesNotOverTheDatasetName(): void
+    {
+        $data = Chart::make()->labels(['Jan'])
+            ->dataset('Sales', [3], ['label' => ['show' => true, 'position' => 'top'], 'stack' => 'total', 'data' => [9]])
+            ->toData();
+
+        self::assertSame(
+            [['label' => 'Sales', 'data' => [3], 'stack' => 'total', 'series' => ['label' => ['show' => true, 'position' => 'top']]]],
+            $data['datasets'],
+        );
+    }
+
     public function testBuildsDatasetsFromRows(): void
     {
         $chart = Chart::make()->fromRows(

@@ -63,7 +63,7 @@ export async function initChart(element, options) {
       await import('./chart-extras.js');
     }
     chart.setOption(buildChartOption(loaded, { reducedMotion, theme: pageTheme }), { replaceMerge: ['series'] });
-    renderDataTable(element, surface.getAttribute('aria-label') ?? '', next);
+    renderDataTable(element, surface.getAttribute('aria-label') ?? '', next, options.type);
     current = next;
   };
 
