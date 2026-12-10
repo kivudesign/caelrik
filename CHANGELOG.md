@@ -6,11 +6,15 @@ The same version is published on Packagist (`caelrik/ui`) and npm (`@caelrik/ui`
 
 ## [Unreleased]
 
+## [0.8.6] - 2026-12-10
+
+Chart periods, and links that update a part of the page. A chart offers periods top right (buttons or a dropdown) and actions beside them, and follows the period chosen in place: from its endpoint, or from the page itself with `ajax()`; any link can update one element of the page the same way. A stat can show its icon in a square beside its figures. The split button is one group again, and charts keep ECharts' value labels, readable axis names and a data table for points. Every component's methods are documented in full, on its page and in the API reference.
+
 ### Added
 
-- **Stat**: icon positions. `icon($icon, position: 'start')` keeps the label on top and puts the icon under it, in a square tinted with the stat's color, left of the value, trend and description, as high as they are (2.5rem to 5rem) and centred on them; `position: 'end'` puts it on the right, unless the sparkline is inline, which takes that place. `label` (the default) keeps it small, before the label. The documentation's Stats demo has a row with them.
 - **Chart**: periods and actions. `periods(['today' => 'Today', 'week' => 'This week'], default:, name:, label:)` adds choices of period top right of the chart, in a named group of links, the chosen one marked (`aria-current`), or with `display: 'dropdown'` a button that says the period chosen and opens their list (a native disclosure, so it works without JavaScript too); `period($_GET)` reads the period asked for, checked against them, to build the data. `actions()` adds actions beside them, and the title moves into the header. Without JavaScript, a period opens the page again with `?period=`. With `url()`, the chart loads its data again with the period, in place, `refresh()` included, fires `caelrik:periodchange`, and a status region says "Sales: This week". With `ajax()`, the chart is updated in place from the page itself, with no endpoint. The address keeps every chart's period, and Back and Forward follow. The plain PHP example has a Chart periods page with both.
 - **Actions**: `Action::link()->ajax($target)` updates only the element with that id, without leaving the page: the link's page is fetched in the background (with an `X-Caelrik-Target` header), and the element of the answer takes the page's place; its components start and it fires `caelrik:updated`. The address follows the link, Back and Forward bring it back, a status region says its `data-caelrik-updated` text, and focus stays on the link. Without JavaScript, or when it fails, the link opens as usual.
+- **Stat**: icon positions. `icon($icon, position: 'start')` keeps the label on top and puts the icon under it, in a square tinted with the stat's color, left of the value, trend and description, as high as they are (2.5rem to 5rem) and centred on them; `position: 'end'` puts it on the right, unless the sparkline is inline, which takes that place. `label` (the default) keeps it small, before the label. The documentation's Stats demo has a row with them.
 
 ### Changed
 
@@ -472,7 +476,8 @@ The Phase 1 MVP ([#11](https://github.com/kivudesign/caelrik/pull/11)).
 - Bootstrap SCSS theme and JS wrappers.
 - Examples for plain PHP, Laravel and Symfony.
 
-[Unreleased]: https://github.com/kivudesign/caelrik/compare/v0.8.5...HEAD
+[Unreleased]: https://github.com/kivudesign/caelrik/compare/v0.8.6...HEAD
+[0.8.6]: https://github.com/kivudesign/caelrik/compare/v0.8.5...v0.8.6
 [0.8.5]: https://github.com/kivudesign/caelrik/compare/v0.8.3...v0.8.5
 [0.8.3]: https://github.com/kivudesign/caelrik/compare/v0.8.2...v0.8.3
 [0.8.2]: https://github.com/kivudesign/caelrik/compare/v0.8.1...v0.8.2
