@@ -70,6 +70,10 @@ return [
         'title' => 'Chart types', 'icon' => 'bar-chart-line', 'group' => 'Charts', 'page' => 'charts',
         'docs' => 'chart#data',
     ],
+    '/chart-periods' => [
+        'title' => 'Chart periods', 'icon' => 'calendar-range', 'group' => 'Charts', 'page' => 'chart-periods',
+        'demos' => ['chart-periods'], 'docs' => 'chart#periods-and-actions',
+    ],
     '/charts-more' => [
         'title' => 'Chart options', 'icon' => 'sliders', 'group' => 'Charts', 'demos' => ['chart-more'],
         'docs' => 'chart#more-chart-types',

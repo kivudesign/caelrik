@@ -14,6 +14,25 @@ use PHPUnit\Framework\TestCase;
 
 final class ActionTest extends TestCase
 {
+    public function testAnAjaxLinkNamesItsTargetAndARequestCannotBeOne(): void
+    {
+        $link = Action::link('next', 'Next', '?page=2')->ajax('orders');
+        self::assertStringContainsString(
+            '<a href="?page=2" class="btn caelrik-action-button btn-outline-secondary" data-caelrik-ajax="orders">',
+            $link->render(),
+        );
+        self::assertSame('orders', $link->toArray()['ajax']);
+
+        try {
+            Action::link('next', 'Next', '?page=2')->ajax('not an id');
+            self::fail('Expected an InvalidArgumentException.');
+        } catch (InvalidArgumentException) {
+            self::addToAssertionCount(1);
+        }
+        $this->expectException(InvalidArgumentException::class);
+        Action::request('save', 'Save', '/save')->ajax('orders');
+    }
+
     public function testALinkFillsItsUrlWithEncodedRowValues(): void
     {
         $html = Action::link('view', 'View', '/users/{id}/{team.slug}')

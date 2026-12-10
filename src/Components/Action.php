@@ -64,6 +64,7 @@ final class Action implements Stringable
     private Icon|RawHtml|null $icon = null;
     private string $iconPosition = 'start';
     private bool $iconOnly = false;
+    private ?string $ajaxTarget = null;
 
     private function __construct(
         private readonly string $name,
@@ -192,6 +193,32 @@ final class Action implements Stringable
     {
         $this->icon = Icon::from($icon);
         $this->iconPosition = Icon::position($position);
+
+        return $this;
+    }
+
+    /**
+     * Updates one element of the page instead of opening a new one: the link's page is fetched
+     * in the background, and the element with this id in its answer takes the place of the
+     * page's. The address bar follows, so a reload or Back keeps it. Without JavaScript, or when
+     * the answer has no such element, the link opens as usual. The request has an
+     * X-Caelrik-Target header with the id: a server may answer with that element alone.
+     *
+     * @param string $target The id of the element to update: a chart, a list, a stat row, a tile.
+     * @throws InvalidArgumentException When the action is a request, or $target is not an id.
+     */
+    public function ajax(string $target): self
+    {
+        if ($this->isRequest) {
+            throw new InvalidArgumentException(sprintf(
+                'Action "%s" is a request, sent without leaving the page: ajax() is for links.',
+                $this->name,
+            ));
+        }
+        if (preg_match('/^[A-Za-z][A-Za-z0-9_-]*$/', $target) !== 1) {
+            throw new InvalidArgumentException(sprintf('Invalid ajax target "%s": the id of an element.', $target));
+        }
+        $this->ajaxTarget = $target;
 
         return $this;
     }
@@ -448,6 +475,7 @@ final class Action implements Stringable
                 : Icon::html($this->icon, $this->iconOnly ? null : 'caelrik-icon-' . $this->iconPosition),
             'iconPosition' => $this->icon === null || $this->iconPosition === 'start' ? null : $this->iconPosition,
             'iconOnly' => $this->icon !== null && $this->iconOnly,
+            'ajax' => $this->ajaxTarget,
             'csrf' => $this->csrfToken === null ? null : [
                 'token' => $this->csrfToken,
                 'field' => $this->csrfField,
@@ -479,7 +507,13 @@ final class Action implements Stringable
         $title = $this->iconOnly ? $this->label : null;
 
         if (!$this->isRequest) {
-            $attributes = ['href' => $url, 'class' => $class, 'aria-label' => $name, 'title' => $title];
+            $attributes = [
+                'href' => $url,
+                'class' => $class,
+                'aria-label' => $name,
+                'title' => $title,
+                'data-caelrik-ajax' => $this->ajaxTarget,
+            ];
 
             return Html::tag('a', $attributes, $label);
         }

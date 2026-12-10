@@ -42,6 +42,7 @@ echo Action::request('delete', 'Delete', '/members/7')
 | `confirm($question, $detail = null)` | none | Asks first, in a dialog titled by the question. The confirm button repeats the action's label. |
 | `ariaLabel($ariaLabel)` | the label | The accessible name, when the label alone is ambiguous: `'Delete {name}'`. |
 | `csrf($token, $field = '_token', $header = 'X-CSRF-TOKEN')` | none | The CSRF token: a hidden field for the form, a header for `fetch`. |
+| `ajax($target)` | off | A link that updates only the element with this id, without leaving the page (see [Updating a part of the page](#updating-a-part-of-the-page)). |
 | `form($form, $title = null, $submitLabel = null, $size = null)` | none | Opens a form in a modal and sends it (see [Forms in a modal](#forms-in-a-modal)). `$size`: `sm`, `lg` or `xl`. |
 | `labels($labels)` | English | Translates `cancel` and `failed`. |
 
@@ -118,6 +119,23 @@ document.addEventListener('caelrik:action', (event) => {
   }
 });
 ```
+
+## Updating a part of the page
+
+`ajax($target)` makes a link update one element of the page instead of opening a new one: the next page of a list, another week of a calendar, a filtered panel.
+
+```php
+echo Action::link('older', 'Older orders', '?page=' . ($page + 1))->ajax('orders');
+```
+
+1. The link's page is fetched in the background. Its request has an `X-Caelrik-Target: orders` header: a server may answer with that element alone, or the whole page as usual.
+2. The element with the id `orders` in the answer takes the place of the page's. Its components start, and it fires `caelrik:updated` with `{url}`.
+3. The address bar follows the link, so a reload or Back shows the same. Back and Forward bring the element back as it was.
+
+- **What is said**: the element's `data-caelrik-updated` text, if it has one ("Orders, page 2"), in a status region once it is there. While it loads, the element is `aria-busy`. When the link was inside the element, the focus goes to the same link in the new one.
+- **Without JavaScript**, or when the request fails or the answer has no such element, the link opens as usual.
+- **Same site only**: a link to another site, or a click with Ctrl, Shift or the middle button, opens as usual. Scripts in the answer are left out.
+- **Only links**: a request action is already sent without leaving the page.
 
 ## Accessibility
 

@@ -227,6 +227,63 @@ Chart::make('revenue')
 | Zoom on a long series | `->options(['dataZoom' => [['type' => 'inside'], ['type' => 'slider']]])` |
 | A "save as image" button | `->options(['toolbox' => ['feature' => ['saveAsImage' => []]]])` |
 
+## Periods and actions
+
+Dashboard charts often let the user choose a period, top right: today, this week, this month. `periods()` adds those choices, and `actions()` adds buttons beside them (a full report, an export).
+
+<Demo name="chart-periods" :min-height="420" />
+
+<<< @/demos/chart-periods.php
+
+```php
+$chart = Chart::make('sales')->type('bar')->title('Sales')
+    ->periods(['today' => 'Today', 'week' => 'This week', 'month' => 'This month'], default: 'week')
+    ->actions(Action::link('report', 'Full report', '/reports/sales'));
+
+$period = $chart->period($_GET);          // 'today', 'week' or 'month': the default when none or unknown
+$chart->fromRows($sales->forPeriod($period), 'day', ['total' => 'Sales']);
+```
+
+- **The choices** are links in a named group ("Period"), the chosen one marked (`aria-current`) and filled. Each adds `?period=key` to the page's address and keeps its other parameters.
+- **As a dropdown**: `periods([...], display: 'dropdown')` shows one button that says the period chosen ("This week ▾", read "Period: This week"), which opens the list of periods: for many choices, or a narrow chart. It is a native disclosure, so it opens without JavaScript too; Escape, a click elsewhere or choosing a period closes it, and its button keeps the focus. The chosen period is bold on a tint, not by color alone.
+- **`period($query)`** reads the period the request asks for, checked against the choices: the default when there is none or an unknown one. Build the data for it.
+- **The title** moves into the header, on the left, written by the page instead of ECharts.
+
+How a chosen period reaches the chart:
+
+| | Without JavaScript, or neither below | With `url()` | With `ajax()` |
+|---|---|---|---|
+| What happens | The page opens again with `?period=week` | The chart asks its endpoint again, with `?period=week` | The page with `?period=week` is fetched in the background, and its chart takes this one's place |
+| What you write | `period($_GET)`, and the data for it | The same, in the endpoint too: it uses the same chart definition | Only `period($_GET)` on the page: no endpoint |
+| Reloaded | The whole page | The data | The chart |
+
+```php
+// With url(): the endpoint uses the same definition, and answers the period asked for.
+function salesChart(array $query, SalesRepository $sales): Chart
+{
+    $chart = Chart::make('sales')->type('bar')->title('Sales')->url('/stats/sales')
+        ->periods(['week' => 'This week', 'month' => 'This month']);
+
+    return $chart->fromRows($sales->forPeriod($chart->period($query)), 'day', ['total' => 'Sales']);
+}
+
+echo salesChart($_GET, $sales);                                          // the page
+echo json_encode(['data' => salesChart($_GET, $sales)->toData()]);       // GET /stats/sales?period=month
+
+// With ajax(): no endpoint. The page builds the chart for the period asked for.
+$visits = Chart::make('visits')->title('Visits')->periods([...])->ajax();
+$visits->fromRows($stats->visits($visits->period($_GET)), 'day', ['count' => 'Visits']);
+```
+
+- **The address follows**: `?period=week` is in the address bar, so a reload, a shared link or Back shows the same period. Back and Forward bring each chart back to the period of that address.
+- **Several charts with periods on one page**: give each its own parameter, `periods([...], name: 'visits')`, so that each keeps its own choice in the address.
+- **`refresh()`** keeps the chosen period.
+- **Each change** fires `caelrik:periodchange` with `{period}` on a chart with `url()`, so the rest of a dashboard can follow; with `ajax()`, the new chart fires `caelrik:updated`.
+- **Accessibility**: the group is named (`periods(label: 'Période')`), the chosen period is said as current, and once the chart has its new data a status region says "Sales: This week". While it loads, the chart is `aria-busy`. Focus stays on the period chosen.
+- **If loading fails**, the link opens the page with that period, as without JavaScript.
+
+`ajax()` is the same as [`Action::ajax()`](./actions#updating-a-part-of-the-page), which updates any element of the page from a link.
+
 ## Methods
 
 | Method | Default | Use |
@@ -245,6 +302,10 @@ Chart::make('revenue')
 | `theme($theme, $dark = null)` | the page's colors | An ECharts theme, and one for dark mode: see [Themes](#themes). |
 | `renderer($renderer)` | `svg` | `svg` (sharp at any zoom and in print) or `canvas` (faster with many thousands of points). |
 | `options($options)` | `[]` | ECharts options for the whole chart: see [Chart options](#chart-options). Calling it again merges into the options given before. |
+| `periods($periods, $default = null, $name = 'period', $label = 'Period', $display = 'buttons')` | none | Choices of period above the chart: `['week' => 'This week']`. A key is letters, digits, `-` and `_`. `$display`: `buttons` or `dropdown`. See [Periods and actions](#periods-and-actions). |
+| `period($query)` | the default | Reads the period the request asks for (`$_GET`), checked against the choices. |
+| `actions(...$actions)` | none | [Actions](./actions) above the chart, after the periods. |
+| `ajax($ajax = true)` | off | A period updates the chart in place from the page itself, without an endpoint. |
 | `addClass(...$classes)`, `attribute($name, $value)` | | Classes and attributes on the `<figure>`. |
 
 ## More chart types

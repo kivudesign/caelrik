@@ -4893,6 +4893,91 @@ td[aria-busy='true'] .caelrik-grid-editor {
   &__canvas--square {
     aspect-ratio: 1;
   }
+
+  // The title on the left, the periods and the actions top right; they wrap under the title on
+  // a narrow chart.
+  &__header {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem 1rem;
+    align-items: center;
+    justify-content: space-between;
+    padding: .75rem .75rem 0;
+  }
+
+  &__title {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 600;
+  }
+
+  &__tools {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+    align-items: center;
+    margin-inline-start: auto;
+  }
+
+  // The periods as a dropdown: the button says the period chosen.
+  &__period-menu {
+    position: relative;
+
+    > summary {
+      display: inline-flex;
+      gap: .375rem;
+      align-items: center;
+      list-style: none;
+
+      &::-webkit-details-marker {
+        display: none;
+      }
+    }
+  }
+
+  &__period-list {
+    position: absolute;
+    z-index: 1030;
+    top: calc(100% + .25rem);
+    inset-inline-end: 0;
+    min-width: 10rem;
+    margin: 0;
+    padding: .25rem;
+    border: var(--bs-border-width) solid var(--bs-border-color);
+    border-radius: var(--bs-border-radius);
+    background-color: var(--bs-body-bg);
+    box-shadow: var(--bs-box-shadow-sm);
+  }
+
+  &__period-item {
+    display: block;
+    padding: .375rem .625rem;
+    border-radius: var(--bs-border-radius-sm);
+    color: var(--bs-body-color);
+    text-decoration: none;
+    white-space: nowrap;
+
+    &:hover {
+      background-color: var(--bs-tertiary-bg);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--bs-focus-ring-color, var(--bs-primary));
+      outline-offset: -2px;
+    }
+
+    // The period chosen: marked by more than its color.
+    &[aria-current='true'] {
+      background-color: var(--bs-secondary-bg);
+      font-weight: 600;
+    }
+  }
+
+  // While a period loads, the chart says so without hiding it.
+  &[aria-busy='true'] &__canvas {
+    opacity: .6;
+    transition: opacity .15s;
+  }
 }
 
 // FullCalendar reads its colors from CSS variables: map them to Bootstrap's.

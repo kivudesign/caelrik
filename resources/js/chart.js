@@ -13,10 +13,11 @@ import { LabelLayout } from 'echarts/features';
 import { CanvasRenderer, SVGRenderer } from 'echarts/renderers';
 import themes from 'virtual:caelrik-chart-themes';
 import {
-  buildChartOption, chartShape, needsExtras, readChartTheme, renderDataTable, withOwnOptions,
+  buildChartOption, chartShape, markPeriod, needsExtras, periodUrl, readChartTheme, renderDataTable, withOwnOptions,
 } from './chart-config.js';
 import { colorMode, pickTheme, resolveTheme } from './chart-theme.js';
 import { prefersReducedMotion } from './core.js';
+import { linkUrl } from './partial.js';
 
 use([
   LineChart, BarChart, PieChart, RadarChart, ScatterChart,
@@ -74,8 +75,18 @@ export async function initChart(element, options) {
     }
   });
 
+  // A dropdown of periods: Escape closes it, as a click or the focus elsewhere does.
+  const periodMenu = element.querySelector('.caelrik-chart__period-menu');
+  if (periodMenu) {
+    (await import('./usermenu.js')).initUserMenu(periodMenu);
+  }
+
   if (options.url) {
-    const load = () => fetch(options.url, { headers: { Accept: 'application/json' } })
+    // With periods(): the period chosen goes with each request, refresh() included.
+    let period = options.period?.current ?? null;
+    const load = () => fetch(periodUrl(options.url, options.period?.name, period), {
+      headers: { Accept: 'application/json' },
+    })
       .then((response) => {
         if (!response.ok) {
           throw new Error(`HTTP ${response.status}`);
@@ -83,17 +94,72 @@ export async function initChart(element, options) {
         return response.json();
       })
       .then((payload) => show(payload.data))
-      .catch((error) => console.error(`Caelrik: failed to load chart #${element.id}`, error));
-    load();
+      .catch((error) => {
+        console.error(`Caelrik: failed to load chart #${element.id}`, error);
+        throw error;
+      });
+    load().catch(() => {});
     // refresh(): again every few seconds, not while the page is hidden.
     if (options.refresh) {
       setInterval(() => {
         if (!document.hidden && element.isConnected) {
-          load();
+          load().catch(() => {});
         }
       }, options.refresh * 1000);
+    }
+
+    if (options.period) {
+      const choose = async (key, { push }) => {
+        const link = element.querySelector(`[data-caelrik-period="${CSS.escape(key)}"]`);
+        if (!link || key === period) {
+          return;
+        }
+        period = key;
+        markPeriod(element, key);
+        // A dropdown closes, its button keeping the focus.
+        const menu = link.closest('details');
+        if (menu?.open) {
+          menu.open = false;
+          menu.querySelector('summary')?.focus();
+        }
+        if (push) {
+          window.history.pushState(window.history.state, '', linkUrl(link));
+        }
+        element.setAttribute('aria-busy', 'true');
+        try {
+          await load();
+          const status = element.querySelector('[data-caelrik-chart-status]');
+          const text = `${surface.getAttribute('aria-label') ?? ''}: ${link.textContent.trim()}`;
+          if (status) {
+            status.textContent = '';
+            setTimeout(() => { status.textContent = text; }, 50);
+          }
+          element.dispatchEvent(new CustomEvent('caelrik:periodchange', { bubbles: true, detail: { period: key } }));
+        } catch {
+          // The page with that period, as without JavaScript.
+          window.location.assign(link.href);
+        } finally {
+          element.removeAttribute('aria-busy');
+        }
+      };
+      element.addEventListener('click', (event) => {
+        const link = event.target instanceof Element ? event.target.closest('[data-caelrik-period]') : null;
+        if (!link || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+          return;
+        }
+        event.preventDefault();
+        choose(link.getAttribute('data-caelrik-period'), { push: true });
+      });
+      // Back and Forward: the period the address names, or the default.
+      window.addEventListener('popstate', () => {
+        if (element.isConnected) {
+          const asked = new URL(window.location.href).searchParams.get(options.period.name);
+          choose(asked ?? options.period.default, { push: false });
+        }
+      });
     }
   }
 
   return chart;
 }
+

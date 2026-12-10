@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Caelrik\Ui\Tests\Components;
 
+use Caelrik\Ui\Components\Action;
 use Caelrik\Ui\Components\Chart;
 use InvalidArgumentException;
 use LogicException;
@@ -64,6 +65,96 @@ final class ChartTest extends TestCase
             [['label' => 'Sales', 'data' => [3], 'stack' => 'total', 'series' => ['label' => ['show' => true, 'position' => 'top']]]],
             $data['datasets'],
         );
+    }
+
+    public function testPeriodsAreLinksAboveTheChartWithTheChosenOneMarked(): void
+    {
+        $chart = Chart::make('sales')->title('Sales')->labels(['Mon'])->dataset('Sales', [3])
+            ->periods(['week' => 'This week', 'month' => 'This month'], default: 'month')
+            ->actions(Action::link('report', 'Full report', '/report'));
+
+        // The request asks for a period: its key; an unknown one or none: the default.
+        self::assertSame('month', (clone $chart)->period(['period' => 'decade']));
+        self::assertSame('month', (clone $chart)->period([]));
+        self::assertSame('week', $chart->period(['period' => 'week', 'page' => '2']));
+
+        $html = $chart->render();
+        self::assertStringContainsString(
+            '<div class="caelrik-chart__header"><p class="caelrik-chart__title">Sales</p><div class="caelrik-chart__tools">'
+            . '<div class="btn-group caelrik-chart__periods" role="group" aria-label="Period">',
+            $html,
+        );
+        // Each link keeps the request's other parameters; the chosen one is marked.
+        self::assertStringContainsString(
+            '<a href="?page=2&amp;period=week" class="btn btn-sm caelrik-action-button btn-secondary" aria-current="true" '
+            . 'data-caelrik-period="week" data-caelrik-param="period">This week</a>',
+            $html,
+        );
+        self::assertStringContainsString(
+            '<a href="?page=2&amp;period=month" class="btn btn-sm caelrik-action-button btn-outline-secondary"',
+            $html,
+        );
+        self::assertStringContainsString('href="/report"', $html);
+        self::assertStringContainsString('data-caelrik-updated="Sales: This week"', $html);
+        // The header writes the title: ECharts does not.
+        self::assertArrayNotHasKey('title', $chart->toArray());
+        self::assertArrayNotHasKey('period', $chart->toArray(), 'Without url(), the links open the page.');
+        self::assertStringNotContainsString('data-caelrik-ajax', $html);
+    }
+
+    public function testWithAjaxThePeriodsUpdateTheChartAndWithUrlTheyLoadItsData(): void
+    {
+        $ajax = Chart::make('visits')->periods(['week' => 'Week', 'year' => 'Year'], name: 'visits')->ajax();
+        self::assertStringContainsString('href="?visits=week"', $ajax->render());
+        self::assertStringContainsString('data-caelrik-ajax="visits"', $ajax->render());
+
+        $remote = Chart::make('sales')->url('/stats/sales')->periods(['week' => 'Week', 'year' => 'Year'])->ajax();
+        $remote->period(['period' => 'year']);
+        self::assertSame(['name' => 'period', 'current' => 'year', 'default' => 'week'], $remote->toArray()['period']);
+        $html = $remote->render();
+        self::assertStringNotContainsString('data-caelrik-ajax', $html, 'With url(), chart.js loads the data.');
+        self::assertStringContainsString('role="status" data-caelrik-chart-status', $html);
+    }
+
+    public function testPeriodsCanBeADropdownWhoseButtonSaysThePeriodChosen(): void
+    {
+        $chart = Chart::make('visits')->title('Visits')->labels(['Mon'])->dataset('Visits', [3])
+            ->periods(['week' => 'This week', 'year' => 'This year'], display: 'dropdown');
+        $chart->period(['period' => 'year']);
+        $html = $chart->render();
+
+        self::assertStringContainsString(
+            '<details class="caelrik-chart__period-menu"><summary class="btn btn-sm caelrik-action-button btn-outline-secondary">'
+            . '<span class="visually-hidden">Period: </span><span data-caelrik-period-current>This year</span>',
+            $html,
+        );
+        self::assertStringContainsString('<ul class="caelrik-chart__period-list list-unstyled" aria-label="Period">', $html);
+        self::assertStringContainsString(
+            '<li><a href="?period=year" class="caelrik-chart__period-item" aria-current="true"',
+            $html,
+        );
+        self::assertStringNotContainsString('btn-group', $html);
+    }
+
+    public function testPeriodsRefuseWhatTheyCannotUse(): void
+    {
+        $cases = [
+            static fn () => Chart::make()->periods([]),
+            static fn () => Chart::make()->periods(['this week' => 'This week']),
+            static fn () => Chart::make()->periods(['week' => 'Week'], default: 'year'),
+            static fn () => Chart::make()->periods(['week' => 'Week'], name: '1st'),
+            static fn () => Chart::make()->periods(['week' => 'Week'], display: 'select'),
+        ];
+        foreach ($cases as $case) {
+            try {
+                $case();
+                self::fail('Expected an InvalidArgumentException.');
+            } catch (InvalidArgumentException) {
+                self::addToAssertionCount(1);
+            }
+        }
+        $this->expectException(LogicException::class);
+        Chart::make()->period([]);
     }
 
     public function testBuildsDatasetsFromRows(): void
