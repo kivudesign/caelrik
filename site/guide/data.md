@@ -30,6 +30,12 @@ Every Caelrik endpoint answers with the same envelope:
 }
 ```
 
+The browser shows each value as text. A grid with [formatted columns](../components/grid#formatting-cells) also sends, in each row, the HTML of those cells, under `@cells`, by field:
+
+```json
+{ "id": 1, "status": "paid", "@cells": { "status": "<span class=\"badge text-bg-success\">Paid</span>" } }
+```
+
 ### The request
 
 `respond()` understands two formats:
@@ -112,7 +118,7 @@ values[name]=Ada&values[role]=eng&_token=…
 
 `$grid->newRow($_POST)` returns a `NewRow` with the `values` of the editable columns, each typed as its editor reads it, or throws `InvalidNewRow` with a message for each refused field. Other fields are ignored. Answer:
 
-- `200` or `201` with `$row->answer($saved)`: `{"data": {"id": 9, "name": "Ada", "role": "eng"}}`, the row as saved, with its key and the columns the user did not type; `$row->answer($saved, 'Ada joined.')` adds a message;
+- `200` or `201` with `$row->answer($saved)`: `{"data": {"id": 9, "name": "Ada", "role": "eng"}}`, the row as saved, with its key and the columns the user did not type; `$row->answer($saved, 'Ada joined.')` adds a message. With formatted columns, `$row->answer($grid->rowData($saved))` adds their `@cells`;
 - `422` with `$refusal->toArray()`: `{"message": "...", "errors": {"name": ["..."], "role": ["..."]}}`. A Laravel validation error of `values.*` fields is read too.
 
 Check that the user may add rows, as for any other request: `newRow()` only checks the values.

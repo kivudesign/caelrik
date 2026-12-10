@@ -15,6 +15,7 @@ declare(strict_types=1);
 use Caelrik\Ui\Components\Chart;
 use Caelrik\Ui\Components\Grid;
 use Caelrik\Ui\Data\ArrayDataSource;
+use Caelrik\Ui\Support\Html;
 
 require dirname(__DIR__, 2) . '/vendor/autoload.php';
 
@@ -106,7 +107,10 @@ $grid = Grid::make('people')
     ->url('/people.json')
     ->column('id', 'ID', static fn ($column) => $column->searchable(false))
     ->column('name')
-    ->column('email', 'E-mail')
+    // A formatted cell: the e-mail address as a link, written by PHP for each row sent.
+    ->column('email', 'E-mail', static fn ($column) => $column->format(
+        static fn (string $email) => Html::raw(sprintf('<a href="mailto:%1$s">%1$s</a>', Html::escape($email))),
+    ))
     ->column('city')
     ->export('copy', 'csv', 'print');
 

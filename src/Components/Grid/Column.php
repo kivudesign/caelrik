@@ -6,7 +6,12 @@ namespace Caelrik\Ui\Components\Grid;
 
 use Caelrik\Ui\Data\Aggregate;
 use Caelrik\Ui\Data\DataRequest;
+use Caelrik\Ui\Support\Arr;
+use Caelrik\Ui\Support\Html;
+use Closure;
 use InvalidArgumentException;
+use LogicException;
+use Stringable;
 
 final class Column
 {
@@ -22,6 +27,7 @@ final class Column
     private ?string $total = null;
     private ?int $totalDecimals = null;
     private ?Editor $editor = null;
+    private ?Closure $format = null;
 
     public function __construct(private readonly string $field, ?string $title = null)
     {
@@ -176,9 +182,78 @@ final class Column
      */
     public function editable(?Editor $editor = null): self
     {
+        if ($editor !== null && $this->format !== null) {
+            throw new LogicException(sprintf('Column "%s" is formatted: it cannot be editable too.', $this->field));
+        }
         $this->editor = $editor;
 
         return $this;
+    }
+
+    /**
+     * What the cell shows, written by your function from the value and its row: a badge, a link,
+     * an icon, a date or a number written your way. The grid calls it for every row it shows:
+     * rows given to Grid::rows(), and rows Grid::respond() sends.
+     *
+     *     ->column('status', 'Status', fn (Column $c) => $c->format(
+     *         fn (string $status) => Badge::make()->text(ucfirst($status))
+     *             ->color($status === 'paid' ? 'success' : 'warning'),
+     *     ))
+     *
+     * Filters and totals use the value, and so do sorting and search on the server (respond());
+     * in the browser, sorting and search use the text shown, as export does. A column cannot be
+     * formatted and editable(): the edited value would replace what the function wrote.
+     *
+     * @param (callable(mixed, array<string, mixed>): (string|Stringable|null))|null $format Gets
+     *     the value (null when the row lacks it) and the whole row, as given to rows() or as your
+     *     data source returns it, with fields that are not columns. It returns:
+     *     - a string: text, escaped;
+     *     - a Stringable (a component, Html::raw(), Laravel's HtmlString, Twig's Markup):
+     *       HTML, inserted as it is; escape the values you put in Html::raw();
+     *     - null: an empty cell.
+     *     Null (the default) shows the value as text.
+     * @throws LogicException When the column is editable().
+     */
+    public function format(?callable $format): self
+    {
+        if ($format !== null && $this->editor !== null) {
+            throw new LogicException(sprintf('Column "%s" is editable: it cannot be formatted too.', $this->field));
+        }
+        $this->format = $format === null ? null : Closure::fromCallable($format);
+
+        return $this;
+    }
+
+    /**
+     * Whether format() writes the cells.
+     */
+    public function isFormatted(): bool
+    {
+        return $this->format !== null;
+    }
+
+    /**
+     * The cell's HTML for a row: what format() returns, a string escaped; or the value as text
+     * when the column is not formatted.
+     *
+     * @param array<string, mixed> $row The row.
+     */
+    public function cellHtml(array $row): string
+    {
+        $value = Arr::get($row, $this->field);
+        if ($this->format === null) {
+            return Html::escape(Arr::toText($value));
+        }
+        $cell = ($this->format)($value, $row);
+        if ($cell !== null && !is_string($cell) && !$cell instanceof Stringable) {
+            throw new LogicException(sprintf(
+                'The format of column "%s" returned %s: return a string, a Stringable or null.',
+                $this->field,
+                get_debug_type($cell),
+            ));
+        }
+
+        return $cell === null ? '' : Html::content($cell);
     }
 
     /**
@@ -254,6 +329,8 @@ final class Column
             'width' => $this->width,
             'filter' => $this->filter?->toArray(),
             'editor' => $this->editor?->toArray(),
+            // The cells' HTML comes with the rows (Grid::respond()).
+            'formatted' => $this->format === null ? null : true,
             'total' => $this->total === null ? null : array_filter(
                 ['function' => $this->total, 'decimals' => $this->totalDecimals],
                 static fn (mixed $value): bool => $value !== null,

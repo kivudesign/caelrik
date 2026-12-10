@@ -38,6 +38,9 @@ final class Grid extends Component
 {
     public const EXPORT_FORMATS = ['copy', 'csv', 'print'];
 
+    /** The key of a row from respond() that holds its formatted cells' HTML, by field. */
+    public const CELLS = '@cells';
+
     /** Texts of the filter bar, with their English defaults. */
     public const LABELS = [
         'filters' => 'Filters',
@@ -577,17 +580,33 @@ final class Grid extends Component
             groupBy: $this->groupBy,
         );
 
-        $fields = $this->fields();
+        return $source->fetch($request)->map(fn (array $row): array => $this->rowData($row));
+    }
 
-        return $source->fetch($request)->map(static function (array $row) use ($fields): array {
-            $projected = [];
-
-            foreach ($fields as $field) {
-                Arr::set($projected, $field, Arr::get($row, $field));
+    /**
+     * A row as respond() sends it to the browser: the columns' fields only, and under
+     * Grid::CELLS the HTML of the cells that Column::format() writes. Answer a new row of
+     * addRows() with it, so that its formatted cells show at once: ['data' => $grid->rowData($saved)].
+     *
+     * @param array<string, mixed> $row The row, with every field the formats read.
+     * @return array<string, mixed>
+     */
+    public function rowData(array $row): array
+    {
+        $projected = [];
+        $cells = [];
+        foreach ($this->columns as $column) {
+            $field = $column->getField();
+            Arr::set($projected, $field, Arr::get($row, $field));
+            if ($column->isFormatted()) {
+                $cells[$field] = $column->cellHtml($row);
             }
+        }
+        if ($cells !== []) {
+            $projected[self::CELLS] = $cells;
+        }
 
-            return $projected;
-        });
+        return $projected;
     }
 
     public function toArray(): array
@@ -705,7 +724,7 @@ final class Grid extends Component
                         continue;
                     }
                     $attributes = ['data-value' => $data];
-                    $cells .= Html::tag('td', $attributes, Html::escape(Arr::toText($value)));
+                    $cells .= Html::tag('td', $attributes, $column->cellHtml($row));
                 }
                 if ($this->actions !== []) {
                     $cells .= Html::tag('td', ['class' => 'caelrik-grid-actions'], $this->renderActions($row));

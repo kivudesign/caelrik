@@ -45,6 +45,21 @@ describe('grid config', () => {
     expect(active.render(false, 'filter')).toBe(false);
   });
 
+  test('a formatted column of rows from the endpoint shows the HTML sent with the row', () => {
+    const config = buildGridConfig({
+      columns: [{ field: 'status', title: 'Status', formatted: true }, { field: 'name', title: 'Name' }],
+      url: '/orders/data',
+    });
+    const [status, name] = config.columns;
+    const row = { status: 'paid', name: '<b>Ada</b>', '@cells': { status: '<span class="badge">Paid</span>', name: '<i>x</i>' } };
+
+    expect(status.render('paid', 'display', row)).toBe('<span class="badge">Paid</span>');
+    expect(status.render('paid', 'sort', row)).toBe('paid');
+    // Only a formatted column takes it; without it, the value as text.
+    expect(name.render('<b>Ada</b>', 'display', row)).toBe('&lt;b&gt;Ada&lt;/b&gt;');
+    expect(status.render('<b>open</b>', 'display', { status: '<b>open</b>' })).toBe('&lt;b&gt;open&lt;/b&gt;');
+  });
+
   test('cells of client-side rows keep what PHP wrote', () => {
     const config = buildGridConfig({ columns: [{ field: 'name', title: 'Name' }] });
 

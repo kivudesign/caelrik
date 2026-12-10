@@ -270,6 +270,56 @@ Grid::make('orders')
 | `filter(Filter::text())` | none | A filter in the filter bar (see [Column filters](#column-filters)). |
 | `editable(Editor::text())` | none | The cell can be changed in place (see [Inline editing](#inline-editing)). |
 | `total($function = 'sum', $decimals = null)` | none | A total in the footer: `sum`, `avg`, `count`, `min` or `max` (see [Totals and groups](#totals-and-groups)). |
+| `format(fn ($value, $row) => ...)` | the value as text | What the cell shows: a badge, a link, an icon, a number or a date written your way (see [Formatting cells](#formatting-cells)). |
+
+The third argument of `column()` is a function that receives the `Column` to set these options; its return value is ignored. `Column::make()` with `addColumn()` does the same.
+
+### What a cell shows
+
+- **The value as text**, escaped: `<b>` shows as `<b>`, not bold. It is so in both modes, for rows given to `rows()` and rows loaded from `url()`.
+- **`true` and `false`** read Yes and No; `null` or a missing field leaves the cell empty; an array or object shows as JSON.
+- **A nested field** is written with a dot: `customer.name` reads `$row['customer']['name']`, or `{"customer": {"name": ...}}` in the endpoint's rows. One level only.
+- **Anything else** (HTML, a component, a number written your way) needs `format()`.
+
+### Formatting cells
+
+`format()` gives a column a function that writes its cells. It gets the value and the whole row, and returns:
+
+- **a string**: text, escaped. Use it to write a number, a date or a code your way;
+- **a component, or `Html::raw()`**: HTML, inserted as it is. Any `Stringable` works, such as Laravel's `HtmlString` or Twig's `Markup`;
+- **`null`**: an empty cell.
+
+```php
+use Caelrik\Ui\Components\Badge;
+use Caelrik\Ui\Support\Html;
+
+Grid::make('orders')
+    ->column('ref', 'Order')
+    // A component.
+    ->column('status', 'Status', static fn (Column $c) => $c->format(
+        static fn (string $status) => Badge::make()->text(ucfirst($status))
+            ->color($status === 'paid' ? 'success' : 'warning'),
+    ))
+    // HTML you write: escape the values you put in it. The row gives the fields that are not columns.
+    ->column('customer', 'Customer', static fn (Column $c) => $c->format(
+        static fn (string $name, array $row) => Html::raw(sprintf(
+            '<a href="/customers/%d">%s</a>',
+            $row['customer_id'],
+            Html::escape($name),
+        )),
+    ))
+    // Text.
+    ->column('total', 'Total', static fn (Column $c) => $c->format(
+        static fn (float $total) => number_format($total, 2) . ' €',
+    ));
+```
+
+- **In both modes.** For rows given to `rows()`, PHP writes the cells. For rows loaded from `url()`, `respond()` calls the function for each row it sends, with the row as your data source returns it, and sends the HTML with the row, under `@cells`. The browser shows it as it is. Your endpoint must answer with `respond()` (or `rowData()`), on the same grid as the page.
+- **Escape what you put in `Html::raw()`.** The grid inserts it as it is: a name a user typed, written unescaped, would run in the page. A component or a string is escaped for you.
+- **Filters and totals use the value**, not what is shown, in both modes. So do sorting and search of rows from `url()`, which `respond()` does on your data. Client-side, DataTables sorts and searches the text shown (`Paid`, `1,250.50 €`). Export takes the text shown.
+- **Not with `editable()`**: a column is formatted or editable, not both (`LogicException`): the edited value would replace what your function wrote.
+- **Your function's parameters**: the value is `null` when the row lacks the field; type it `?string` if that can happen. It must return a string, a `Stringable` or `null`, else `cellHtml()` throws a `LogicException`.
+- **New rows**: answer `addRows()` with `$row->answer($grid->rowData($saved))`, so the new row's formatted cells show at once (see [Adding rows](#adding-rows)).
 
 ## Column filters
 
@@ -400,7 +450,7 @@ try {
 - **From the keyboard**: the button opens the row and focuses its first field. Each field is named after its column ("Name of the new row"). **Enter** in a field, or **Save**, saves; **Escape**, or **Cancel**, removes the row. Focus then goes back to the button. While the row is open, the button focuses it again instead of opening a second one.
 - **Checked twice**: the browser checks every value with its editor's rules before sending them, and `newRow()` checks them again. Each refused value gets its message under its field (`aria-describedby`), and focus goes to the first one. Your endpoint's refusals are shown the same way: `errors[field]`, or Laravel's `errors["values.field"]`, else `message`.
 - **The request** is a form-encoded `POST` to the `addRows()` URL, with `values[field]` for each editable column, the `csrf()` field and header, and `_method` when the method is not `POST`. PHP reads it in `$_POST['values']`.
-- **The answer**: `{"data": {...}}` is the row as saved. **Give every field the grid needs**: its key (`id`), so that its edit and action buttons and its checkbox work, and the columns the user did not type. `$row->answer($saved, 'Ada joined the crew.')` adds a message, shown in a toast; without one, "Row added." is announced.
+- **The answer**: `{"data": {...}}` is the row as saved. **Give every field the grid needs**: its key (`id`), so that its edit and action buttons and its checkbox work, and the columns the user did not type. `$row->answer($saved, 'Ada joined the crew.')` adds a message, shown in a toast; without one, "Row added." is announced. With [formatted columns](#formatting-cells), answer `$row->answer($grid->rowData($saved))`: it adds their cells' HTML, which the new row shows. Without it, they show the value as text until the page reloads.
 - **Then**, a client-side grid adds the row where its sorting puts it, and its totals and search include it. A server-side grid reloads its page. The table fires `caelrik:add` with `{ok, status, data}`.
 - **The row stays open** while the table is sorted, searched or paged, and keeps what was typed. Columns hidden with the Columns menu have no field until they are shown again.
 - **Check that the user may add rows**, as for any other request: `newRow()` only checks the values.
@@ -517,4 +567,4 @@ $ids = array_map('intval', $_POST['ids'] ?? []);
 
 ## Security
 
-`respond()` only sorts, searches and filters declared columns, rejects malformed field names, escapes `%` and `_` in the search term and text filters, and returns only declared fields, whatever your data source returns. A column filter applies only as its type says: a yes/no filter accepts `1` or `0`, a date range only real dates written `Y-m-d`, and anything else is ignored. Cells are always rendered as text.
+`respond()` only sorts, searches and filters declared columns, rejects malformed field names, escapes `%` and `_` in the search term and text filters, and returns only declared fields, whatever your data source returns. A column filter applies only as its type says: a yes/no filter accepts `1` or `0`, a date range only real dates written `Y-m-d`, and anything else is ignored. Cells show their value as text, escaped, in both modes. Only a column with `format()` inserts HTML: what your function returns as a component or `Html::raw()`.

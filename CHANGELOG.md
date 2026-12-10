@@ -6,6 +6,10 @@ The same version is published on Packagist (`caelrik/ui`) and npm (`@caelrik/ui`
 
 ## [Unreleased]
 
+### Added
+
+- **Grid**: formatted cells. `Column::format(fn ($value, $row) => ...)` writes what a cell shows: a component (a badge), `Html::raw()` (a link), or a string (a number or a date written your way), escaped. It works for rows given to `rows()` and rows from `url()`: `respond()` sends each formatted cell's HTML with its row, under `@cells`, and `Grid::rowData()` writes a row the same way, for the answer to a new row. Filters and totals keep using the value, and so do sorting and search on the server.
+
 ### Fixed
 
 - **Grid**: the cells of rows loaded from `url()` show their value as text, as the cells of rows given to `rows()` do. Before, DataTables wrote the endpoint's values into the page as HTML, so markup in your data (a name a user typed, `<img onerror=…>`) ran in the page. A yes/no value now reads Yes or No in both modes.
