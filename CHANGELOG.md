@@ -6,6 +6,10 @@ The same version is published on Packagist (`caelrik/ui`) and npm (`@caelrik/ui`
 
 ## [Unreleased]
 
+## [0.8.7] - 2026-12-10
+
+Tiles without a visible title. A tile can leave out its header and let its content fill it, its title kept for screen readers and its Arrange button in the corner.
+
 ### Added
 
 - **TileLayout**: a tile without a visible title. `tile($key, $title, $content, titleVisible: false)` has no header, and its content fills the tile (a stat, a chart that says what it is). The title is still required: it stays for screen readers as the tile's name and heading, and names its Arrange button, which sits in the tile's top corner with room left for it. The documentation's dashboard demo shows its Visits stat this way.
@@ -480,7 +484,8 @@ The Phase 1 MVP ([#11](https://github.com/kivudesign/caelrik/pull/11)).
 - Bootstrap SCSS theme and JS wrappers.
 - Examples for plain PHP, Laravel and Symfony.
 
-[Unreleased]: https://github.com/kivudesign/caelrik/compare/v0.8.6...HEAD
+[Unreleased]: https://github.com/kivudesign/caelrik/compare/v0.8.7...HEAD
+[0.8.7]: https://github.com/kivudesign/caelrik/compare/v0.8.6...v0.8.7
 [0.8.6]: https://github.com/kivudesign/caelrik/compare/v0.8.5...v0.8.6
 [0.8.5]: https://github.com/kivudesign/caelrik/compare/v0.8.3...v0.8.5
 [0.8.3]: https://github.com/kivudesign/caelrik/compare/v0.8.2...v0.8.3
