@@ -40,6 +40,9 @@ final class RecordView extends Component
     }
 
     /**
+     * The record to show: an array, an ArrayAccess (an Eloquent model) or an object, read by the
+     * entries' fields ("company.name" for a nested one).
+     *
      * @param array<array-key, mixed>|object $record
      */
     public function record(array|object $record): self
@@ -91,6 +94,9 @@ final class RecordView extends Component
     }
 
     /**
+     * Translates the texts of empty, yes and no values: RecordView::LABELS lists every key with its
+     * English text.
+     *
      * @param array<string, string> $labels
      */
     public function labels(array $labels): self

@@ -352,6 +352,9 @@ final class Field
     }
 
     /**
+     * A drop-down list of choices; add searchable() to type to filter it, or multiple() to choose
+     * several.
+     *
      * @param array<string|int, string> $choices value => label
      */
     public static function select(string $name, array $choices, ?string $label = null): self
@@ -1206,6 +1209,9 @@ final class Field
     }
 
     /**
+     * The field's HTML in a form: its label, control, help and error. Form::render() calls it for
+     * each field.
+     *
      * @param string|null $error Server-side error message to display.
      * @param mixed $value Submitted value, takes precedence over the field default.
      * @param bool $floating Bootstrap floating label (text-like inputs, selects and textareas only).

@@ -11,6 +11,9 @@ namespace Caelrik\Ui\Data;
  */
 final class NewCard
 {
+    /**
+     * A new card, as TaskBoard::newCard() makes it once checked.
+     */
     public function __construct(
         public readonly string $title,
         public readonly string $column,

@@ -17,6 +17,10 @@ use LogicException;
  */
 final class Wizard
 {
+    /**
+     * A wizard with its labels: the Next and Back buttons, the progress, "Step {current} of
+     * {total}" and a completed step.
+     */
     public function __construct(
         private readonly string $next,
         private readonly string $previous,
@@ -27,6 +31,8 @@ final class Wizard
     }
 
     /**
+     * The form's steps (its sections), the step indicator and the buttons.
+     *
      * @param list<Field|Section|Repeater>    $items
      * @param Closure(Field|Repeater): string $renderField
      * @param Closure(Field|Repeater): bool   $hasError

@@ -21,6 +21,9 @@ use Illuminate\Database\Query\Builder as QueryBuilder;
 final class EloquentDataSource implements DataSourceInterface
 {
     /**
+     * A data source on an Eloquent or query builder query: respond() pages, sorts, searches,
+     * filters and totals it in SQL. Scope the query to what the user may see.
+     *
      * @param list<string> $searchable Search fields used when the request does not specify any.
      */
     public function __construct(

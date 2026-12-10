@@ -104,6 +104,8 @@ final class UploadRules
     }
 
     /**
+     * Allows another type of file, with its extensions. Scripts and executables cannot be allowed.
+     *
      * @param list<string> $extensions Lowercase, without the dot.
      */
     public function withType(string $mimeType, array $extensions): self

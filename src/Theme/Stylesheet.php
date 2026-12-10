@@ -84,6 +84,10 @@ final class Stylesheet
         }
         CSS;
 
+    /**
+     * The theme's stylesheet: Bootstrap's and Caelrik's variables for the light and dark modes, and
+     * the shape and font. Load it after caelrik.css.
+     */
     public static function render(Theme $theme): string
     {
         $css = sprintf("/* Caelrik UI theme \"%s\". Load it after caelrik.css. */\n", $theme->getName());

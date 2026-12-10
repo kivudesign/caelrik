@@ -13,6 +13,8 @@ final class ArrayEventSource implements EventSourceInterface
     private readonly array $events;
 
     /**
+     * An event source on events in memory: the calendar gets those in the dates it shows.
+     *
      * @param iterable<Event|array<string, mixed>> $events Events or arrays accepted by Event::fromArray().
      */
     public function __construct(iterable $events)

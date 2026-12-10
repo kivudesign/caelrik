@@ -216,6 +216,8 @@ final class TreeList extends Component
     }
 
     /**
+     * Translates the tree list's texts: TreeList::LABELS lists every key with its English text.
+     *
      * @param array<string, string> $labels
      */
     public function labels(array $labels): self

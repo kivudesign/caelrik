@@ -32,6 +32,8 @@ final class TimelineEvent implements JsonSerializable
     public readonly ?string $url;
 
     /**
+     * An event of a timeline: its title (required), when, what happened, and how its marker looks.
+     *
      * @param DateTimeInterface|string|null $time A date (shown in the timeline's date format, in a
      *                                            <time> element) or a text ("Yesterday").
      * @param string|Stringable|null $content Text, or HTML from a component or Html::raw().

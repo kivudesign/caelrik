@@ -30,6 +30,10 @@ abstract class Component implements Stringable
     /** @var list<string> */
     protected array $classes = [];
 
+    /**
+     * A component with its id, the id of its root element; make() is the same. Without an id, one
+     * is made from its name: grid-1, grid-2...
+     */
     final public function __construct(?string $id = null)
     {
         if ($id !== null && preg_match('/^[A-Za-z][A-Za-z0-9_-]*$/', $id) !== 1) {
@@ -64,6 +68,10 @@ abstract class Component implements Stringable
      */
     abstract public function toArray(): array;
 
+    /**
+     * The component's HTML. A component is also a string: echo $component, or {{ component }} in a
+     * template that does not escape it.
+     */
     abstract public function render(): string;
 
     /**

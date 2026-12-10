@@ -45,6 +45,8 @@ final class Icon implements Stringable
     }
 
     /**
+     * An icon, by name. Decorative unless it has a label.
+     *
      * @param string $name A Bootstrap icon's name ('pencil', or 'bi-pencil'), or 'prefix:name'
      *                     for a registered set.
      * @param string|null $label The icon's accessible name, when it stands for a text that is
@@ -160,6 +162,10 @@ final class Icon implements Stringable
         return $icon;
     }
 
+    /**
+     * The icon's HTML, a Bootstrap icon or what its registered set writes: hidden from screen
+     * readers, or named by its label.
+     */
     public function render(): string
     {
         $colon = strpos($this->name, ':');

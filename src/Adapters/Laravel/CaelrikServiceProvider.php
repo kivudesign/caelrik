@@ -27,6 +27,10 @@ final class CaelrikServiceProvider extends ServiceProvider
         );
     }
 
+    /**
+     * Registers the assets to publish (php artisan vendor:publish --tag=caelrik-assets), and
+     * elFinder's when it is installed (--tag=caelrik-elfinder).
+     */
     public function boot(): void
     {
         $this->publishes([

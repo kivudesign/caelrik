@@ -331,6 +331,8 @@ final class Gantt extends Component
     }
 
     /**
+     * Translates the chart's texts: Gantt::LABELS lists every key with its English text.
+     *
      * @param array<string, string> $labels
      */
     public function labels(array $labels): self

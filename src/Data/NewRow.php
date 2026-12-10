@@ -11,6 +11,8 @@ namespace Caelrik\Ui\Data;
 final class NewRow
 {
     /**
+     * A new row's values, as Grid::newRow() makes it once checked: field => value.
+     *
      * @param array<string, string|int|float|bool|null> $values
      */
     public function __construct(public readonly array $values)

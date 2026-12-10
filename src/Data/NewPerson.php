@@ -11,6 +11,9 @@ namespace Caelrik\Ui\Data;
  */
 final class NewPerson
 {
+    /**
+     * A new person, as OrgChart::newPerson() makes it once checked.
+     */
     public function __construct(
         public readonly string $name,
         public readonly ?string $title,

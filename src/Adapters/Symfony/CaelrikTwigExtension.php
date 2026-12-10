@@ -16,6 +16,10 @@ use Twig\TwigFunction;
  */
 final class CaelrikTwigExtension extends AbstractExtension
 {
+    /**
+     * The Twig functions caelrik() and caelrik_assets(), with the URL the bundle's assets are
+     * installed at.
+     */
     public function __construct(private readonly string $assetsBaseUrl = '/bundles/caelrik')
     {
     }
@@ -28,11 +32,18 @@ final class CaelrikTwigExtension extends AbstractExtension
         ];
     }
 
+    /**
+     * Twig's caelrik(component): the component's HTML, not escaped again.
+     */
     public function render(Component $component): string
     {
         return $component->render();
     }
 
+    /**
+     * Twig's caelrik_assets(): the stylesheet and script tags, as Assets::tags() writes them, from
+     * the bundle's URL by default.
+     */
     public function assets(
         ?string $baseUrl = null,
         ?string $nonce = null,

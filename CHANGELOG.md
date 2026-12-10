@@ -10,9 +10,17 @@ The same version is published on Packagist (`caelrik/ui`) and npm (`@caelrik/ui`
 
 - **Grid**: formatted cells. `Column::format(fn ($value, $row) => ...)` writes what a cell shows: a component (a badge), `Html::raw()` (a link), or a string (a number or a date written your way), escaped. It works for rows given to `rows()` and rows from `url()`: `respond()` sends each formatted cell's HTML with its row, under `@cells`, and `Grid::rowData()` writes a row the same way, for the answer to a new row. Filters and totals keep using the value, and so do sorting and search on the server.
 
+### Changed
+
+- **API reference**: the methods without a description (no docblock, or only `@param` and `@return` lines) say what they do: `Grid::column()` (what its third argument, a function receiving the `Column`, is for) and `Grid::rows()`, `ListView::rows()`, `RecordView::record()`, `TreeView::nodes()` (each node's keys), the `labels()` of Gantt, ListView, RecordView, ThemeBuilder, TreeList and TreeView, `Field::select()`, `Editor::select()` and `Filter::select()`, `Assets::tags()`, the Theme methods, the data classes' constructors (`ArrayDataSource`, `DataRequest`, `Event`, `TimelineEvent`, the checked changes of the board, diagram, Gantt and org chart), the upload classes: 97 methods in all.
+
 ### Fixed
 
 - **Grid**: the cells of rows loaded from `url()` show their value as text, as the cells of rows given to `rows()` do. Before, DataTables wrote the endpoint's values into the page as HTML, so markup in your data (a name a user typed, `<img onerror=…>`) ran in the page. A yes/no value now reads Yes or No in both modes.
+
+### Development
+
+- A test checks that every public method's docblock starts with what the method does, so a docblock of `@param` lines only fails the build. A method that implements an interface's or overrides a parent's is described there.
 
 ## [0.8.7] - 2026-12-10
 

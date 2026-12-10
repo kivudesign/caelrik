@@ -26,6 +26,10 @@ final class UploadHandler
 {
     private const ID_PATTERN = '/^[a-f0-9]{32}$/';
 
+    /**
+     * A handler checking uploads with its rules, and keeping asynchronous ones in a temporary
+     * folder until claim(); keep it outside the web root.
+     */
     public function __construct(
         private readonly UploadRules $rules,
         private readonly string $temporaryDirectory,

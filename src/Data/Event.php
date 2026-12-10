@@ -23,6 +23,8 @@ final class Event implements JsonSerializable
     public readonly string $title;
 
     /**
+     * A calendar event. Its title is required; its end, when given, is not before its start.
+     *
      * @param array<string, mixed> $extra Additional data, exposed to JS as `extendedProps`.
      */
     public function __construct(
@@ -102,6 +104,9 @@ final class Event implements JsonSerializable
     }
 
     /**
+     * The event as the calendar reads it: id, title, start, end, allDay, color and its text color,
+     * url, and the extra data.
+     *
      * @return array<string, mixed>
      */
     public function toArray(): array

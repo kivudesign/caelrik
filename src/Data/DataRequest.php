@@ -40,6 +40,9 @@ final class DataRequest
     public const LT = 'lt';
 
     /**
+     * A request for one page of rows. DataRequest::fromArray() reads it from the query string,
+     * checked; Grid::respond() and ListView::respond() do it for you.
+     *
      * @param list<array{field: string, direction: 'asc'|'desc'}> $sort
      * @param array<string, string> $filters Exact-match filters, field => value.
      * @param list<string> $searchFields Fields the search term applies to; empty lets the source decide.
@@ -66,6 +69,10 @@ final class DataRequest
     }
 
     /**
+     * Reads a request from the query string, Caelrik's (page, per_page, sort, search,
+     * filter[field]) or DataTables' (draw, start, length, order, search). Fields not allowed are
+     * ignored, and numbers kept in range.
+     *
      * @param array<string, mixed> $query Usually `$_GET` or `$request->query()`.
      * @param list<string>|null $sortable Fields the client may sort on; null allows any valid field name.
      * @param list<string>|null $searchable Fields searched and allowed as filters; null allows any valid field name.

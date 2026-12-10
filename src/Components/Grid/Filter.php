@@ -37,6 +37,8 @@ final class Filter
     }
 
     /**
+     * A drop-down list of values: rows whose value is the one chosen.
+     *
      * @param array<int|string, string> $options Value => label.
      */
     public static function select(array $options): self
@@ -79,6 +81,8 @@ final class Filter
     }
 
     /**
+     * The select's options: value => label.
+     *
      * @return array<string, string>
      */
     public function getOptions(): array
@@ -87,6 +91,8 @@ final class Filter
     }
 
     /**
+     * The filter's options for the grid's script.
+     *
      * @return array{type: string, options?: list<array{value: string, label: string}>}
      */
     public function toArray(): array

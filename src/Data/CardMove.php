@@ -10,6 +10,9 @@ namespace Caelrik\Ui\Data;
  */
 final class CardMove
 {
+    /**
+     * A move, as TaskBoard::cardMove() makes it once checked.
+     */
     public function __construct(
         public readonly string $column,
         public readonly ?int $position,

@@ -18,6 +18,8 @@ use JsonSerializable;
 final class DataResult implements JsonSerializable
 {
     /**
+     * A page of rows and its counts, as a data source returns it.
+     *
      * @param list<array<string, mixed>> $rows
      * @param int $total Row count before search and filters.
      * @param int $filtered Row count after search and filters, before paging.
@@ -54,6 +56,8 @@ final class DataResult implements JsonSerializable
     }
 
     /**
+     * The answer to send as JSON: the rows under data, the counts and the request under meta.
+     *
      * @return array{data: list<array<string, mixed>>, meta: array<string, mixed>}
      */
     public function toArray(): array

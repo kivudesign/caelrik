@@ -12,6 +12,9 @@ namespace Caelrik\Ui\Data;
  */
 final class NewStep
 {
+    /**
+     * A new step, as Diagram::newStep() makes it once checked.
+     */
     public function __construct(
         public readonly string $text,
         public readonly string $shape,

@@ -78,6 +78,8 @@ final class Editor
     }
 
     /**
+     * Choosing from a list: the value must be one of the options' values.
+     *
      * @param array<string|int, string> $options value => label, in the order shown.
      */
     public static function select(array $options): self
@@ -124,6 +126,8 @@ final class Editor
     }
 
     /**
+     * The select's options: value => label.
+     *
      * @return array<string|int, string>
      */
     public function getOptions(): array
@@ -186,6 +190,8 @@ final class Editor
     }
 
     /**
+     * The editor's options for the grid's script.
+     *
      * @return array<string, mixed>
      */
     public function toArray(): array

@@ -34,6 +34,9 @@ final class DoctrineEventSource implements EventSourceInterface
     private readonly array $fields;
 
     /**
+     * An event source on a Doctrine query builder: the calendar asks it for the events of the dates
+     * shown.
+     *
      * @param array<string, string|null> $fields Event property => entity property (null = not stored).
      */
     public function __construct(

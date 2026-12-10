@@ -12,6 +12,9 @@ use RuntimeException;
  */
 final class InvalidCellEdit extends RuntimeException
 {
+    /**
+     * A refused cell value: its field, and the message shown to the user.
+     */
     public function __construct(public readonly string $field, string $message)
     {
         parent::__construct($message);

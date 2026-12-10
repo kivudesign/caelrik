@@ -64,6 +64,10 @@ final class TreeView extends Component implements JsonSerializable
     }
 
     /**
+     * The tree's nodes, each an array: label (required), id, href, children (nodes), expanded,
+     * checked (or selected), disabled, and hasChildren for children loaded from url() when it
+     * opens.
+     *
      * @param iterable<array<string, mixed>> $nodes
      */
     public function nodes(iterable $nodes): self
@@ -170,6 +174,8 @@ final class TreeView extends Component implements JsonSerializable
     }
 
     /**
+     * Translates the tree's texts: TreeView::LABELS lists every key with its English text.
+     *
      * @param array<string, string> $labels
      */
     public function labels(array $labels): self
@@ -200,6 +206,8 @@ final class TreeView extends Component implements JsonSerializable
     }
 
     /**
+     * The nodes, as nodes() checked them.
+     *
      * @return list<array<string, mixed>>
      */
     public function getNodes(): array

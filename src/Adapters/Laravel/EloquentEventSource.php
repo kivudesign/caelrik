@@ -41,6 +41,9 @@ final class EloquentEventSource implements EventSourceInterface
     private readonly array $fields;
 
     /**
+     * An event source on an Eloquent or query builder query: the calendar asks it for the events of
+     * the dates shown.
+     *
      * @param array<string, string|null> $fields Event property => column (null = not stored).
      */
     public function __construct(

@@ -131,6 +131,9 @@ final class FileManagerConfig
     }
 
     /**
+     * The elFinder commands that are off: always the unsafe ones, the optional ones not allowed,
+     * and every command that writes when the folder is read-only.
+     *
      * @return list<string>
      */
     public function disabledCommands(): array

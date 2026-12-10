@@ -9,6 +9,10 @@ namespace Caelrik\Ui\Theme;
  */
 final class ContrastResult
 {
+    /**
+     * The contrast of a pair: its mode, its tokens and colors, the ratio and its minimum, what the
+     * pair is and its WCAG criterion.
+     */
     public function __construct(
         public readonly string $mode,
         public readonly string $foreground,
