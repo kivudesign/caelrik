@@ -405,6 +405,11 @@ if ($path === '/markdown') {
     exit;
 }
 
+if ($path === '/grid-format' || $path === '/grid-format/data') {
+    require __DIR__ . '/grid-format-page.php';
+    exit;
+}
+
 if ($path === '/charts') {
     require __DIR__ . '/chart-page.php';
     exit;

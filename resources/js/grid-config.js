@@ -95,8 +95,15 @@ export function buildGridConfig(options, { filters = null, columnMenu = null } =
       // A cell of a row from the endpoint shows its value as text, as PHP writes the cells of
       // client-side rows (Grid::render()): DataTables would write it as HTML. Sorting, search
       // and export keep the value itself.
+      // A formatted column (Column::format()) shows the HTML that PHP wrote, sent with the row.
       ...(options.url ? {
-        render: (data, type) => (type === 'display' ? escapeHtml(toText(data)) : data),
+        render: (data, type, row) => {
+          if (type !== 'display') {
+            return data;
+          }
+          const cell = column.formatted ? row?.['@cells']?.[column.field] : undefined;
+          return typeof cell === 'string' ? cell : escapeHtml(toText(data));
+        },
       } : {}),
       // An editable cell of a row from the endpoint: the same markup PHP writes in client-side
       // rows (Grid::renderEditable()).

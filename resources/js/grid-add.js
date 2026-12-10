@@ -55,7 +55,14 @@ export function rowNode(row, options) {
       continue;
     }
     const td = cell('', '');
-    td.textContent = toText(value);
+    // A formatted column (Column::format()): the HTML PHP wrote, when the answer has the row as
+    // Grid::rowData() writes it.
+    const html = column.formatted ? row['@cells']?.[column.field] : undefined;
+    if (typeof html === 'string') {
+      td.innerHTML = html;
+    } else {
+      td.textContent = toText(value);
+    }
     const data = dataValue(column, value);
     if (data !== null) {
       td.dataset.value = data;

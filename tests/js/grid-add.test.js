@@ -216,3 +216,16 @@ test('rowNode writes the cells PHP writes, escaped', () => {
   expect(row.cells[1].dataset.value).toBe('1');
   expect(row.cells[2].innerHTML).toBe('&lt;i&gt;x&lt;/i&gt;');
 });
+
+test('rowNode writes the HTML of a formatted column when the answer has it, else the value as text', () => {
+  const options = {
+    columns: [{ field: 'status', title: 'Status', formatted: true }, { field: 'note', title: 'Note' }],
+  };
+  const saved = rowNode({ status: 'paid', note: '<i>x</i>', '@cells': { status: '<span class="badge">Paid</span>', note: '<b>no</b>' } }, options);
+  expect(saved.cells[0].innerHTML).toBe('<span class="badge">Paid</span>');
+  // Only a formatted column takes it.
+  expect(saved.cells[1].innerHTML).toBe('&lt;i&gt;x&lt;/i&gt;');
+
+  const typed = rowNode({ status: '<b>paid</b>' }, options);
+  expect(typed.cells[0].innerHTML).toBe('&lt;b&gt;paid&lt;/b&gt;');
+});
