@@ -37,6 +37,19 @@ test.describe('dashboard', () => {
     await expect(page.getByRole('img', { name: 'Revenue, last 3 values: from 5 to 30, lowest 5, highest 30.' })).toBeVisible();
   });
 
+  test('the icon of a stat at the start or the end is a square beside its text, as high as it, centred', async ({ page }) => {
+    await openComponents(page, { path: '/dashboard' });
+    for (const [id, side] of [['kpi-orders', 'start'], ['kpi-tickets', 'end']]) {
+      const box = await page.locator(`#${id} .caelrik-stat-icon-box`).boundingBox();
+      const text = await page.locator(`#${id} .caelrik-stat-text`).boundingBox();
+      expect(Math.abs(box.width - box.height)).toBeLessThan(1);
+      expect(box.height).toBeLessThanOrEqual(Math.min(text.height, 80) + 1);
+      expect(box.height).toBeGreaterThanOrEqual(Math.min(text.height, 80) - 1);
+      expect(Math.abs((box.y + box.height / 2) - (text.y + text.height / 2))).toBeLessThan(1);
+      expect(side === 'start' ? box.x + box.width <= text.x : box.x >= text.x + text.width).toBe(true);
+    }
+  });
+
   test('a chart in a tile grows with it', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 900 });
     await open(page);

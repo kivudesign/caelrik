@@ -41,6 +41,19 @@ Stat::make('signups')->label('Sign-ups')->value(126)->trend(9, 'vs last week', '
 - **`sparkline($values, inline: true)`** puts the sparkline beside the text: the label, value, trend and description stay one stacked block, and `value()`'s `inline` has no effect. Without values, the stat is stacked.
 - Screen readers read the label, the value and the trend in that order, whatever the layout.
 
+### Icons
+
+```php
+Stat::make('members')->label('Members')->value(48)->icon('people');                      // small, before the label
+Stat::make('members')->label('Members')->value(48)->icon('people', position: 'start');   // a square at the left
+Stat::make('projects')->label('Projects')->value(12)->icon('kanban', position: 'end');   // a square at the right
+```
+
+- **`label`** (the default): a small icon before the label, in the stat's color.
+- **`start`** and **`end`**: the icon in a square tinted with the stat's color, beside the label, value, trend and description. The square is as high as that text, from 2.5rem to 5rem, and centred on it; the icon is half its size. A sparkline under them keeps the tile's width.
+- **With an inline sparkline**, the sparkline takes the end: the square goes at the `start`. `end` there throws a `LogicException` when the stat renders.
+- The icon is decorative (hidden from screen readers): the label says what the figure is. Its colors keep 3:1 against the tint, in light and dark mode.
+
 ## A row of stats
 
 ```php
@@ -65,7 +78,7 @@ A list with 1 to 6 columns on large screens, two on tablets and one on phones. S
 | `goodWhen($direction)` | `'up'` | `'up'`: a rise is green. `'down'`: a fall is green (costs, churn, waiting times). |
 | `sparkline($values, $bar = false, $inline = false)` | none | Two or more numbers, oldest first: an area, or bars with `bar: true`. `inline: true` puts it beside the text. |
 | `color($color)` | `primary` | The sparkline's and the icon's color: `primary`, `secondary`, `success`, `danger`, `warning`, `info` or `dark`. |
-| `icon($icon)` | none | An icon before the label: a [Bootstrap icon](../guide/icons)'s name, an `Icon`, or HTML you trust. |
+| `icon($icon, $position = 'label')` | none | An icon: a [Bootstrap icon](../guide/icons)'s name, an `Icon`, or HTML you trust. `$position`: `label` (before the label), `start` or `end` (a square beside the text). See [Icons](#icons). |
 | `description($description)` | none | A short text under the figure. |
 | `link($url)` | none | Makes the label a link covering the tile: a relative, `http` or `https` URL (others are left out). |
 | `labels($labels)` | English | Translates `up`, `down`, `flat` and `sparkline` (the sparkline's name, with `{label}`, `{count}`, `{first}`, `{last}`, `{min}`, `{max}`). |
