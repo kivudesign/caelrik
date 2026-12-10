@@ -1232,6 +1232,19 @@ html:not(.caelrik-js) .caelrik-splitter-handle {
   font-weight: 600;
 }
 
+// tile(titleVisible: false): no header, the content fills the tile; the Arrange button, if any,
+// in the top corner, the content leaving room for it.
+.caelrik-tile-header-bare {
+  position: absolute;
+  z-index: 3;
+  top: 0.5rem;
+  inset-inline-end: 0.5rem;
+}
+
+.caelrik-tile-untitled:has(.caelrik-tile-handle) > :is(.caelrik-tile-body, .caelrik-tile-tools) {
+  padding-inline-end: 2.75rem;
+}
+
 .caelrik-tile-handle {
   min-width: 1.5rem;
   min-height: 1.5rem;

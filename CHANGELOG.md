@@ -6,6 +6,10 @@ The same version is published on Packagist (`caelrik/ui`) and npm (`@caelrik/ui`
 
 ## [Unreleased]
 
+### Added
+
+- **TileLayout**: a tile without a visible title. `tile($key, $title, $content, titleVisible: false)` has no header, and its content fills the tile (a stat, a chart that says what it is). The title is still required: it stays for screen readers as the tile's name and heading, and names its Arrange button, which sits in the tile's top corner with room left for it. The documentation's dashboard demo shows its Visits stat this way.
+
 ## [0.8.6] - 2026-12-10
 
 Chart periods, and links that update a part of the page. A chart offers periods top right (buttons or a dropdown) and actions beside them, and follows the period chosen in place: from its endpoint, or from the page itself with `ajax()`; any link can update one element of the page the same way. A stat can show its icon in a square beside its figures. The split button is one group again, and charts keep ECharts' value labels, readable axis names and a data table for points. Every component's methods are documented in full, on its page and in the API reference.

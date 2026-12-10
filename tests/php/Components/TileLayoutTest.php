@@ -84,6 +84,23 @@ final class TileLayoutTest extends TestCase
         self::assertStringContainsString('<span class="caelrik-tile-grip" aria-hidden="true"></span>', $resizable);
     }
 
+    public function testATitleCanBeHiddenStillNamingTheTile(): void
+    {
+        $html = TileLayout::make('w')->tile('visits', 'Visits', 'Content', titleVisible: false)->reorderable()->render();
+        self::assertStringContainsString('<section class="caelrik-tile card caelrik-tile-untitled', $html);
+        self::assertStringContainsString('aria-labelledby="w-tile-visits-title"', $html);
+        self::assertStringContainsString(
+            '<div class="caelrik-tile-header caelrik-tile-header-bare"><h2 class="caelrik-tile-title visually-hidden" '
+            . 'id="w-tile-visits-title">Visits</h2>',
+            $html,
+        );
+        self::assertStringContainsString('aria-label="Arrange Visits"', $html);
+        self::assertStringNotContainsString('card-header', $html);
+
+        $shown = TileLayout::make('w')->tile('visits', 'Visits', 'Content')->render();
+        self::assertStringContainsString('<div class="caelrik-tile-header card-header"><h2 class="caelrik-tile-title" ', $shown);
+    }
+
     public function testATileWiderThanTheLayoutIsRefused(): void
     {
         $this->expectException(LogicException::class);
