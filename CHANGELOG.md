@@ -6,6 +6,10 @@ The same version is published on Packagist (`caelrik/ui`) and npm (`@caelrik/ui`
 
 ## [Unreleased]
 
+### Fixed
+
+- **Grid**: the cells of rows loaded from `url()` show their value as text, as the cells of rows given to `rows()` do. Before, DataTables wrote the endpoint's values into the page as HTML, so markup in your data (a name a user typed, `<img onerror=…>`) ran in the page. A yes/no value now reads Yes or No in both modes.
+
 ## [0.8.7] - 2026-12-10
 
 Tiles without a visible title. A tile can leave out its header and let its content fill it, its title kept for screen readers and its Arrange button in the corner.

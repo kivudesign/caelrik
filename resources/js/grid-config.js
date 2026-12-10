@@ -1,6 +1,7 @@
 import { rowActionsHtml, rowCheckboxHtml } from './action.js';
 import { deepMerge } from './core.js';
-import { editableCellHtml, editValue } from './grid-edit.js';
+import { editableCellHtml, editValue, toText } from './grid-edit.js';
+import { escapeHtml } from './notification-config.js';
 
 // Caelrik endpoints answer {data, meta}: where DataTables finds the rows, the draw counter and
 // the row counts in it. DataTables 3 makes its own requests, without jQuery's dataFilter.
@@ -91,6 +92,12 @@ export function buildGridConfig(options, { filters = null, columnMenu = null } =
       className: column.className ?? '',
       width: column.width ?? null,
       defaultContent: '',
+      // A cell of a row from the endpoint shows its value as text, as PHP writes the cells of
+      // client-side rows (Grid::render()): DataTables would write it as HTML. Sorting, search
+      // and export keep the value itself.
+      ...(options.url ? {
+        render: (data, type) => (type === 'display' ? escapeHtml(toText(data)) : data),
+      } : {}),
       // An editable cell of a row from the endpoint: the same markup PHP writes in client-side
       // rows (Grid::renderEditable()).
       ...(column.editor && options.edit && options.url ? {
