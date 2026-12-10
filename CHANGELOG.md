@@ -6,13 +6,9 @@ The same version is published on Packagist (`caelrik/ui`) and npm (`@caelrik/ui`
 
 ## [Unreleased]
 
-### Fixed
+## [0.8.8] - 2026-12-10
 
-- **Timeline**: `alternate()` follows the timeline's own width: both sides of the line when it is 36rem (576px) wide or more, one side when narrower. Before, the screen's width decided (768px): a timeline in a frame narrower than that, such as the demos of the documentation, showed every event on one side, and one in a narrow column of a wide screen was squeezed onto both.
-
-### Changed
-
-- **Documentation**: the Timeline page says what `add()` is for, with a full example: events built from your data, and the same events for the page and a live timeline's endpoint.
+Formatted grid cells, and fixes. A grid column can show a badge, a link or a number written your way, in client-side and Ajax grids alike. Cells loaded by Ajax are shown as text, as the others are. An alternating timeline follows its own width. Every public method says what it does, and the Timeline page explains add().
 
 ### Added
 
@@ -20,11 +16,13 @@ The same version is published on Packagist (`caelrik/ui`) and npm (`@caelrik/ui`
 
 ### Changed
 
+- **Documentation**: the Timeline page says what `add()` is for, with a full example: events built from your data, and the same events for the page and a live timeline's endpoint.
 - **API reference**: the methods without a description (no docblock, or only `@param` and `@return` lines) say what they do: `Grid::column()` (what its third argument, a function receiving the `Column`, is for) and `Grid::rows()`, `ListView::rows()`, `RecordView::record()`, `TreeView::nodes()` (each node's keys), the `labels()` of Gantt, ListView, RecordView, ThemeBuilder, TreeList and TreeView, `Field::select()`, `Editor::select()` and `Filter::select()`, `Assets::tags()`, the Theme methods, the data classes' constructors (`ArrayDataSource`, `DataRequest`, `Event`, `TimelineEvent`, the checked changes of the board, diagram, Gantt and org chart), the upload classes: 97 methods in all.
 
 ### Fixed
 
 - **Grid**: the cells of rows loaded from `url()` show their value as text, as the cells of rows given to `rows()` do. Before, DataTables wrote the endpoint's values into the page as HTML, so markup in your data (a name a user typed, `<img onerror=…>`) ran in the page. A yes/no value now reads Yes or No in both modes.
+- **Timeline**: `alternate()` follows the timeline's own width: both sides of the line when it is 36rem (576px) wide or more, one side when narrower. Before, the screen's width decided (768px): a timeline in a frame narrower than that, such as the demos of the documentation, showed every event on one side, and one in a narrow column of a wide screen was squeezed onto both.
 
 ### Development
 
@@ -508,7 +506,8 @@ The Phase 1 MVP ([#11](https://github.com/kivudesign/caelrik/pull/11)).
 - Bootstrap SCSS theme and JS wrappers.
 - Examples for plain PHP, Laravel and Symfony.
 
-[Unreleased]: https://github.com/kivudesign/caelrik/compare/v0.8.7...HEAD
+[Unreleased]: https://github.com/kivudesign/caelrik/compare/v0.8.8...HEAD
+[0.8.8]: https://github.com/kivudesign/caelrik/compare/v0.8.7...v0.8.8
 [0.8.7]: https://github.com/kivudesign/caelrik/compare/v0.8.6...v0.8.7
 [0.8.6]: https://github.com/kivudesign/caelrik/compare/v0.8.5...v0.8.6
 [0.8.5]: https://github.com/kivudesign/caelrik/compare/v0.8.3...v0.8.5
