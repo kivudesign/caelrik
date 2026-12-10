@@ -4422,6 +4422,9 @@ a.caelrik-qrcode-value {
 // they come (timeline.js).
 .caelrik-timeline {
   --caelrik-timeline-rail: 1.75rem;
+  // Its own width decides alternate()'s layout: a timeline in a narrow column, a card or a
+  // frame, whatever the screen.
+  container-type: inline-size;
   margin: 0 0 1rem;
   padding: 0;
   list-style: none;
@@ -4578,9 +4581,10 @@ a.caelrik-qrcode-value {
   }
 }
 
-// Both sides of the line on wide screens; one side on phones.
-@media (min-width: 768px) {
-  .caelrik-timeline-alternate .caelrik-timeline-event {
+// Both sides of the line when the timeline is 36rem wide or more; one side when narrower (on
+// phones, in a narrow column).
+@container (min-width: 36rem) {
+  .caelrik-timeline-alternate > .caelrik-timeline-event {
     grid-template-columns: minmax(0, 1fr) var(--caelrik-timeline-rail) minmax(0, 1fr);
 
     &::before {

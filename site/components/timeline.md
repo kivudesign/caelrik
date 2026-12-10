@@ -32,14 +32,44 @@ Timeline::make('order')
 | `icon` | An icon in the marker: a [Bootstrap icon](/guide/icons)'s name (`'truck'`), an `Icon`, or HTML you trust (`Html::raw()`). A marker has a text or an icon, not both. |
 | `key` | Names the event, so that a live timeline updates it in place. |
 
-An event can be made beforehand, as a `TimelineEvent` with the same arguments, and added with `add()`: the same events a live timeline's endpoint answers.
+### Events from your data
+
+`event()` adds one event, written out in the page. When the events come from your data (an order's steps, a record's history, the activity of a team), make them as `TimelineEvent` objects and add them with `add()`. A `TimelineEvent` takes the same arguments as `event()`: name them after `content` (`color:`, `icon:`, `current:`, `key:`), since `icon` comes before `url` there.
 
 ```php
+use Caelrik\Ui\Components\Timeline;
 use Caelrik\Ui\Data\TimelineEvent;
 
-$shipped = new TimelineEvent('Shipped', $order->shippedAt, icon: 'truck', color: 'success', key: 'shipped');
-Timeline::make('order')->label('Order history')->add($ordered, $packed, $shipped);
+// One function turns the order's steps into events.
+function orderEvents(Order $order): array
+{
+    $events = [];
+    foreach ($order->steps() as $step) {
+        $events[] = new TimelineEvent(
+            $step->title,                   // "Shipped"
+            $step->reachedAt,               // a DateTimeImmutable, or a text: "Yesterday"
+            $step->note,                    // text under the title, or null
+            color: $step->done ? 'success' : null,
+            icon: $step->icon,              // 'truck'
+            current: $step->isCurrent,
+            key: $step->key,                // 'shipped': names it for a live timeline
+        );
+    }
+
+    return $events;
+}
+
+// The page: the ... spreads the list into add()'s arguments.
+echo Timeline::make('order')->label('Order history')->add(...orderEvents($order));
 ```
+
+Use `add()` when:
+
+- **the events are in a list**: rows from a database, an API's answer, a log. Build them in a loop, or with `array_map()`, and add them all at once.
+- **the page and a live timeline's endpoint show the same events**: the same function makes them for the page (`add()`) and for the endpoint (`answer()`), so they read the same (see [A live timeline](#a-live-timeline)).
+- **the events are made elsewhere**: a repository or a service returns them, and the page only shows them.
+
+`add()` keeps their order and adds them after the events already there; call it several times, or mix it with `event()`. Only one event is current: the last one marked, by `add()` or `event()`. `newestFirst()` shows the last added at the top.
 
 ## Methods
 
@@ -48,10 +78,10 @@ Timeline::make('order')->label('Order history')->add($ordered, $packed, $shipped
 | `Timeline::make($id)` | an id of its own | The list's `id`. |
 | `label($label)` | none | Names the list for screen readers: "Order history, list, 4 items". |
 | `event($title, $time = null, $content = null, $color = null, $marker = null, $url = null, $current = false, $icon = null, $key = null)` | **one event at least**, unless live | Adds an event: see the arguments above. |
-| `add(...$events)` | | Adds `TimelineEvent` objects made beforehand. |
+| `add(...$events)` | | Adds `TimelineEvent` objects made beforehand, in order (see [Events from your data](#events-from-your-data)). |
 | `dateFormat($format)` | `'M j, Y'` | How dates are written, with PHP's `date()` letters. |
 | `headingLevel($level)` | paragraphs | Makes the titles headings (2 to 6), to move from event to event with a screen reader's heading keys. |
-| `alternate($alternate = true)` | off | The events on both sides of the line on wide screens; one side on phones. |
+| `alternate($alternate = true)` | off | The events on both sides of the line, when the timeline is 36rem (576px) wide or more; one side when narrower. Its own width decides, not the screen's: in a narrow column, a card or a frame too. |
 | `newestFirst($newestFirst = true)` | off | The newest event at the top, as an activity feed: a live timeline adds its new events there. |
 | `limit($limit)` | all | Keeps the last `$limit` events (1 or more): as new ones come, the oldest go. |
 | `url($url)`, `refresh($seconds)` | none, `5` | Follows an endpoint, asked every `$seconds` (1 to 300). See [A live timeline](#a-live-timeline). |
