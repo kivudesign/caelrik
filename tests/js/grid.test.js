@@ -30,6 +30,27 @@ describe('grid config', () => {
     });
   });
 
+  test('cells of rows from the endpoint show their value as text', () => {
+    const config = buildGridConfig({
+      columns: [{ field: 'name', title: 'Name' }, { field: 'active', title: 'Active' }],
+      url: '/users/data',
+    });
+    const [name, active] = config.columns;
+
+    expect(name.render('<img src=x onerror=alert(1)> & co', 'display')).toBe('&lt;img src=x onerror=alert(1)&gt; &amp; co');
+    expect(active.render(true, 'display')).toBe('Yes');
+    expect(active.render(null, 'display')).toBe('');
+    // Sorting, searching and export keep the value itself.
+    expect(name.render('<b>Ada</b>', 'sort')).toBe('<b>Ada</b>');
+    expect(active.render(false, 'filter')).toBe(false);
+  });
+
+  test('cells of client-side rows keep what PHP wrote', () => {
+    const config = buildGridConfig({ columns: [{ field: 'name', title: 'Name' }] });
+
+    expect(config.columns[0].render).toBeUndefined();
+  });
+
   test('raw options from PHP override generated ones', () => {
     expect(buildGridConfig({ columns: [], options: { pageLength: 5, order: [[0, 'desc']] } }))
       .toMatchObject({ pageLength: 5, order: [[0, 'desc']] });
