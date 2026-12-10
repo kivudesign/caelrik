@@ -16,8 +16,8 @@ use Stringable;
 /**
  * A timeline: an ordered list of events, each with a title, a time (a <time> element for a
  * date), a description, a colored marker (a dot, a short text or an icon) and an optional
- * link. The current step is marked with aria-current="step" and a ring. On wide screens,
- * alternate() puts the events on both sides of the line.
+ * link. The current step is marked with aria-current="step" and a ring. alternate() puts
+ * the events on both sides of the line, when the timeline is wide enough.
  *
  *     Timeline::make('order')->label('Order history')
  *         ->event('Order placed', new DateTimeImmutable('2026-11-01 09:30'), 'Paid by card.', color: 'success')
@@ -104,7 +104,9 @@ final class Timeline extends Component
     }
 
     /**
-     * Puts the events on both sides of the line on wide screens; on one side on phones.
+     * Puts the events on both sides of the line, one on the right, the next on the left, when the
+     * timeline is 36rem (576px) wide or more; on one side when it is narrower (on a phone, in a
+     * narrow column or card). Its own width decides, not the screen's.
      *
      * @param bool $alternate True for both sides; false (the default) for one.
      */
@@ -150,8 +152,11 @@ final class Timeline extends Component
     }
 
     /**
-     * Adds events made beforehand (TimelineEvent), such as the ones a live timeline's url()
-     * answers. Only one event is current: the last one marked.
+     * Adds events made beforehand (TimelineEvent), in order: events built from your data in a
+     * loop or a function, such as the one a live timeline's url() answers with, so the page and
+     * its endpoint show the same events. Only one event is current: the last one marked.
+     *
+     *     Timeline::make('order')->label('Order history')->add(...orderEvents($order));
      *
      * @param TimelineEvent ...$events The events, in order.
      */

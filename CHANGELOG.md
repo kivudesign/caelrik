@@ -6,6 +6,14 @@ The same version is published on Packagist (`caelrik/ui`) and npm (`@caelrik/ui`
 
 ## [Unreleased]
 
+### Fixed
+
+- **Timeline**: `alternate()` follows the timeline's own width: both sides of the line when it is 36rem (576px) wide or more, one side when narrower. Before, the screen's width decided (768px): a timeline in a frame narrower than that, such as the demos of the documentation, showed every event on one side, and one in a narrow column of a wide screen was squeezed onto both.
+
+### Changed
+
+- **Documentation**: the Timeline page says what `add()` is for, with a full example: events built from your data, and the same events for the page and a live timeline's endpoint.
+
 ### Added
 
 - **Grid**: formatted cells. `Column::format(fn ($value, $row) => ...)` writes what a cell shows: a component (a badge), `Html::raw()` (a link), or a string (a number or a date written your way), escaped. It works for rows given to `rows()` and rows from `url()`: `respond()` sends each formatted cell's HTML with its row, under `@cells`, and `Grid::rowData()` writes a row the same way, for the answer to a new row. Filters and totals keep using the value, and so do sorting and search on the server.

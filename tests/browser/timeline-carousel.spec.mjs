@@ -26,6 +26,24 @@ test.describe('timeline and carousel', () => {
     expect(Math.round(narrowSecond.x)).toBe(Math.round(narrowFirst.x));
   });
 
+  test('an alternate timeline follows its own width, not the width of the screen', async ({ page }) => {
+    await open(page);
+    const history = page.locator('#history');
+    const bodies = history.locator('.caelrik-timeline-body');
+    const sides = async () => {
+      const first = await bodies.nth(0).boundingBox();
+      const second = await bodies.nth(1).boundingBox();
+      return Math.round(first.x) === Math.round(second.x) ? 'one' : 'both';
+    };
+    // A narrow column of a wide screen: one side.
+    await history.evaluate((list) => { list.style.width = '22rem'; });
+    expect(await sides()).toBe('one');
+    // A wide timeline in a narrow window, as a demo in a frame: both sides.
+    await page.setViewportSize({ width: 700, height: 800 });
+    await history.evaluate((list) => { list.style.width = '40rem'; });
+    expect(await sides()).toBe('both');
+  });
+
   test('the carousel moves from the keyboard and names its slides', async ({ page }) => {
     await open(page);
     const carousel = page.getByRole('region', { name: 'News' });
