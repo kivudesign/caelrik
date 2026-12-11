@@ -14,9 +14,7 @@ The same version is published on Packagist (`caelrik/ui`) and npm (`@caelrik/ui`
 
 ### Fixed
 
-- **Timeline**: `alternate()` follows the timeline's own width: both sides of the line when it is 36rem (576px) wide or more, one side when narrower. Before, the screen's width decided (768px): a timeline in a frame narrower than that, such as the demos of the documentation, showed every event on one side, and one in a narrow column of a wide screen was squeezed onto both.
-
-### Changed
+- **Symfony**: `assets:install` copies the assets to `public/bundles/caelrik`, where `caelrik_assets()` loads them by default and the guides say they are. Before, it named the folder after the bundle's class and copied them to `public/bundles/caelrikui`: the page loaded no style and no script until `caelrik_assets()` was given that URL. If you pointed it there, remove the URL (or use `asset('bundles/caelrik')`) and run `assets:install` again, which removes the old folder.
 
 ## [0.8.8] - 2026-12-10
 

@@ -19,6 +19,15 @@ use Symfony\Component\HttpKernel\Bundle\AbstractBundle;
 final class CaelrikUiBundle extends AbstractBundle
 {
     /**
+     * assets:install copies the assets to public/bundles/<name without "Bundle">: "caelrik",
+     * where caelrik_assets() loads them. From the class name, it would be "caelrikui".
+     */
+    protected string $name = 'CaelrikBundle';
+
+    /** The configuration key, as from the class name. */
+    protected string $extensionAlias = 'caelrik_ui';
+
+    /**
      * The package root, so that assets:install finds the prebuilt public/ directory.
      */
     public function getPath(): string
