@@ -107,6 +107,10 @@ test.describe('refreshes()', () => {
       asked.gauge += 1;
       return route.fulfill({ contentType: 'application/json', body: JSON.stringify({ value: 40 + asked.gauge }) });
     });
+    await page.route('**/refresh/chart', (route) => route.fulfill({
+      contentType: 'application/json',
+      body: JSON.stringify({ data: { labels: ['A'], datasets: [{ label: 'Count', data: [1] }] } }),
+    }));
     await page.route('**/refresh/add', (route) => {
       names.push('Grace');
       return route.fulfill({ contentType: 'application/json', body: '{"message": "Grace was added."}' });
@@ -126,5 +130,38 @@ test.describe('refreshes()', () => {
     // From a script too.
     await page.evaluate(() => window.Caelrik.refresh('load'));
     await expect.poll(() => asked.gauge).toBe(3);
+  });
+});
+
+test.describe('chart and gauge endpoint failures', () => {
+  test('a chart and a gauge whose endpoint fails say so, and Try again asks again', async ({ page }) => {
+    let failing = true;
+    const answer = (body) => (route) => (failing
+      ? route.fulfill({ status: 500, contentType: 'text/html', body: '<h1>Error</h1>' })
+      : route.fulfill({ contentType: 'application/json', body: JSON.stringify(body) }));
+    await page.route('**/refresh/items?*', (route) => route.fulfill({
+      contentType: 'application/json',
+      body: JSON.stringify({ data: [], meta: { page: 1, perPage: 10, total: 0, filtered: 0, draw: 1 } }),
+    }));
+    await page.route('**/refresh/gauge', answer({ value: 64 }));
+    await page.route('**/refresh/chart', answer({ data: { labels: ['A', 'B'], datasets: [{ label: 'Count', data: [3, 5] }] } }));
+    const errors = await openComponents(page, { path: '/refresh' });
+    expect(errors.filter((error) => error.includes('Caelrik: chart #counts') || error.includes('Caelrik: gauge #load'))).toHaveLength(2);
+
+    const chart = page.locator('#counts').getByRole('alert');
+    const gauge = page.locator('#load').getByRole('alert');
+    await expect(chart).toHaveText('No counts for now. Ask again');
+    await expect(gauge).toHaveText('The value could not be updated. Try again');
+    // The gauge keeps what it showed: its value from the page.
+    await expect(page.locator('#load [role="meter"]')).toHaveAttribute('aria-valuenow', '10');
+
+    failing = false;
+    await chart.getByRole('button', { name: 'Ask again' }).click();
+    await expect(chart).toHaveCount(0);
+    await expect(page.locator('#counts')).toBeFocused();
+    await gauge.getByRole('button', { name: 'Try again' }).click();
+    await expect(gauge).toHaveCount(0);
+    await expect(page.locator('#load [role="meter"]')).toHaveAttribute('aria-valuenow', '64');
+    expect(await axeViolations(page, { include: '#counts' })).toEqual([]);
   });
 });

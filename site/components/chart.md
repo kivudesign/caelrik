@@ -296,6 +296,7 @@ $visits->fromRows($stats->visits($visits->period($_GET)), 'day', ['count' => 'Vi
 | `fromRows($rows, $labelField, $series)` | | Labels and datasets from rows: see [Data from rows](#data-from-rows). |
 | `url($url)` | none | Loads labels and datasets from an endpoint: see [Data from an endpoint](#data-from-an-endpoint). |
 | `refresh($seconds)` | none | With `url()`: loads the data again every `$seconds` (1 or more), not while the page is hidden. |
+| `texts($texts)` | English | Translates the chart's own texts (`Chart::TEXTS`): `loadFailed` and `retry`, which the chart shows above its drawing when `url()` fails (see [When an endpoint fails](../guide/data#when-an-endpoint-fails)). `labels()` is the data's. |
 | `toData()` | | The labels and datasets as an array, for the endpoint's answer. |
 | `height($pixels)` | | A fixed height. Without it the chart is twice as wide as high, or square for pie, doughnut, polar area, radar and gauge charts. |
 | `patterns($enabled = true)` | on for line, radar, scatter | Tells series apart without color: a symbol and a line dash per series on line, radar and scatter charts, fill patterns on bars and slices. |

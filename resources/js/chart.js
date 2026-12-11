@@ -16,7 +16,9 @@ import {
   buildChartOption, chartShape, markPeriod, needsExtras, periodUrl, readChartTheme, renderDataTable, withOwnOptions,
 } from './chart-config.js';
 import { colorMode, pickTheme, resolveTheme } from './chart-theme.js';
-import { readEndpoint, reportEndpointError, unreachable } from './endpoint.js';
+import {
+  clearLoadFailure, readEndpoint, reportEndpointError, showLoadFailure, unreachable,
+} from './endpoint.js';
 import { prefersReducedMotion } from './core.js';
 import { linkUrl } from './partial.js';
 
@@ -93,8 +95,11 @@ export async function initChart(element, options) {
         })
         .then((response) => readEndpoint(response, 'chart', element.id, url))
         .then((payload) => show(payload.data))
+        .then(() => clearLoadFailure(element))
         .catch((error) => {
           reportEndpointError(error);
+          // Above the drawing, which keeps what it showed: the message and Try again.
+          showLoadFailure(element, container, options.texts, () => load().catch(() => {}));
           throw error;
         });
     };

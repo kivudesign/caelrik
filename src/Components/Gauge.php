@@ -28,7 +28,11 @@ final class Gauge extends Component
     public const SHAPES = ['arc', 'linear'];
     public const SIZES = ['sm', 'md', 'lg'];
     public const COLORS = Color::NAMES;
-    public const LABELS = ['target' => 'target {target}'];
+    public const LABELS = [
+        'target' => 'target {target}',
+        'loadFailed' => 'The value could not be updated.',
+        'retry' => 'Try again',
+    ];
 
     private string $label = '';
     private ?float $value = null;
@@ -241,8 +245,9 @@ final class Gauge extends Component
     /**
      * Translates the gauge's texts.
      *
-     * @param array<string, string> $labels Text by key. 'target': the target's text in the value
-     *     text, with {target} ("target {target}" by default).
+     * @param array<string, string> $labels Text by key (Gauge::LABELS):
+     *     - target: the target's text in the value text, with {target} ("target {target}");
+     *     - loadFailed and retry: what the gauge says when url() fails, and its button.
      * @throws InvalidArgumentException When a key is unknown.
      */
     public function labels(array $labels): self

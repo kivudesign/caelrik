@@ -213,7 +213,10 @@ What the user sees:
 
 - **Grid**: "The rows could not be loaded." in the table, with a **Try again** button (`labels()`: `loadFailed`, `retry`).
 - **List view**: "The items could not be loaded. Try again." under the list (`labels()`: `failed`).
-- **Chart and gauge**: the chart keeps what it showed; a chart with periods opens the period's page instead.
+- **Chart**: "The chart could not be loaded." above its drawing, which keeps what it showed, with a **Try again** button (`texts()`: `loadFailed`, `retry`). A period chosen opens the period's page instead.
+- **Gauge**: "The value could not be updated." under it, which keeps its last value, with a **Try again** button (`labels()`: `loadFailed`, `retry`).
+
+The message goes once an answer can be used, after **Try again** or the next `refresh()`.
 - **Searchable select**: no choices.
 
 The page also warns in the console when `caelrik.css` is not loaded: the components have no style then. Check the URL given to `Assets::tags()`, and that the assets were published.

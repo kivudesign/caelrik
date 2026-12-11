@@ -6,7 +6,9 @@ import { GridComponent, MarkAreaComponent, MarkLineComponent } from 'echarts/com
 import { init, use } from 'echarts/core';
 import { SVGRenderer } from 'echarts/renderers';
 import { prefersReducedMotion } from './core.js';
-import { readEndpoint, reportEndpointError, unreachable } from './endpoint.js';
+import {
+  clearLoadFailure, readEndpoint, reportEndpointError, showLoadFailure, unreachable,
+} from './endpoint.js';
 import {
   bandOf, barHeight, buildGaugeOption, gaugeText, gaugeValueText, meterNumber, readGaugeColors,
 } from './gauge-config.js';
@@ -65,7 +67,12 @@ export function initGauge(element, options) {
       })
       .then((response) => readEndpoint(response, 'gauge', element.id, options.url))
       .then((payload) => show(readValue(payload)))
-      .catch(reportEndpointError);
+      .then(() => clearLoadFailure(element))
+      .catch((error) => {
+        reportEndpointError(error);
+        // Under the gauge, which keeps its last value: the message and Try again.
+        showLoadFailure(element, null, options.labels, load);
+      });
     load();
     // Caelrik.refresh() and Action::refreshes(): the value again.
     element.addEventListener('caelrik:refresh', load);

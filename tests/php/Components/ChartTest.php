@@ -12,6 +12,19 @@ use PHPUnit\Framework\TestCase;
 
 final class ChartTest extends TestCase
 {
+    public function testAChartWithAnEndpointSendsWhatItSaysWhenItFails(): void
+    {
+        self::assertSame(Chart::TEXTS, Chart::make()->url('/sales')->toArray()['texts']);
+        self::assertArrayNotHasKey('texts', Chart::make()->labels(['A'])->dataset('S', [1])->toArray());
+
+        $texts = Chart::make()->url('/sales')->texts(['loadFailed' => 'Pas de ventes.'])->toArray()['texts'];
+        self::assertSame(['loadFailed' => 'Pas de ventes.', 'retry' => 'Try again'], $texts);
+
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('Unknown chart text "failed": use loadFailed, retry.');
+        Chart::make()->texts(['failed' => 'x']);
+    }
+
     public function testRendersASurfaceWithAccessibleNameAndDataTable(): void
     {
         $html = Chart::make('sales')
@@ -178,7 +191,7 @@ final class ChartTest extends TestCase
     {
         $options = Chart::make()->url('/stats')->height(300)->toArray();
 
-        self::assertSame(['type' => 'line', 'url' => '/stats', 'height' => 300], $options);
+        self::assertSame(['type' => 'line', 'url' => '/stats', 'texts' => Chart::TEXTS, 'height' => 300], $options);
     }
 
     public function testPatternsAreLeftToTheChartTypeUnlessSet(): void

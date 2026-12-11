@@ -50,7 +50,7 @@ Gauge::make('quota')->label('Storage used')->value(1250)->range(0, 2000)->format
 | `size($size)` | `md` | `sm`, `md` or `lg`. |
 | `color($color)` | `primary` | The value's color where no band covers it. |
 | `scale($scale = true)` | shown | Writes the minimum and maximum at the ends of the scale; `scale(false)` hides them. |
-| `labels($labels)` | English | Translates `target`: `['target' => 'objectif {target}']`. |
+| `labels($labels)` | English | Translates `target` (`['target' => 'objectif {target}']`), and `loadFailed` and `retry`, which the gauge shows under it when `url()` fails. |
 | `url($url)` | none | Loads the value from an endpoint answering `{"value": 81}`. |
 | `refresh($seconds)` | none | With `url()`: loads it again every `$seconds` (1 or more), not while the page is hidden. |
 

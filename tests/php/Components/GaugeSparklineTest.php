@@ -13,6 +13,15 @@ use PHPUnit\Framework\TestCase;
 
 final class GaugeSparklineTest extends TestCase
 {
+    public function testAGaugeSendsWhatItSaysWhenItsEndpointFails(): void
+    {
+        $labels = Gauge::make('cpu')->label('CPU')->value(5)->url('/cpu')
+            ->labels(['loadFailed' => 'Pas de nouvelle valeur.'])->toArray()['labels'];
+
+        self::assertSame('Pas de nouvelle valeur.', $labels['loadFailed']);
+        self::assertSame('Try again', $labels['retry']);
+    }
+
     public function testASparklineIsAnImageNamedByItsRangeThatEChartsDraws(): void
     {
         self::assertSame(
@@ -77,7 +86,7 @@ final class GaugeSparklineTest extends TestCase
                 ['from' => 60.0, 'to' => 85.0, 'color' => 'warning', 'label' => 'High'],
                 ['from' => 85.0, 'to' => 100.0, 'color' => 'danger', 'label' => 'Critical'],
             ],
-            'labels' => ['target' => 'target {target}'],
+            'labels' => Gauge::LABELS,
         ], $gauge->toArray());
     }
 
