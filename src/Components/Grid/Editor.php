@@ -176,6 +176,8 @@ final class Editor
     /**
      * The value an editor starts from, from a row's value: '1' or '0' for yes or no, a day for
      * a date.
+     *
+     * @internal Used by Caelrik itself: it can change in any release.
      */
     public function editValue(mixed $value): ?string
     {

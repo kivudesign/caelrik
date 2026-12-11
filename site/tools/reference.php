@@ -8,7 +8,8 @@
  *   site/reference/<namespace>.md    every public class, constant and method, with its docblock
  *   site/.generated/reference.json   the sidebar
  *
- * Everything public in src/ appears, so the reference never falls out of date. Write
+ * Everything public in src/ appears, so the reference never falls out of date, except what
+ * is marked @internal: Caelrik uses it itself, and it can change in any release. Write
  * docblocks for public methods: their first paragraph is the description.
  *
  *     php site/tools/reference.php [output directory]
@@ -157,6 +158,10 @@ $signature = static function (ReflectionMethod $method) use ($type, $value): str
     return $static . $method->getName() . '(' . implode(', ', $params) . ')' . ($return === '' ? '' : ': ' . $return);
 };
 
+// Whether a docblock marks a class or a method as Caelrik's own: left out of the reference.
+$internal = static fn (string|false $comment): bool => $comment !== false
+    && preg_match('/^\s*\*\s*@internal\b/m', $comment) === 1;
+
 // Every class, interface and trait in src/, by namespace.
 $byNamespace = [];
 $files = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($root . '/src', FilesystemIterator::SKIP_DOTS));
@@ -170,6 +175,9 @@ foreach ($files as $file) {
         $reflection = new ReflectionClass($class);
     } catch (Throwable $exception) {
         fwrite(STDERR, "Skipped $class: " . $exception->getMessage() . "\n");
+        continue;
+    }
+    if ($internal($reflection->getDocComment())) {
         continue;
     }
     $byNamespace[$reflection->getNamespaceName()][$reflection->getShortName()] = $reflection;
@@ -193,7 +201,9 @@ $ownMethod = static fn (ReflectionMethod $m, ReflectionClass $class): bool
     => $m->getDeclaringClass()->getName() === $class->getName();
 
 $index = "# API reference\n\n"
-    . "Every public class of `caelrik/ui`, generated from the PHP code and its docblocks.\n\n::: v-pre\n\n";
+    . "Every public class of `caelrik/ui`, generated from the PHP code and its docblocks.\n\n"
+    . "Classes and methods marked `@internal` in the code are not listed: Caelrik uses them itself, "
+    . "and they can change in any release.\n\n::: v-pre\n\n";
 $sidebar = [];
 $count = 0;
 
@@ -247,7 +257,8 @@ foreach ($byNamespace as $namespace => $classes) {
         $methods = array_filter(
             $reflection->getMethods(ReflectionMethod::IS_PUBLIC),
             static fn (ReflectionMethod $m): bool => $ownMethod($m, $reflection)
-                && (!str_starts_with($m->getName(), '__') || $m->getName() === '__construct'),
+                && (!str_starts_with($m->getName(), '__') || $m->getName() === '__construct')
+                && !$internal($m->getDocComment()),
         );
         if ($methods !== []) {
             $page .= "### Methods\n\n";
@@ -273,7 +284,8 @@ foreach ($byNamespace as $namespace => $classes) {
             $reflection->getMethods(ReflectionMethod::IS_PUBLIC),
             static fn (ReflectionMethod $m): bool => !$ownMethod($m, $reflection)
                 && str_starts_with($m->getDeclaringClass()->getName(), 'Caelrik\\')
-                && !str_starts_with($m->getName(), '__'),
+                && !str_starts_with($m->getName(), '__')
+                && !$internal($m->getDocComment()),
         );
         if ($inherited !== []) {
             $names = array_map(static fn (ReflectionMethod $m): string => '`' . $m->getName() . '()`', $inherited);

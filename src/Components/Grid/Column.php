@@ -229,6 +229,8 @@ final class Column
 
     /**
      * Whether format() writes the cells.
+     *
+     * @internal Used by Caelrik itself: it can change in any release.
      */
     public function isFormatted(): bool
     {

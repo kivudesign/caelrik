@@ -137,6 +137,8 @@ final class Event implements JsonSerializable
 
     /**
      * Black or white, whichever contrasts more with a hex color (WCAG relative luminance).
+     *
+     * @internal Used by Caelrik itself: it can change in any release.
      */
     public static function textColorFor(?string $color): ?string
     {

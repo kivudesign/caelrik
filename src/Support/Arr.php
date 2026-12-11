@@ -6,6 +6,8 @@ namespace Caelrik\Ui\Support;
 
 /**
  * Dot-notation helpers for row arrays (`user.name` reads `$row['user']['name']`).
+ *
+ * @internal Used by Caelrik itself: it can change in any release.
  */
 final class Arr
 {

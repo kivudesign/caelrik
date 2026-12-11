@@ -198,6 +198,8 @@ final class Avatar extends Component
 
     /**
      * "Ada Lovelace" gives "AL", "Plato" gives "P".
+     *
+     * @internal Used by Caelrik itself: it can change in any release.
      */
     public static function initials(string $name): string
     {

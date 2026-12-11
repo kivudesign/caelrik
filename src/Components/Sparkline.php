@@ -206,6 +206,8 @@ final class Sparkline extends Component
      * @param string $template The name's template (see labels()).
      * @param string $label What the values are.
      * @param list<float> $values The values, oldest first.
+     *
+     * @internal Used by Caelrik itself: it can change in any release.
      */
     public static function describe(string $template, string $label, array $values): string
     {
@@ -226,6 +228,8 @@ final class Sparkline extends Component
      * @throws InvalidArgumentException With fewer than two values, or a value that is not a number.
      *
      * @return list<float>
+     *
+     * @internal Used by Caelrik itself: it can change in any release.
      */
     public static function numbers(array $values): array
     {

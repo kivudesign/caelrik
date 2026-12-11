@@ -15,6 +15,8 @@ use InvalidArgumentException;
  *     vendor/bin/caelrik-theme build theme.json public/css/acme.css
  *
  * Exit codes: 0 done, 1 a contrast check failed, 2 invalid usage or an invalid theme.
+ *
+ * @internal Used by Caelrik itself: it can change in any release.
  */
 final class Console
 {

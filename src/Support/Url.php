@@ -6,6 +6,8 @@ namespace Caelrik\Ui\Support;
 
 /**
  * URLs from data, made safe for href and src.
+ *
+ * @internal Used by Caelrik itself: it can change in any release.
  */
 final class Url
 {
