@@ -66,6 +66,9 @@ final class Action implements Stringable
     private bool $iconOnly = false;
     private ?string $ajaxTarget = null;
 
+    /** @var list<string> */
+    private array $refreshes = [];
+
     private function __construct(
         private readonly string $name,
         private readonly string $label,
@@ -193,6 +196,39 @@ final class Action implements Stringable
     {
         $this->icon = Icon::from($icon);
         $this->iconPosition = Icon::position($position);
+
+        return $this;
+    }
+
+    /**
+     * Once the request succeeded, these components load their data again: a grid or a list with
+     * url() its page of rows, a chart or a gauge with url() its data, a scheduler its events.
+     * For an action outside them, such as New member above the grid of members; the actions of a
+     * grid's or a list's own rows reload it already. From a script: Caelrik.refresh('members').
+     *
+     *     Action::request('new', 'New member', '/members')->form($form)->refreshes('members');
+     *
+     * @param string ...$ids The components' ids, on the same page.
+     * @throws InvalidArgumentException When the action is a link, there is no id, or one is not
+     *     an id.
+     */
+    public function refreshes(string ...$ids): self
+    {
+        if (!$this->isRequest) {
+            throw new InvalidArgumentException(sprintf(
+                'Action "%s" is a link, which opens another page: refreshes() is for requests.',
+                $this->name,
+            ));
+        }
+        if ($ids === []) {
+            throw new InvalidArgumentException('refreshes() needs the id of a component.');
+        }
+        foreach ($ids as $id) {
+            if (preg_match('/^[A-Za-z][A-Za-z0-9_-]*$/', $id) !== 1) {
+                throw new InvalidArgumentException(sprintf('Invalid id "%s" to refresh.', $id));
+            }
+        }
+        $this->refreshes = array_values(array_unique($ids));
 
         return $this;
     }
@@ -421,6 +457,7 @@ final class Action implements Stringable
             'data-confirm-detail' => $this->confirmDetail,
             'data-csrf-header' => $this->csrfToken === null ? null : $this->csrfHeader,
             'data-labels' => $labels,
+            'data-caelrik-refresh' => $this->refreshes === [] ? null : implode(' ', $this->refreshes),
             'title' => $this->iconOnly ? $this->label : null,
         ], $this->labelHtml());
     }
@@ -476,6 +513,7 @@ final class Action implements Stringable
             'iconPosition' => $this->icon === null || $this->iconPosition === 'start' ? null : $this->iconPosition,
             'iconOnly' => $this->icon !== null && $this->iconOnly,
             'ajax' => $this->ajaxTarget,
+            'refresh' => $this->refreshes === [] ? null : implode(' ', $this->refreshes),
             'csrf' => $this->csrfToken === null ? null : [
                 'token' => $this->csrfToken,
                 'field' => $this->csrfField,
@@ -540,6 +578,7 @@ final class Action implements Stringable
             'data-csrf-header' => $this->csrfToken === null ? null : $this->csrfHeader,
             'data-labels' => $labels,
             'data-caelrik-form-modal' => $this->modalId(),
+            'data-caelrik-refresh' => $this->refreshes === [] ? null : implode(' ', $this->refreshes),
             'data-title' => $this->form === null ? null : $text($this->formTitle ?? $this->label),
             'data-values' => $this->form === null ? null : json_encode(
                 $this->formValues($row),

@@ -341,6 +341,15 @@ export function initListView(element, options, deps = {}) {
     search.focus();
   });
 
+  // Caelrik.refresh() and Action::refreshes(): the page of items again, from the endpoint.
+  element.addEventListener('caelrik:refresh', () => {
+    if (serverSide) {
+      drawServer();
+    } else {
+      console.warn(`Caelrik: list #${element.id} has no url(): it has nothing to load again.`);
+    }
+  });
+
   // After an item's action: a server-side list reloads its page; a client-side list drops a
   // deleted item. Focus goes to the list, as the item may be gone.
   element.addEventListener('caelrik:action', async (event) => {

@@ -61,6 +61,7 @@ Components that change data fire their own events, for example `caelrik:schedule
 |---|---|
 | `Caelrik.init(root)` | Start components added to the page later, e.g. after an AJAX update. Components already started are skipped. |
 | `Caelrik.notify(type, message)` | Show a toast (`success`, `error`, `info`, `warning`); the message is always text. |
+| `Caelrik.refresh(...ids)` | Make components load their data again: a grid or list with `url()` its rows, a chart or gauge with `url()` its data, a scheduler its events (see [Refreshing other components](../components/actions#refreshing-other-components)). |
 | `Caelrik.register(name, initializer)` | Add your own component: `initializer(element, options)` returns its instance (or a promise of it). |
 
 ```js

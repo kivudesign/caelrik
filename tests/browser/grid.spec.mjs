@@ -90,3 +90,41 @@ test.describe('grid formatted columns', () => {
     });
   }
 });
+
+test.describe('refreshes()', () => {
+  test('an action outside a grid and a gauge makes them load their data again once it succeeds', async ({ page }) => {
+    const names = ['Ada'];
+    const asked = { items: 0, gauge: 0 };
+    await page.route('**/refresh/items?*', (route) => {
+      asked.items += 1;
+      const draw = Number(new URL(route.request().url()).searchParams.get('draw') ?? 1);
+      return route.fulfill({
+        contentType: 'application/json',
+        body: JSON.stringify({ data: names.map((name) => ({ name })), meta: { page: 1, perPage: 10, total: names.length, filtered: names.length, draw } }),
+      });
+    });
+    await page.route('**/refresh/gauge', (route) => {
+      asked.gauge += 1;
+      return route.fulfill({ contentType: 'application/json', body: JSON.stringify({ value: 40 + asked.gauge }) });
+    });
+    await page.route('**/refresh/add', (route) => {
+      names.push('Grace');
+      return route.fulfill({ contentType: 'application/json', body: '{"message": "Grace was added."}' });
+    });
+    const errors = await openComponents(page, { path: '/refresh' });
+    expect(errors).toEqual([]);
+    const rows = page.locator('#items tbody tr');
+    await expect(rows).toHaveCount(1);
+    await expect.poll(() => asked.gauge).toBe(1);
+
+    await page.getByRole('button', { name: 'Add an item' }).click();
+    await expect(rows).toHaveCount(2);
+    await expect(rows.nth(1)).toHaveText('Grace');
+    await expect.poll(() => asked.gauge).toBe(2);
+    await expect(page.locator('#load [role="meter"]')).toHaveAttribute('aria-valuenow', '42');
+
+    // From a script too.
+    await page.evaluate(() => window.Caelrik.refresh('load'));
+    await expect.poll(() => asked.gauge).toBe(3);
+  });
+});

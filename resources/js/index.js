@@ -4,6 +4,7 @@ import '../scss/caelrik.scss';
 
 import { registerChartTheme } from './chart-theme.js';
 import { autoInit, init, register } from './core.js';
+import { refresh, refreshAfterAction } from './refresh.js';
 
 // Each library is loaded on demand, only on pages that contain that component.
 register('grid', async (element, options) => (await import('./grid.js')).initGrid(element, options));
@@ -92,6 +93,9 @@ document.addEventListener('click', (event) => {
   event.preventDefault();
   import('./partial.js').then(({ followLink }) => followLink(link));
 });
+// Action::refreshes(): once a request succeeded, the components it names load their data again.
+document.addEventListener('caelrik:action', refreshAfterAction);
+
 window.addEventListener('popstate', (event) => {
   if (event.state?.caelrikAjax) {
     import('./partial.js').then(({ restore }) => restore(event.state.caelrikAjax));
@@ -137,9 +141,10 @@ function updateDiagram(target, state) {
 
 // Registers an ECharts theme for Chart::theme('name'), before or after charts load:
 // Caelrik.registerChartTheme('brand', {color: ['#0b5', '#e60']}).
+// Caelrik.refresh('members', 'sales'): those components load their data again (refresh.js).
 const Caelrik = {
   register, init, notify, registerChartTheme, updateChart, updateDiagram, updateProgress, trackProgress, updateTimeline,
-  trackTimeline,
+  trackTimeline, refresh,
 };
 window.Caelrik = Caelrik;
 

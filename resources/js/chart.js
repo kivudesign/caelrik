@@ -99,6 +99,10 @@ export async function initChart(element, options) {
         });
     };
     load().catch(() => {});
+    // Caelrik.refresh() and Action::refreshes(): the data again, for the period shown.
+    element.addEventListener('caelrik:refresh', () => {
+      load().catch(() => {});
+    });
     // refresh(): again every few seconds, not while the page is hidden.
     if (options.refresh) {
       setInterval(() => {

@@ -67,6 +67,8 @@ export function initGauge(element, options) {
       .then((payload) => show(readValue(payload)))
       .catch(reportEndpointError);
     load();
+    // Caelrik.refresh() and Action::refreshes(): the value again.
+    element.addEventListener('caelrik:refresh', load);
     if (options.refresh) {
       setInterval(() => {
         if (!document.hidden && element.isConnected) {

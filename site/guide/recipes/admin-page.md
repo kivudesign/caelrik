@@ -73,7 +73,8 @@ $newMember = Action::request('new-member', 'New member', '/members')
     ->solid()
     ->icon('plus-lg')
     ->csrf($_SESSION['csrf'])
-    ->form($memberForm('member-new'), 'New member', 'Add');
+    ->form($memberForm('member-new'), 'New member', 'Add')
+    ->refreshes('members');
 ```
 
 ```php
@@ -81,17 +82,7 @@ $newMember = Action::request('new-member', 'New member', '/members')
 <?= $members ?>
 ```
 
-A row action reloads its grid by itself. **New member** is outside the grid, so the page reloads it when the member is added, from the `caelrik:action` event every action fires:
-
-```js
-document.addEventListener('caelrik:action', (event) => {
-  if (event.detail.ok && event.detail.name === 'new-member') {
-    document.getElementById('members').caelrik?.ajax.reload();
-  }
-});
-```
-
-Put it in your page's script file, or in a `<script>` with your [CSP nonce](../csp).
+A row action reloads its grid by itself. **New member** is outside the grid: [`refreshes('members')`](../../components/actions#refreshing-other-components) reloads it once the member is added. It can name several components, such as a row of figures or a chart with `url()` that counts the members.
 
 ## 4. The endpoints
 

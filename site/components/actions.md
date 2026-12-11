@@ -43,6 +43,7 @@ echo Action::request('delete', 'Delete', '/members/7')
 | `ariaLabel($ariaLabel)` | the label | The accessible name, when the label alone is ambiguous: `'Delete {name}'`. |
 | `csrf($token, $field = '_token', $header = 'X-CSRF-TOKEN')` | none | The CSRF token: a hidden field for the form, a header for `fetch`. |
 | `ajax($target)` | off | A link that updates only the element with this id, without leaving the page (see [Updating a part of the page](#updating-a-part-of-the-page)). |
+| `refreshes(...$ids)` | none | Once the request succeeded, these components load their data again (see [Refreshing other components](#refreshing-other-components)). |
 | `form($form, $title = null, $submitLabel = null, $size = null)` | none | Opens a form in a modal and sends it (see [Forms in a modal](#forms-in-a-modal)). `$size`: `sm`, `lg` or `xl`. |
 | `labels($labels)` | English | Translates `cancel` and `failed`. |
 
@@ -119,6 +120,28 @@ document.addEventListener('caelrik:action', (event) => {
   }
 });
 ```
+
+## Refreshing other components
+
+`refreshes()` names components that load their data again once the request succeeded: the grid a **New member** button adds to, the figures a **Close the ticket** button changes.
+
+```php
+echo Action::request('new-member', 'New member', '/members')
+    ->form($memberForm, 'New member', 'Add')
+    ->refreshes('members', 'kpi-members');
+```
+
+| Component | Loads again |
+|---|---|
+| [Grid](./grid) or [List view](./listview) with `url()` | Its page of rows, on the same page, with its search, filters and sort. |
+| [Chart](./chart) or [Gauge](./gauge) with `url()` | Its data, for the period shown. |
+| [Scheduler](./scheduler) | The events of the dates shown. |
+
+- **Ids** of components on the same page. One that is not there is said in the console.
+- **Only after a success** (a 2xx answer): a refused or failed request changes nothing.
+- **A grid's or a list's own rows** reload it already: name it only from an action outside it, or in a bulk action to refresh others too.
+- **A component without `url()`** has nothing to load again: the console says so for a grid or a list. To update one built by the page, use [`ajax()`](#updating-a-part-of-the-page) on a link, or reload the page.
+- **From your script**: `Caelrik.refresh('members', 'kpi-members')` does the same, e.g. after a message from a WebSocket. Each component receives a `caelrik:refresh` event.
 
 ## Updating a part of the page
 
