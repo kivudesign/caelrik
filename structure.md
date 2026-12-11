@@ -44,6 +44,9 @@ caelrik/
 │   │   ├── Stylesheet.php        # Writes the theme stylesheet
 │   │   ├── Contrast.php  ContrastResult.php   # WCAG checks of theme/contrast.json
 │   │   └── Console.php           # bin/caelrik-theme
+│   ├── Setup/
+│   │   ├── SetupCheck.php  CheckResult.php   # extensions, published assets, CSRF
+│   │   └── CheckConsole.php      # bin/caelrik-check
 │   ├── FileManager/
 │   │   ├── FileManagerConfig.php     # Locked-down elFinder volume
 │   │   └── FileManagerConnector.php  # run($config, authorized: ...)
@@ -54,6 +57,7 @@ caelrik/
 │   └── Adapters/
 │       ├── Laravel/
 │       │   ├── CaelrikServiceProvider.php
+│       │   ├── CheckCommand.php            # php artisan caelrik:check
 │       │   ├── EloquentDataSource.php
 │       │   ├── EloquentEventSource.php
 │       │   └── View/
@@ -62,12 +66,14 @@ caelrik/
 │       └── Symfony/
 │           ├── CaelrikUiBundle.php
 │           ├── CaelrikTwigExtension.php    # caelrik(), caelrik_assets()
+│           ├── CheckCommand.php            # php bin/console caelrik:check
 │           ├── DoctrineDataSource.php
 │           └── DoctrineEventSource.php
 │
 ├── build/echarts-themes.mjs      # Vite plugin: ECharts themes as lazy chunks, license banner
 ├── build/filemanager-icons.mjs   # writes resources/scss/_filemanager-icons.scss (Bootstrap Icons)
 ├── bin/caelrik-theme             # preset / check / build a theme (vendor/bin/caelrik-theme)
+├── bin/caelrik-check             # checks the setup (vendor/bin/caelrik-check)
 ├── theme/                        # theme.schema.json, contrast.json, presets/bootstrap.json
 │
 ├── resources/                    # Frontend sources (not shipped in the Composer dist)
@@ -100,7 +106,7 @@ caelrik/
 │
 ├── tests/
 │   ├── php/                      # PHPUnit (Caelrik\Ui\Tests\)
-│   │   ├── Components/  Data/  Support/  Upload/  FileManager/  Theme/
+│   │   ├── Components/  Data/  Support/  Upload/  FileManager/  Theme/  Setup/
 │   │   └── Adapters/Laravel/  Adapters/Symfony/
 │   ├── js/                       # Jest + axe-core
 │   │   ├── fixtures/build.php    # Renders PHP components and preset stylesheets to fixtures

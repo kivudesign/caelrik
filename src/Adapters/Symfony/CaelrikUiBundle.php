@@ -9,12 +9,16 @@ use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 use Symfony\Component\HttpKernel\Bundle\AbstractBundle;
 
+use function Symfony\Component\DependencyInjection\Loader\Configurator\param;
+use function Symfony\Component\DependencyInjection\Loader\Configurator\service;
+
 /**
  * Register in config/bundles.php:
  *     Caelrik\Ui\Adapters\Symfony\CaelrikUiBundle::class => ['all' => true],
  *
  * Twig: {{ caelrik_assets() }} and {{ caelrik(grid) }}
  * Assets: php bin/console assets:install (copies public/ to public/bundles/caelrik)
+ * Setup check: php bin/console caelrik:check
  */
 final class CaelrikUiBundle extends AbstractBundle
 {
@@ -47,5 +51,10 @@ final class CaelrikUiBundle extends AbstractBundle
 
         $services->set(CaelrikTwigExtension::class)
             ->tag('twig.extension');
+
+        // php bin/console caelrik:check
+        $services->set(CheckCommand::class)
+            ->args([param('kernel.project_dir'), service('security.csrf.token_manager')->nullOnInvalid()])
+            ->tag('console.command');
     }
 }

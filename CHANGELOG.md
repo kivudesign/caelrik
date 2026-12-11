@@ -6,6 +6,10 @@ The same version is published on Packagist (`caelrik/ui`) and npm (`@caelrik/ui`
 
 ## [Unreleased]
 
+### Added
+
+- **Setup check**: `php artisan caelrik:check`, `php bin/console caelrik:check` and `vendor/bin/caelrik-check` check that Caelrik UI is set up, and say how to fix what is not: the PHP extensions (`json` and `mbstring`; `fileinfo` and `iconv` for the features that need them), every file of the bundle published where the page loads it and the same as the installed version's (a missing chunk, or assets left from an older version), and, in Laravel and Symfony, what CSRF protection needs (an `APP_KEY` and sessions kept between requests; `framework.csrf_protection`). Its exit code is 1 when it finds an error, for deployments and CI. `--cdn` checks a page that loads the assets from the CDN. See [Check the setup](https://kivudesign.github.io/caelrik/guide/getting-started#check-the-setup).
+
 ### Changed
 
 - **Endpoint errors**: when the endpoint of a grid, a list, a chart, a gauge or a searchable select answers what cannot be used, the browser's console says what was asked, what came back and what to check, once per cause: a server that cannot be reached, a status (404: the route; 401 and 403: signing in and access; 500: the server's log), a page that is not JSON (a login page, a PHP notice before the JSON), or JSON without `data`. The guide's [When an endpoint fails](https://kivudesign.github.io/caelrik/guide/data#when-an-endpoint-fails) lists them.

@@ -8,7 +8,10 @@ Copy the bundle to your web root, and again after each update, for example in a 
 
 ```bash
 cp -r vendor/caelrik/ui/public public/vendor/caelrik
+vendor/bin/caelrik-check   # checks the extensions, and the assets in public/vendor/caelrik
 ```
+
+`caelrik-check` takes the assets' folder when it is another one: `vendor/bin/caelrik-check web/assets/caelrik` (see [Check the setup](./getting-started#check-the-setup)).
 
 Or skip the copy and load it from the CDN: `Assets::tags(Assets::cdnUrl())` (see [Getting started](./getting-started#or-use-the-cdn-or-npm)).
 
