@@ -30,6 +30,12 @@ final class Chart extends Component
     /** How periods() are shown: a group of buttons, or a dropdown. */
     public const PERIOD_DISPLAYS = ['buttons', 'dropdown'];
 
+    /** The chart's own texts, which texts() translates: labels() are the data's categories. */
+    public const TEXTS = [
+        'loadFailed' => 'The chart could not be loaded.',
+        'retry' => 'Try again',
+    ];
+
     /** The themes ECharts ships (node_modules/echarts/theme), bundled one chunk each. */
     private const BUILT_IN_THEMES = [
         'azul', 'bee-inspired', 'blue', 'caravan', 'carp', 'cool', 'dark', 'dark-blue', 'dark-bold',
@@ -47,6 +53,9 @@ final class Chart extends Component
     private array $datasets = [];
 
     private ?string $url = null;
+
+    /** @var array<string, string> */
+    private array $texts = self::TEXTS;
 
     private ?int $refresh = null;
 
@@ -195,6 +204,30 @@ final class Chart extends Component
     public function url(string $url): self
     {
         $this->url = $url;
+
+        return $this;
+    }
+
+    /**
+     * Translates the chart's own texts: Chart::TEXTS lists every key with its English text.
+     * When url() fails, the chart says loadFailed above its drawing, with a retry button that
+     * asks again; the console says why.
+     *
+     * @param array<string, string> $texts Text by key.
+     * @throws InvalidArgumentException When a key is unknown.
+     */
+    public function texts(array $texts): self
+    {
+        foreach ($texts as $key => $text) {
+            if (!array_key_exists($key, self::TEXTS)) {
+                throw new InvalidArgumentException(sprintf(
+                    'Unknown chart text "%s": use %s.',
+                    $key,
+                    implode(', ', array_keys(self::TEXTS)),
+                ));
+            }
+            $this->texts[$key] = $text;
+        }
 
         return $this;
     }
@@ -443,6 +476,8 @@ final class Chart extends Component
             // With url(), the datasets given here are the first values, and their options stay.
             'data' => $this->url === null || $this->datasets !== [] ? $this->toData() : null,
             'url' => $this->url,
+            // What the chart says when url() fails (chart.js).
+            'texts' => $this->url === null ? null : $this->texts,
             'refresh' => $this->refresh,
             // A header (periods, actions) writes the title itself.
             'title' => $this->showTitle && !$this->hasHeader() ? $this->title : null,

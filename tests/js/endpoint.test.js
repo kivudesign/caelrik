@@ -64,3 +64,29 @@ describe('the stylesheet check', () => {
     warn.mockRestore();
   });
 });
+
+describe('the message of a failed load', () => {
+  test('shows once before its anchor, asks again from its button, and goes once the data came', async () => {
+    const { clearLoadFailure, showLoadFailure } = await import('../../resources/js/endpoint.js');
+    document.body.innerHTML = '<figure id="sales"><div class="header"></div><div class="canvas"></div></figure>';
+    const chart = document.getElementById('sales');
+    const retry = jest.fn();
+
+    showLoadFailure(chart, chart.querySelector('.canvas'), { loadFailed: 'Pas de données.', retry: 'Réessayer' }, retry);
+    showLoadFailure(chart, chart.querySelector('.canvas'), { loadFailed: 'Again' }, retry);
+    const boxes = chart.querySelectorAll('[role="alert"]');
+    expect(boxes).toHaveLength(1);
+    expect(boxes[0].nextElementSibling.className).toBe('canvas');
+    expect(boxes[0].textContent).toBe('Pas de données. Réessayer');
+
+    const button = boxes[0].querySelector('button');
+    button.focus();
+    button.click();
+    expect(retry).toHaveBeenCalledTimes(1);
+
+    clearLoadFailure(chart);
+    expect(chart.querySelector('[role="alert"]')).toBeNull();
+    expect(document.activeElement).toBe(chart);
+    document.body.innerHTML = '';
+  });
+});

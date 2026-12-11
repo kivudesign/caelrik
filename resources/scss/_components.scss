@@ -4608,6 +4608,21 @@ a.caelrik-qrcode-value {
   }
 }
 
+// A chart or a gauge whose url() failed (endpoint.js): what it says, and Try again.
+.caelrik-load-failed {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+  align-items: center;
+  margin: .5rem 0;
+  padding: .5rem .75rem;
+  border: var(--bs-border-width) solid var(--bs-warning-border-subtle);
+  border-radius: var(--bs-border-radius);
+  background-color: var(--bs-warning-bg-subtle);
+  color: var(--bs-warning-text-emphasis);
+  font-size: .875rem;
+}
+
 // Carousel (Components\Carousel): its controls come first (the rotation button is reached
 // before the slides) and are shown under the slides.
 .caelrik-carousel {
