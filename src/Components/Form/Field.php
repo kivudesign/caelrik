@@ -1937,6 +1937,8 @@ final class Field
 
     /**
      * Whether the field is a file field.
+     *
+     * @internal Used by Caelrik itself: it can change in any release.
      */
     public function isFile(): bool
     {
@@ -1946,6 +1948,8 @@ final class Field
     /**
      * Whether the field submits an array: a date range, checkboxes, a multiple select or
      * several files.
+     *
+     * @internal Used by Caelrik itself: it can change in any release.
      */
     public function submitsArray(): bool
     {

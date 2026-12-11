@@ -273,6 +273,8 @@ final class Section
      * Whether a field or repeater of the section, or of its sections, has an error.
      *
      * @param Closure(Field|Repeater): bool $hasError
+     *
+     * @internal Used by Caelrik itself: it can change in any release.
      */
     public function hasErrors(Closure $hasError): bool
     {

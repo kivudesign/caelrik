@@ -91,6 +91,8 @@ final class Theme
      * The path of a preset's JSON file, in the package's theme/presets/ folder.
      *
      * @param string $name The preset's name.
+     *
+     * @internal Used by Caelrik itself: it can change in any release.
      */
     public static function presetPath(string $name): string
     {
@@ -270,7 +272,11 @@ final class Theme
         return $this->palettes[$mode];
     }
 
-    /** A color as "r, g, b", for Bootstrap's *-rgb custom properties. */
+    /**
+     * A color as "r, g, b", for Bootstrap's *-rgb custom properties.
+     *
+     * @internal Used by Caelrik itself: it can change in any release.
+     */
     public function rgb(string $mode, string $token): string
     {
         $color = $this->palette($mode)[$token]
@@ -350,7 +356,11 @@ final class Theme
         return json_encode($this->toArray(), $flags) . "\n";
     }
 
-    /** The message for a theme, preset or stylesheet that asks for a removed look. */
+    /**
+     * The message for a theme, preset or stylesheet that asks for a removed look.
+     *
+     * @internal Used by Caelrik itself: it can change in any release.
+     */
     public static function removedBase(string $base): string
     {
         return sprintf(

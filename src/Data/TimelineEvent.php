@@ -74,6 +74,8 @@ final class TimelineEvent implements JsonSerializable
 
     /**
      * The same event, as the current step or not.
+     *
+     * @internal Used by Caelrik itself: it can change in any release.
      */
     public function withCurrent(bool $current): self
     {
@@ -153,6 +155,8 @@ final class TimelineEvent implements JsonSerializable
 
     /**
      * The marker's HTML: an icon, a text, or an empty dot.
+     *
+     * @internal Used by Caelrik itself: it can change in any release.
      */
     public function markerHtml(): string
     {

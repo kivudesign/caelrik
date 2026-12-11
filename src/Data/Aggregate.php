@@ -26,6 +26,8 @@ final class Aggregate
      *
      * @param string $function sum, avg, count, min or max.
      * @throws InvalidArgumentException When $function is another.
+     *
+     * @internal Used by Caelrik itself: it can change in any release.
      */
     public static function assertFunction(string $function): void
     {
@@ -72,6 +74,8 @@ final class Aggregate
     /**
      * Matches a group's value as a database and PHP may give it: 3 and '3', true and 1, a
      * date and its text are the same group. resources/js/grid-summary.js has the same key.
+     *
+     * @internal Used by Caelrik itself: it can change in any release.
      */
     public static function groupKey(mixed $value): string
     {
