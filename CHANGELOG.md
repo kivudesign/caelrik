@@ -6,6 +6,18 @@ The same version is published on Packagist (`caelrik/ui`) and npm (`@caelrik/ui`
 
 ## [Unreleased]
 
+### Changed
+
+- **Endpoint errors**: when the endpoint of a grid, a list, a chart, a gauge or a searchable select answers what cannot be used, the browser's console says what was asked, what came back and what to check, once per cause: a server that cannot be reached, a status (404: the route; 401 and 403: signing in and access; 500: the server's log), a page that is not JSON (a login page, a PHP notice before the JSON), or JSON without `data`. The guide's [When an endpoint fails](https://kivudesign.github.io/caelrik/guide/data#when-an-endpoint-fails) lists them.
+- **Grid**: a server-side grid whose endpoint fails says "The rows could not be loaded." in the table, with a **Try again** button (`labels()`: `loadFailed`, `retry`). Before, DataTables showed a browser alert ("DataTables warning: … Invalid JSON response"), and the table stayed on "Loading…"; a server that could not be reached left it loading with no message at all.
+- A warning in the console when `caelrik.css` is not loaded on a page with components: assets not published, or a wrong URL given to `Assets::tags()`.
+
+### Fixed
+
+- **Timeline**: `alternate()` follows the timeline's own width: both sides of the line when it is 36rem (576px) wide or more, one side when narrower. Before, the screen's width decided (768px): a timeline in a frame narrower than that, such as the demos of the documentation, showed every event on one side, and one in a narrow column of a wide screen was squeezed onto both.
+
+### Changed
+
 ## [0.8.8] - 2026-12-10
 
 Formatted grid cells, and fixes. A grid column can show a badge, a link or a number written your way, in client-side and Ajax grids alike. Cells loaded by Ajax are shown as text, as the others are. An alternating timeline follows its own width. Every public method says what it does, and the Timeline page explains add().

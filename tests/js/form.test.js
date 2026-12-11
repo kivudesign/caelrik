@@ -203,7 +203,9 @@ describe('searchable selects (Tom Select)', () => {
   beforeEach(async () => {
     global.fetch = jest.fn(async (url) => ({
       ok: true,
-      json: async () => ({
+      status: 200,
+      headers: new Map([['Content-Type', 'application/json']]),
+      text: async () => JSON.stringify({
         data: [{ value: 3, label: `Ada Lovelace (${new URL(url).searchParams.get('search')})` }],
         meta: {},
       }),

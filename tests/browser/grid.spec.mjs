@@ -24,6 +24,48 @@ test.describe('grid', () => {
   });
 });
 
+test.describe('grid endpoint failures', () => {
+  const failures = [
+    ['answers an error page', (route) => route.fulfill({ status: 404, contentType: 'text/html', body: '<h1>Not Found</h1>' }),
+      /grid #staff: \/staff\/data answered 404: no route answers this URL/],
+    ['answers HTML, not JSON', (route) => route.fulfill({ status: 200, contentType: 'text/html', body: '<form>Sign in</form>' }),
+      /answered 200 with text\/html, not JSON/],
+    ['answers JSON of another shape', (route) => route.fulfill({ status: 200, contentType: 'application/json', body: '{"rows": []}' }),
+      /answered JSON without a "data" list: answer it with json_encode\(\$grid->respond/],
+    ['cannot be reached', (route) => route.abort('connectionrefused'), /could not be reached/],
+  ];
+  for (const [name, answer, message] of failures) {
+    test(`when its endpoint ${name}, the table says so, the console says why, and Try again asks again`, async ({ page }) => {
+      const dialogs = [];
+      page.on('dialog', (dialog) => { dialogs.push(dialog.message()); dialog.dismiss(); });
+      let failing = true;
+      await page.route('**/staff/data?*', (route) => {
+        if (failing) {
+          return answer(route);
+        }
+        const draw = Number(new URL(route.request().url()).searchParams.get('draw') ?? 1);
+        return route.fulfill({
+          contentType: 'application/json',
+          body: JSON.stringify({ data: [{ name: 'Ada', role: 'admin', active: true, joined: '2026-01-02' }], meta: { page: 1, perPage: 5, total: 1, filtered: 1, draw } }),
+        });
+      });
+      const errors = await openComponents(page);
+      const grid = page.locator('#staff');
+      const alert = grid.getByRole('alert');
+      await expect(alert).toContainText('The rows could not be loaded.');
+      expect(dialogs).toEqual([]);
+      await expect.poll(() => errors.some((error) => message.test(error))).toBe(true);
+      // One message in the console, not DataTables' warning.
+      expect(errors.filter((error) => error.includes('DataTables'))).toEqual([]);
+
+      failing = false;
+      await alert.getByRole('button', { name: 'Try again' }).click();
+      await expect(grid.locator('tbody tr').first()).toContainText('Ada');
+      await expect(grid).toBeFocused();
+    });
+  }
+});
+
 test.describe('grid formatted columns', () => {
   for (const id of ['local-orders', 'remote-orders']) {
     test(`${id}: a formatted cell shows what PHP wrote, and sorting uses the value`, async ({ page }) => {
