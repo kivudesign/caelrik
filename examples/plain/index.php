@@ -19,6 +19,12 @@ use Caelrik\Ui\Support\Html;
 
 require dirname(__DIR__, 2) . '/vendor/autoload.php';
 
+// Errors on a page that says what went wrong and where, while developing with php -S
+// (errors.php). Hitilafu is a dev dependency: without it, PHP shows errors as usual.
+if (PHP_SAPI === 'cli-server' && class_exists(\Wepesi\Hitilafu\Hitilafu::class)) {
+    require __DIR__ . '/errors.php';
+}
+
 $path = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
 
 // Serve the prebuilt bundle (caelrik.js, caelrik.css, chunks/*) from the package's public/ directory.

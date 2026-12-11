@@ -30,7 +30,8 @@
         "studio-42/elfinder": "^2.1.70",
         "symfony/cache": "^7.2",
         "symfony/html-sanitizer": "^7.2",
-        "twig/twig": "^3.14"
+        "twig/twig": "^3.14",
+        "wepesi/hitilafu": "^0.2"
     },
     "suggest": {
         "laravel/framework": "Laravel 11+ for the Blade components and Eloquent data source",
