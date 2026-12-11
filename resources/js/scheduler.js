@@ -87,6 +87,8 @@ export function initScheduler(element, options) {
   });
   calendar.render();
   hideDecorativeIcons(element);
+  // Caelrik.refresh() and Action::refreshes(): the events of the dates shown, again.
+  element.addEventListener('caelrik:refresh', () => calendar.refetchEvents());
 
   return calendar;
 }

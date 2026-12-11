@@ -38,6 +38,14 @@ export function initGrid(element, options) {
     enableSelection(grid, element, options.selection, Boolean(options.url));
   }
   enableReset(grid, element, bar, filters);
+  // Caelrik.refresh() and Action::refreshes(): the page of rows again, from the endpoint.
+  element.addEventListener('caelrik:refresh', () => {
+    if (options.url) {
+      grid.ajax.reload(null, false);
+    } else {
+      console.warn(`Caelrik: grid #${element.id} has no url(): it has nothing to load again.`);
+    }
+  });
   connectSummary(grid, element, options);
   enableInlineEdit(grid, element, options);
   enableAddRows(grid, element, options);

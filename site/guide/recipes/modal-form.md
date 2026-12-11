@@ -84,7 +84,8 @@ echo Action::request('new-member', 'New member', '/members')
     ->form(Form::make('member-new')->add(
         Field::text('name', 'Name')->required(),
         Field::email('email', 'E-mail')->required(),
-    ), 'New member', 'Add');
+    ), 'New member', 'Add')
+    ->refreshes('members');   // the grid of members loads its rows again once one is added
 ```
 
 The endpoint answers JSON:
@@ -99,7 +100,7 @@ if ($errors !== []) {
 echo json_encode(['message' => "$name was added."]);
 ```
 
-- **2xx**: the modal closes, the `message` shows in a toast, and the page fires `caelrik:action` with `{name, ok, status, data}`. A grid whose row sent it reloads its rows.
+- **2xx**: the modal closes, the `message` shows in a toast, and the page fires `caelrik:action` with `{name, ok, status, data}`. A grid whose row sent it reloads its rows, and so do the components `refreshes()` names.
 - **422 with `errors`**: the modal stays open, each message under its field, the focus on the first one. Laravel's `$request->validate()` answers this way by itself.
 - **The modal's buttons** are **Cancel** and the last argument (`Add`).
 

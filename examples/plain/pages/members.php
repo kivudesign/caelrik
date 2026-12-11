@@ -22,21 +22,10 @@ $reset = Html::tag(
         ], 'Start again'),
 );
 
-// A row action reloads the grid by itself; New member is outside it, so the page does.
-$reload = <<<'HTML'
-    <script>
-    document.addEventListener('caelrik:action', (event) => {
-      if (event.detail.ok && event.detail.name === 'new-member') {
-        document.getElementById('members').caelrik?.ajax.reload();
-      }
-    });
-    </script>
-    HTML;
-
 return [
     'lead' => 'An admin page for records: add a member, change one with Edit, delete one. Each form is checked '
         . 'by the browser, then by the server; try an address another member already has.',
-    'content' => Html::raw(Card::make('members-card')
+    'content' => Card::make('members-card')
         ->body(Html::raw(
             Html::tag('div', ['class' => 'd-flex flex-wrap gap-2 align-items-center mb-3'], $newMember
                 . Html::tag('span', ['class' => 'ms-auto'], $reset))
@@ -45,6 +34,5 @@ return [
         ->footer(Html::raw(
             'The members are kept in your session. The '
             . '<a href="https://kivudesign.github.io/caelrik/guide/recipes/admin-page">recipe</a> explains this page.',
-        ))
-        . $reload),
+        )),
 ];

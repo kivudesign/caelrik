@@ -58,6 +58,7 @@ export function actionHtml(action, row, ariaLabel = null, small = true) {
     + `${attribute('data-confirm-detail', action.confirmDetail ? fill(action.confirmDetail, row) : null)}`
     + `${attribute('data-csrf-header', action.csrf?.header)}`
     + `${attribute('data-labels', action.labels ? JSON.stringify(action.labels) : null)}`
+    + `${attribute('data-caelrik-refresh', action.refresh)}`
     + `${action.form ? formAttributes(action.form, row, attribute) : ''}>`
     + `${fields}<button type="submit"${attribute('class', className)}${attribute('aria-label', name)}${title}`
     + `${action.form ? ' aria-haspopup="dialog"' : ''}>${label}</button></form>`;
@@ -298,6 +299,10 @@ export async function submitAction(form, options = {}) {
   } finally {
     pending.delete(form);
     button?.removeAttribute('aria-disabled');
+  }
+  // Action::refreshes() of a bulk action's button: the event is the form's, as before.
+  if (submitter?.dataset.caelrikRefresh) {
+    detail.refresh = submitter.dataset.caelrikRefresh;
   }
   form.dispatchEvent(new CustomEvent('caelrik:action', { bubbles: true, detail }));
   return detail;

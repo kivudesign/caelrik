@@ -405,6 +405,11 @@ if ($path === '/markdown') {
     exit;
 }
 
+if ($path === '/refresh') {
+    require __DIR__ . '/refresh-page.php';
+    exit;
+}
+
 if ($path === '/grid-format' || $path === '/grid-format/data') {
     require __DIR__ . '/grid-format-page.php';
     exit;

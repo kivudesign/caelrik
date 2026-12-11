@@ -74,13 +74,14 @@ $members = Grid::make('members')
             ->csrf($_SESSION['csrf']),
     );
 
-// New member, above the grid: the page's script reloads the grid once it is added.
+// New member, above the grid: refreshes() reloads the grid once the member is added.
 $newMember = Action::request('new-member', 'New member', '/members')
     ->variant('primary')
     ->solid()
     ->icon('plus-lg')
     ->csrf($_SESSION['csrf'])
-    ->form($memberForm('member-new'), 'New member', 'Add');
+    ->form($memberForm('member-new'), 'New member', 'Add')
+    ->refreshes('members');
 
 if ($path === '/members/data') {
     header('Content-Type: application/json');

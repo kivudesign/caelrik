@@ -33,6 +33,34 @@ final class ActionTest extends TestCase
         Action::request('save', 'Save', '/save')->ajax('orders');
     }
 
+    public function testARequestNamesTheComponentsItRefreshes(): void
+    {
+        $action = Action::request('new', 'New member', '/members')->refreshes('members', 'kpis', 'members');
+
+        self::assertStringContainsString('data-caelrik-refresh="members kpis"', $action->render());
+        self::assertSame('members kpis', $action->toArray()['refresh']);
+        self::assertStringContainsString('data-caelrik-refresh="members kpis"', $action->renderBulkButton());
+        self::assertArrayNotHasKey('refresh', Action::request('save', 'Save', '/x')->toArray());
+        self::assertStringNotContainsString('data-caelrik-refresh', Action::request('save', 'Save', '/x')->render());
+    }
+
+    public function testOnlyARequestRefreshesAndOnlyIds(): void
+    {
+        $refreshes = [
+            static fn () => Action::link('open', 'Open', '/x')->refreshes('members'),
+            static fn () => Action::request('save', 'Save', '/x')->refreshes(),
+            static fn () => Action::request('save', 'Save', '/x')->refreshes('#members'),
+        ];
+        foreach ($refreshes as $refresh) {
+            try {
+                $refresh();
+                self::fail('Expected an InvalidArgumentException.');
+            } catch (InvalidArgumentException $exception) {
+                self::assertNotSame('', $exception->getMessage());
+            }
+        }
+    }
+
     public function testALinkFillsItsUrlWithEncodedRowValues(): void
     {
         $html = Action::link('view', 'View', '/users/{id}/{team.slug}')
