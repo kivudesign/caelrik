@@ -51,7 +51,7 @@
             "Caelrik\\Ui\\Tests\\": "tests/php/"
         }
     },
-    "bin": ["bin/caelrik-theme"],
+    "bin": ["bin/caelrik-theme", "bin/caelrik-check"],
     "extra": {
         "laravel": {
             "providers": [

@@ -49,6 +49,8 @@ Load Bootstrap 5.3 (CSS, and `bootstrap.bundle.js` for Modal and Tabs) and jQuer
 | Symfony | add `CaelrikUiBundle` to `config/bundles.php`, then `php bin/console assets:install` | `{{ caelrik_assets() }}` | `{{ caelrik(grid) }}` |
 | Plain PHP | serve the package's `public/` folder | `<?= Assets::tags('/assets') ?>` | `<?= $grid ?>` |
 
+Then check the setup: `php artisan caelrik:check`, `php bin/console caelrik:check` or `vendor/bin/caelrik-check` say what is missing (an extension, assets not published or left from an older version, CSRF settings) and how to fix it.
+
 Releases include the built bundle (`public/`), so no Node.js is needed to install. To skip publishing the assets, load them from the jsDelivr CDN instead: `Assets::tags(Assets::cdnUrl())` (or `<x-caelrik-assets :base-url="Caelrik\Ui\Assets::cdnUrl()" />`). Projects with a JavaScript bundler can also install the bundle from npm: `npm install @caelrik/ui`, then `import '@caelrik/ui'` and `import '@caelrik/ui/caelrik.css'`.
 
 ## Components

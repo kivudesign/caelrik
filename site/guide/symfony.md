@@ -16,7 +16,10 @@ Caelrik\Ui\Adapters\Symfony\CaelrikUiBundle::class => ['all' => true],
 
 ```bash
 php bin/console assets:install   # public/bundles/caelrik
+php bin/console caelrik:check    # checks the setup
 ```
+
+`caelrik:check` checks the extensions, the assets and CSRF protection (see [Check the setup](./getting-started#check-the-setup)).
 
 ## Twig
 

@@ -16,6 +16,7 @@ use Illuminate\View\Compilers\BladeCompiler;
  * Blade: <x-caelrik-assets /> and <x-caelrik :component="$grid" />
  * Assets: php artisan vendor:publish --tag=caelrik-assets
  * elFinder assets (File Manager): php artisan vendor:publish --tag=caelrik-elfinder
+ * Setup check: php artisan caelrik:check
  */
 final class CaelrikServiceProvider extends ServiceProvider
 {
@@ -29,7 +30,8 @@ final class CaelrikServiceProvider extends ServiceProvider
 
     /**
      * Registers the assets to publish (php artisan vendor:publish --tag=caelrik-assets), and
-     * elFinder's when it is installed (--tag=caelrik-elfinder).
+     * elFinder's when it is installed (--tag=caelrik-elfinder), the caelrik:check command, and
+     * the Blade components.
      */
     public function boot(): void
     {
@@ -45,6 +47,10 @@ final class CaelrikServiceProvider extends ServiceProvider
                 $paths[$elfinder . '/' . $directory] = $this->app->publicPath('vendor/elfinder/' . $directory);
             }
             $this->publishes($paths, 'caelrik-elfinder');
+        }
+
+        if ($this->app->runningInConsole()) {
+            $this->commands([CheckCommand::class]);
         }
 
         $this->callAfterResolving(BladeCompiler::class, static function (BladeCompiler $blade): void {

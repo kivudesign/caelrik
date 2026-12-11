@@ -35,7 +35,51 @@ cp -r vendor/caelrik/ui/public public/vendor/caelrik
 
 :::
 
-Publish the assets again after every Caelrik update. Releases include the built bundle, so no Node.js is needed.
+Publish the assets again after every Caelrik update (Laravel: add `--force`, or the files already there are kept). Releases include the built bundle, so no Node.js is needed.
+
+### Check the setup
+
+One command checks that everything is in place: the PHP extensions, the assets published where the page loads them and from the installed version, and, in Laravel and Symfony, what CSRF protection needs.
+
+::: code-group
+
+```bash [Laravel]
+php artisan caelrik:check
+```
+
+```bash [Symfony]
+php bin/console caelrik:check
+```
+
+```bash [Plain PHP]
+vendor/bin/caelrik-check                      # assets in public/vendor/caelrik
+vendor/bin/caelrik-check web/assets/caelrik   # assets elsewhere
+```
+
+:::
+
+```
+[ok] PHP 8.4.13
+[ok] Extension json
+[ok] Extension mbstring
+[warning] Extension fileinfo is missing: UploadHandler and the File Manager read the real type of uploaded files with it.
+        Install or enable the fileinfo extension if you use it (php.ini: extension=fileinfo).
+[ok] Extension iconv
+[error] The assets in public/vendor/caelrik are not those of version 0.8.8: 2 files differ (caelrik.css, caelrik.js). They were published from another version, so the PHP and the JavaScript do not match.
+        Publish them again after each update: php artisan vendor:publish --tag=caelrik-assets --force
+[ok] APP_KEY is set
+[ok] Sessions kept (database): Laravel checks the CSRF token Caelrik sends
+
+1 error, 1 warning: fix the errors above.
+```
+
+- **What it checks**:
+  - the extensions Caelrik needs (`json`, `mbstring`), and those some features need (`fileinfo` for uploads and the File Manager, `iconv` for the task board's new columns);
+  - every file of the bundle, published and the same as the installed version's: a missing chunk or assets left from an older version are found;
+  - Laravel: an `APP_KEY`, and sessions kept between requests (not `SESSION_DRIVER=array`), without which CSRF tokens fail;
+  - Symfony: CSRF protection on (`framework.csrf_protection`).
+- **Its exit code** is 1 when it finds an error, 0 otherwise (warnings included): run it after a deployment, or in CI, to stop on a missing or stale bundle.
+- **Assets from the CDN**: add `--cdn`. It checks that the installed version is a release, which the CDN has.
 
 ### Or use the CDN or npm
 

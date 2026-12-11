@@ -8,7 +8,10 @@ For Laravel 11 and later. The service provider is auto-discovered.
 composer require caelrik/ui
 php artisan vendor:publish --tag=caelrik-assets     # public/vendor/caelrik
 php artisan vendor:publish --tag=caelrik-elfinder   # only for the File Manager
+php artisan caelrik:check                           # checks the setup
 ```
+
+After each update, publish the assets again with `--force`: without it, Laravel keeps the files already there. `caelrik:check` says when they are not those of the installed version (see [Check the setup](./getting-started#check-the-setup)).
 
 ## Blade
 
