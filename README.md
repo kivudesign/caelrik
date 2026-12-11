@@ -1,3 +1,5 @@
+<img src="site/public/logo.svg" alt="" width="72" height="72">
+
 # Caelrik UI
 
 > **Formerly Celerik UI.** From 0.7.0 the project is Caelrik UI: `caelrik/ui` on Packagist, `@caelrik/ui` on npm, the `Caelrik\Ui` namespace and the `caelrik-` prefix. The [changelog](CHANGELOG.md) lists every name to change.
