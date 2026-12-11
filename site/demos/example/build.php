@@ -177,6 +177,7 @@ $json = static function (string $uri) use ($render): mixed {
 };
 // The grid's rows, all of them: the runtime sorts, searches and pages them as the endpoint does.
 $answers['/people.json'] = ['rows' => $json('/people.json?draw=1&start=0&length=-1')->data];
+$answers['/members/data'] = ['rows' => $json('/members/data?draw=1&start=0&length=-1')->data];
 // The calendar's events, six months around the day the site is built.
 $answers['/events.json'] = ['type' => 'application/json', 'body' => (string) $render(sprintf(
     '/events.json?start=%s&end=%s',

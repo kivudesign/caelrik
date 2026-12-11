@@ -42,6 +42,15 @@ const guide = [
     ],
   },
   {
+    text: 'Recipes',
+    items: [
+      { text: 'An admin page for records', link: '/guide/recipes/admin-page' },
+      { text: 'A dashboard', link: '/guide/recipes/dashboard' },
+      { text: 'A file upload with a preview', link: '/guide/recipes/upload' },
+      { text: 'A form in a modal', link: '/guide/recipes/modal-form' },
+    ],
+  },
+  {
     text: 'Testing',
     items: [
       { text: 'Testing Caelrik', link: '/guides/testing' },

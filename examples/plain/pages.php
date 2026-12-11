@@ -28,6 +28,10 @@ return [
         'title' => 'Grid', 'icon' => 'table', 'group' => 'Data', 'page' => 'grid',
         'docs' => 'grid#loading-rows-by-ajax',
     ],
+    '/members' => [
+        'title' => 'Members: an admin page', 'icon' => 'person-gear', 'group' => 'Data', 'page' => 'members',
+        'docs' => '../guide/recipes/admin-page',
+    ],
     '/grid-actions' => [
         'title' => 'Grid: actions, selection', 'icon' => 'ui-checks-grid', 'group' => 'Data', 'demos' => ['grid'],
         'docs' => 'grid#row-actions',

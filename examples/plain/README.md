@@ -23,13 +23,14 @@ The documentation site has a static copy of every page, built from this folder e
 | `../../site/demos/*.php` | The documentation's demos, shown by the other pages: the same code as on the documentation site, each component in a `Card`. Their requests (`/demo-api/…`) are answered with a message, and nothing is saved. |
 | `example.css` | The example's own look (page background, cards, sidebar, dashboard tiles), on Bootstrap's CSS variables. |
 | `people.php` | 250 sample people for the grid and the charts. |
+| `members.php` | The Members page: its grid, its form, and the endpoints that list, add, change and delete members. |
 | `calendar.php`, `diagram.php`, `orgchart.php`, `taskboard.php`, `article.php`, `contact.php`, `ui.php`, `files.php`, `theme-builder.php` | Each component's endpoints, and the component its page shows. |
 
 ## Pages
 
 The menu groups the components by kind:
 
-- **Data**: Grid (server-side, actions and selection, editing, groups and totals), List view, Tree view, Tree list, Record view.
+- **Data**: Grid (server-side, actions and selection, editing, groups and totals), Members (an admin page), List view, Tree view, Tree list, Record view.
 - **Charts**: every chart type, chart options (themes, a funnel, zooming), stats and tiles, gauges and sparklines, diagram, org chart, map.
 - **Planning**: Calendar, Gantt chart, Timeline (with an order followed live), Task board.
 - **Forms**: contact form, fields and validation, choices, select and tags, dates and times, layout and sections, wizard, repeater, key and value, one-time code, signature.
@@ -45,6 +46,7 @@ The example's own pages have real endpoints:
 
 - **Dashboard** (`/`): `Stats` with a sparkline, the chart of people per city, the calendar's events, and a card for each page.
 - **Grid** (`/grid`): `/people.json` is the Grid endpoint. It accepts DataTables parameters and the simple format, for example `/people.json?page=2&per_page=5&sort=-name&search=paris`.
+- **Members** (`/members`): an admin page for records, the documentation's recipe [An admin page for records](https://kivudesign.github.io/caelrik/guide/recipes/admin-page). The grid asks `/members/data` for its rows. **New member** posts its form to `/members`, **Edit** to `/members/{id}` (`_method` `PATCH`), and **Delete** sends `DELETE /members/{id}` after asking; each checks the CSRF token, then the fields, and answers JSON, or a 422 with the errors of the fields. The members are kept in the session (`examples/plain/members.php`); **Start again** brings the sample back.
 - **Chart types** (`/charts`): every chart type, the bar chart from the people of the grid.
 - **Diagram** (`/diagram`): an editable leave request flow, then the documentation's diagrams. Its steps are kept in the session as rows (`examples/plain/diagram.php`). **Add a step**, **Change** (click a step, or its pencil in Steps as text) and **Delete** post forms to `/workflow/steps` and `/workflow/steps/{id}` (`_method` `PATCH` or `DELETE`, the CSRF token in `_token`); `newStep()` and `stepChange()` check them. Each change redirects back to `/diagram`, which draws the diagram again. A refused change answers the script with a 422 and its message, and a page sent without JavaScript with a notification. **Start again** brings the sample back.
 - **Org chart** (`/org-chart`): the same company, kept in the session as rows (`examples/plain/orgchart.php`), four ways, each in a card with its code:
