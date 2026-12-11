@@ -25,6 +25,10 @@ The same version is published on Packagist (`caelrik/ui`) and npm (`@caelrik/ui`
 
 - **Symfony**: `assets:install` copies the assets to `public/bundles/caelrik`, where `caelrik_assets()` loads them by default and the guides say they are. Before, it named the folder after the bundle's class and copied them to `public/bundles/caelrikui`: the page loaded no style and no script until `caelrik_assets()` was given that URL. If you pointed it there, remove the URL (or use `asset('bundles/caelrik')`) and run `assets:install` again, which removes the old folder.
 
+### Development
+
+- The plain PHP example shows its errors on [Hitilafu](https://github.com/bim-g/hitilafu)'s page while it runs with `php -S`: the message, the code around it, the stack trace and the request, and JSON for a `fetch()`. For the exceptions Caelrik throws most (a value a component does not take, an invalid id or field name, a date that is not ISO, an HTTP method a component does not send) the page says what to check (`examples/plain/errors.php`). `wepesi/hitilafu` is a dev dependency: Caelrik UI does not need it, and the example runs as before without it.
+
 ## [0.8.8] - 2026-12-10
 
 Formatted grid cells, and fixes. A grid column can show a badge, a link or a number written your way, in client-side and Ajax grids alike. Cells loaded by Ajax are shown as text, as the others are. An alternating timeline follows its own width. Every public method says what it does, and the Timeline page explains add().
