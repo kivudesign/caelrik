@@ -24,11 +24,19 @@ describe('searchable select config', () => {
   });
 
   test('fetchOptions maps {data} to strings, and fails on HTTP errors', async () => {
-    const ok = jest.fn(async () => ({ ok: true, json: async () => ({ data: [{ value: 1, label: 'Ada', email: 'x' }] }) }));
+    const answer = (status, body, type = 'application/json') => async () => ({
+      ok: status < 400, status, headers: new Map([['Content-Type', type]]), text: async () => body,
+    });
+    const ok = jest.fn(answer(200, JSON.stringify({ data: [{ value: 1, label: 'Ada', email: 'x' }] })));
     await expect(fetchOptions('/people', 'a', ok)).resolves.toEqual([{ value: '1', label: 'Ada' }]);
 
-    const failing = jest.fn(async () => ({ ok: false, status: 403 }));
-    await expect(fetchOptions('/people', 'a', failing)).rejects.toThrow('403');
+    const error = jest.spyOn(console, 'error').mockImplementation(() => {});
+    await expect(fetchOptions('/people', 'a', answer(403, ''), 'owner')).rejects
+      .toThrow('Caelrik: select #owner: /people answered 403: the request was refused');
+    await expect(fetchOptions('/people', 'a', answer(200, '<html>', 'text/html'), 'owner')).rejects
+      .toThrow('answered 200 with text/html, not JSON');
+    expect(error).toHaveBeenCalledTimes(2);
+    error.mockRestore();
   });
 
   test('tags: free text, at most max, an "Add" line from the add text', () => {

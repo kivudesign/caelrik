@@ -71,11 +71,30 @@ async function start(element, name, initializer) {
 }
 
 export function autoInit() {
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', () => init(), { once: true });
-  } else {
+  const start = () => {
+    checkStylesheet();
     init();
+  };
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', start, { once: true });
+  } else {
+    start();
   }
+}
+
+// caelrik.css sets this on :root. Without it the components are unstyled: the usual cause is
+// assets that were not published, or a wrong URL given to Assets::tags().
+const STYLESHEET_MARK = '--caelrik-required-color';
+
+export function checkStylesheet(doc = document) {
+  if (!doc.querySelector('[data-caelrik]') || typeof getComputedStyle !== 'function') {
+    return true;
+  }
+  if (getComputedStyle(doc.documentElement).getPropertyValue(STYLESHEET_MARK).trim() !== '') {
+    return true;
+  }
+  console.warn("Caelrik: caelrik.css is not loaded, so the components have no style. Put Assets::tags($url) in the page's <head>, with the URL the assets are served from, and check that it answers: publish them first (Laravel: php artisan vendor:publish --tag=caelrik-assets; Symfony: php bin/console assets:install).");
+  return false;
 }
 
 // Recursive merge used to apply raw library options from PHP `->options([...])` last.

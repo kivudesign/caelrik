@@ -6,6 +6,7 @@ import { connectColumnMenu, createColumnMenu, toggleableColumns } from './grid-c
 import { enableAddRows } from './grid-add.js';
 import { enableInlineEdit } from './grid-edit.js';
 import { connectSummary } from './grid-summary.js';
+import { endpointProblem, reportEndpointError } from './endpoint.js';
 import {
   buildGridConfig, matchesFilters, readFilters,
 } from './grid-config.js';
@@ -22,7 +23,10 @@ export function initGrid(element, options) {
   const toggle = options.columnToggle && element.id && toggleableColumns(columns).length > 0 ? options.columnToggle : null;
   const columnMenu = toggle ? createColumnMenu(element.id, columns, toggle.labels) : null;
 
-  const grid = new DataTable(element, buildGridConfig(options, { filters: hasFilters ? current : null, columnMenu }));
+  const config = buildGridConfig(options, { filters: hasFilters ? current : null, columnMenu });
+  const failures = options.url ? watchEndpoint(element, options, config) : null;
+  const grid = new DataTable(element, config);
+  failures?.connect(grid);
   if (columnMenu) {
     connectColumnMenu(columnMenu, grid, { tableId: element.id, columns, remember: toggle.remember });
   }
@@ -38,6 +42,65 @@ export function initGrid(element, options) {
   enableInlineEdit(grid, element, options);
   enableAddRows(grid, element, options);
   return grid;
+}
+
+// A server-side grid whose endpoint answers what it cannot use: instead of DataTables' alert(),
+// the table says that its rows could not be loaded, with a Try again button, and the console
+// says why (endpoint.js). A request that never reached the server is caught too: DataTables
+// leaves the table loading then.
+function watchEndpoint(element, options, config) {
+  let grid = null;
+  const fail = (problem) => {
+    reportEndpointError(problem);
+    grid?.processing?.(false);
+    const row = document.createElement('tr');
+    const cell = document.createElement('td');
+    cell.className = 'dt-empty';
+    cell.colSpan = grid ? grid.columns(':visible').count() : element.tHead?.rows[0]?.cells.length ?? 1;
+    cell.innerHTML = options.failedHtml ?? '';
+    row.append(cell);
+    element.tBodies[0]?.replaceChildren(row);
+  };
+  const problemOf = (xhr, json) => endpointProblem('grid', element.id, options.url, {
+    status: xhr?.status ?? 0,
+    contentType: xhr?.getResponseHeader?.('Content-Type') ?? '',
+    json: json === null ? undefined : json,
+  });
+
+  const before = config.ajax.beforeSend;
+  config.ajax.beforeSend = function beforeSend(xhr, ...rest) {
+    // A network failure: DataTables sees status 0 as an aborted request and stops there.
+    xhr.addEventListener('error', () => fail(problemOf({ status: 0 }, undefined)));
+    return before ? before.call(this, xhr, ...rest) : undefined;
+  };
+
+  return {
+    connect(table) {
+      grid = table;
+      table.on('xhr', (event, settings, json) => {
+        const problem = problemOf(settings.jqXHR, json);
+        if (!problem) {
+          return undefined;
+        }
+        if (json === null) {
+          fail(problem);
+          return false; // no alert()
+        }
+        // JSON of another shape: an empty page, then the message in place of its rows.
+        json.data = [];
+        table.one('draw', () => fail(problem));
+        return undefined;
+      });
+      element.addEventListener('click', (event) => {
+        if (!event.target.closest('[data-caelrik-grid-retry]')) {
+          return;
+        }
+        element.setAttribute('tabindex', '-1');
+        element.focus();
+        table.ajax.reload(null, false);
+      });
+    },
+  };
 }
 
 // "Clear filters and search" in the no-matches row: clears the search box and the filter bar

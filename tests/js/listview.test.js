@@ -181,7 +181,9 @@ describe('a server-side list', () => {
     return document.getElementById('l');
   }
 
-  const reply = (data, meta) => ({ ok: true, status: 200, json: async () => ({ data, meta }) });
+  const reply = (data, meta) => ({
+    ok: true, status: 200, headers: new Map([['Content-Type', 'application/json']]), text: async () => JSON.stringify({ data, meta }),
+  });
 
   test('asks the endpoint for each page with its sort and search', async () => {
     const element = mount();

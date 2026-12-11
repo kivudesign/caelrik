@@ -61,6 +61,8 @@ final class Grid extends Component
         'empty' => 'No rows to show',
         'noMatches' => 'No rows match your search or filters',
         'reset' => 'Clear filters and search',
+        'loadFailed' => 'The rows could not be loaded.',
+        'retry' => 'Try again',
         'sum' => 'Total',
         'avg' => 'Average',
         'count' => 'Count',
@@ -676,6 +678,7 @@ final class Grid extends Component
             ),
             'emptyHtml' => $this->renderEmpty(),
             'noMatchesHtml' => $this->renderNoMatches(),
+            'failedHtml' => $this->url === null ? null : $this->renderFailed(),
             'url' => $this->url,
             'pageSize' => $this->pageSize,
             'pageSizes' => $this->pageSizes,
@@ -1017,6 +1020,25 @@ final class Grid extends Component
         }
 
         return Html::tag('div', ['class' => 'caelrik-grid-empty'], $html);
+    }
+
+    /**
+     * The endpoint's answer could not be used: say so, with a button that asks again (grid.js).
+     * The console says why.
+     */
+    private function renderFailed(): string
+    {
+        $button = Html::tag('button', [
+            'type' => 'button',
+            'class' => 'btn btn-sm btn-outline-secondary caelrik-action-button',
+            'data-caelrik-grid-retry' => true,
+        ], Html::escape($this->labels['retry']));
+
+        return Html::tag('div', ['class' => 'caelrik-grid-empty caelrik-grid-failed', 'role' => 'alert'], Html::tag(
+            'p',
+            ['class' => 'caelrik-grid-empty-title'],
+            Html::escape($this->labels['loadFailed']),
+        ) . Html::tag('div', ['class' => 'caelrik-grid-empty-action'], $button));
     }
 
     /**

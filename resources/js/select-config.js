@@ -1,5 +1,6 @@
 // Tom Select settings for a searchable select, from its data-caelrik-select options
 // (Field::searchable(), Field::remote()). Pure, so it can be unit-tested.
+import { readEndpoint, reportEndpointError, unreachable } from './endpoint.js';
 
 // The URL of a remote search: the endpoint, with ?search=<query>.
 export function optionsUrl(url, query, base = window.location.href) {
@@ -9,18 +10,21 @@ export function optionsUrl(url, query, base = window.location.href) {
 }
 
 // Fetches the choices of a remote select: {data: [{value, label}]} (Field::respond()).
-export async function fetchOptions(url, query, fetchImpl = (...args) => fetch(...args)) {
-  const response = await fetchImpl(optionsUrl(url, query), {
-    headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
-    credentials: 'same-origin',
-  });
-  if (!response.ok) {
-    throw new Error(`Caelrik: ${url} answered ${response.status}.`);
+// The console says why an answer cannot be used (endpoint.js).
+export async function fetchOptions(url, query, fetchImpl = (...args) => fetch(...args), id = '') {
+  try {
+    const response = await fetchImpl(optionsUrl(url, query), {
+      headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+      credentials: 'same-origin',
+    }).catch(() => {
+      throw unreachable('select', id, url);
+    });
+    const { data } = await readEndpoint(response, 'select', id, url);
+    return data.map(({ value, label }) => ({ value: String(value), label: String(label) }));
+  } catch (error) {
+    reportEndpointError(error);
+    throw error;
   }
-  const { data } = await response.json();
-  return Array.isArray(data)
-    ? data.map(({ value, label }) => ({ value: String(value), label: String(label) }))
-    : [];
 }
 
 // Whether typed text is a new tag: not blank, and not a tag or suggestion already there
@@ -61,10 +65,8 @@ export function buildSelectConfig(select, options = {}, fetchImpl = undefined) {
       // (Field::respond() searches the label only): earlier results that do not match
       // the new search are hidden.
       load(query, callback) {
-        fetchOptions(options.url, query, fetchImpl).then(callback, (error) => {
-          callback();
-          console.error(error);
-        });
+        // On a failure, no choices; the console says why.
+        fetchOptions(options.url, query, fetchImpl, select.id).then(callback, () => callback());
       },
     });
   }

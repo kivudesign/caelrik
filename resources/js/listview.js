@@ -6,6 +6,7 @@
 // at its first item; the status says which items are shown.
 import { actionHtml, fill } from './action.js';
 import { escapeHtml } from './notification-config.js';
+import { readEndpoint, reportEndpointError, unreachable } from './endpoint.js';
 
 const TYPING_DELAY = 300;
 
@@ -266,11 +267,10 @@ export function initListView(element, options, deps = {}) {
       const response = await send(url.href, {
         headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
         credentials: 'same-origin',
+      }).catch(() => {
+        throw unreachable('listview', element.id, options.url);
       });
-      if (!response.ok) {
-        throw new Error(`HTTP ${response.status}`);
-      }
-      const payload = await response.json();
+      const payload = await readEndpoint(response, 'listview', element.id, options.url);
       if (request !== state.request) {
         return;
       }
@@ -279,9 +279,10 @@ export function initListView(element, options, deps = {}) {
       const filtered = payload?.meta?.filtered ?? total;
       list.innerHTML = rows.map((row) => itemHtml(options, row)).join('');
       show(total, filtered, (state.page - 1) * pageSize, rows.length);
-    } catch {
+    } catch (error) {
       if (request === state.request) {
         status.textContent = labels.failed;
+        reportEndpointError(error);
       }
     } finally {
       if (request === state.request) {

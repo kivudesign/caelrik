@@ -41,6 +41,17 @@ final class GridTest extends TestCase
         self::assertSame(25, $grid->toArray()['pageSize']);
     }
 
+    public function testAServerSideGridSaysWhenItsRowsCouldNotBeLoaded(): void
+    {
+        $options = Grid::make('users')->url('/users/data')->column('name')
+            ->labels(['loadFailed' => 'Lignes indisponibles.', 'retry' => 'Réessayer'])->toArray();
+
+        self::assertStringContainsString('role="alert"', $options['failedHtml']);
+        self::assertStringContainsString('Lignes indisponibles.', $options['failedHtml']);
+        self::assertStringContainsString('data-caelrik-grid-retry>Réessayer</button>', $options['failedHtml']);
+        self::assertArrayNotHasKey('failedHtml', Grid::make()->column('name')->rows([])->toArray());
+    }
+
     public function testRespondOnlyExposesDeclaredColumns(): void
     {
         $grid = Grid::make()

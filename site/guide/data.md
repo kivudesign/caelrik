@@ -196,6 +196,28 @@ Changes arrive as `{"id", "title", "start", "end", "allDay"}`. Validate them wit
 | `Adapters\Laravel\EloquentEventSource($query, ['allDay' => 'all_day'])` | Eloquent; map your columns to `id`, `title`, `start`, `end`, `allDay`, `color`, `url` |
 | `Adapters\Symfony\DoctrineEventSource($queryBuilder, [...])` | Doctrine, with the same mapping |
 
+## When an endpoint fails
+
+When an endpoint's answer cannot be used, the component says so to the user, and the browser's console says to you what was asked, what came back and what to check, once per cause:
+
+| The console says | Check |
+|---|---|
+| `could not be reached` | The server is up, the URL is on the same origin (or allows it with CORS), and a Content Security Policy's `connect-src` allows it. |
+| `answered 404: no route answers this URL` | The URL given to `url()`, and the route. |
+| `answered 401` or `403` | The user is signed in and may see the data: the request sends the session cookie. |
+| `answered 500` | The server's error log. |
+| `answered 200 with text/html, not JSON` | The endpoint answers JSON with `Content-Type: application/json`: a login page, an error page or a PHP notice printed before the JSON lands here. |
+| `answered JSON without a "data" list` | The endpoint answers with `respond()`: `{"data": [...], "meta": {...}}`. |
+
+What the user sees:
+
+- **Grid**: "The rows could not be loaded." in the table, with a **Try again** button (`labels()`: `loadFailed`, `retry`).
+- **List view**: "The items could not be loaded. Try again." under the list (`labels()`: `failed`).
+- **Chart and gauge**: the chart keeps what it showed; a chart with periods opens the period's page instead.
+- **Searchable select**: no choices.
+
+The page also warns in the console when `caelrik.css` is not loaded: the components have no style then. Check the URL given to `Assets::tags()`, and that the assets were published.
+
 ## Security
 
 - Put endpoints behind your authorization, like any other route.

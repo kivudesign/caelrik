@@ -16,6 +16,7 @@ import {
   buildChartOption, chartShape, markPeriod, needsExtras, periodUrl, readChartTheme, renderDataTable, withOwnOptions,
 } from './chart-config.js';
 import { colorMode, pickTheme, resolveTheme } from './chart-theme.js';
+import { readEndpoint, reportEndpointError, unreachable } from './endpoint.js';
 import { prefersReducedMotion } from './core.js';
 import { linkUrl } from './partial.js';
 
@@ -84,20 +85,19 @@ export async function initChart(element, options) {
   if (options.url) {
     // With periods(): the period chosen goes with each request, refresh() included.
     let period = options.period?.current ?? null;
-    const load = () => fetch(periodUrl(options.url, options.period?.name, period), {
-      headers: { Accept: 'application/json' },
-    })
-      .then((response) => {
-        if (!response.ok) {
-          throw new Error(`HTTP ${response.status}`);
-        }
-        return response.json();
-      })
-      .then((payload) => show(payload.data))
-      .catch((error) => {
-        console.error(`Caelrik: failed to load chart #${element.id}`, error);
-        throw error;
-      });
+    const load = () => {
+      const url = periodUrl(options.url, options.period?.name, period);
+      return fetch(url, { headers: { Accept: 'application/json' } })
+        .catch(() => {
+          throw unreachable('chart', element.id, url);
+        })
+        .then((response) => readEndpoint(response, 'chart', element.id, url))
+        .then((payload) => show(payload.data))
+        .catch((error) => {
+          reportEndpointError(error);
+          throw error;
+        });
+    };
     load().catch(() => {});
     // refresh(): again every few seconds, not while the page is hidden.
     if (options.refresh) {
