@@ -150,6 +150,7 @@ require __DIR__ . '/calendar.php';
 require __DIR__ . '/diagram.php';
 require __DIR__ . '/orgchart.php';
 require __DIR__ . '/taskboard.php';
+require __DIR__ . '/members.php';
 require __DIR__ . '/article.php';
 require __DIR__ . '/contact.php';
 require __DIR__ . '/ui.php';

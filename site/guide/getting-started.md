@@ -168,4 +168,5 @@ The grid works without JavaScript too: PHP renders a real `<table>` with its cap
 - [How it works](./how-it-works): rendering, options and the JavaScript API.
 - [Data endpoints](./data): server-side grids and calendars with `respond()`.
 - Set up [plain PHP](./plain-php), [Laravel](./laravel) or [Symfony](./symfony).
+- Follow a recipe: [an admin page for records](./recipes/admin-page), [a dashboard](./recipes/dashboard), [a file upload with a preview](./recipes/upload) or [a form in a modal](./recipes/modal-form).
 - Browse the [components](../components/).
