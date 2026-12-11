@@ -23,6 +23,10 @@ The same version is published on Packagist (`caelrik/ui`) and npm (`@caelrik/ui`
 
 - **Symfony**: `assets:install` copies the assets to `public/bundles/caelrik`, where `caelrik_assets()` loads them by default and the guides say they are. Before, it named the folder after the bundle's class and copied them to `public/bundles/caelrikui`: the page loaded no style and no script until `caelrik_assets()` was given that URL. If you pointed it there, remove the URL (or use `asset('bundles/caelrik')`) and run `assets:install` again, which removes the old folder.
 
+### Development
+
+- Dependabot no longer opens update pull requests: dependencies are updated by hand, in a working environment where the tests, the build and the documentation are run before the lockfile is committed (see [CONTRIBUTING](CONTRIBUTING.md#dependencies)).
+
 ## [0.8.8] - 2026-12-10
 
 Formatted grid cells, and fixes. A grid column can show a badge, a link or a number written your way, in client-side and Ajax grids alike. Cells loaded by Ajax are shown as text, as the others are. An alternating timeline follows its own width. Every public method says what it does, and the Timeline page explains add().

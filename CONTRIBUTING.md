@@ -67,7 +67,7 @@ The bundle in `public/` is built, not committed: run `npm run build` after `npm 
 
 `composer.lock` and `package-lock.json` are committed, so CI, releases and every contributor get the same versions: install with `composer install` and `npm ci`. Run `composer update` or `npm update` only to change a dependency, and commit the lockfile with it. The Composer lockfile is resolved for PHP 8.2 (`config.platform.php`), the lowest version we support, so it installs on every PHP version in CI; a separate CI job also tests the lowest versions `composer.json` allows.
 
-Dependabot opens weekly pull requests for npm, Composer and GitHub Actions updates: minor and patch updates grouped, major ones on their own.
+Dependencies are updated by hand, in a working environment, never by a bot: update one package or one group (`composer update vendor/package`, `npm update package`), then run the PHP tests, phpcs, the Jest tests, the lint, the build, the browser tests and the documentation build before committing the lockfile. A major version comes on its own, with the code changes it needs. The GitHub Actions in `.github/workflows/` are updated the same way.
 
 ## Releasing
 
