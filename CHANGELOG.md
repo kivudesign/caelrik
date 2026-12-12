@@ -27,6 +27,7 @@ The same version is published on Packagist (`caelrik/ui`) and npm (`@caelrik/ui`
 
 ### Development
 
+- Dependabot no longer opens update pull requests: dependencies are updated by hand, in a working environment where the tests, the build and the documentation are run before the lockfile is committed (see [CONTRIBUTING](CONTRIBUTING.md#dependencies)).
 - The plain PHP example shows its errors on [Hitilafu](https://github.com/bim-g/hitilafu)'s page while it runs with `php -S`: the message, the code around it, the stack trace and the request, and JSON for a `fetch()`. For the exceptions Caelrik throws most (a value a component does not take, an invalid id or field name, a date that is not ISO, an HTTP method a component does not send) the page says what to check (`examples/plain/errors.php`). `wepesi/hitilafu` is a dev dependency: Caelrik UI does not need it, and the example runs as before without it.
 
 ## [0.8.8] - 2026-12-10
