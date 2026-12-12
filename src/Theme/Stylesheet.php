@@ -11,6 +11,8 @@ namespace Caelrik\Ui\Theme;
  * The output is deterministic: resources/js/theme-css.js produces the same text in the
  * ThemeBuilder, and the tests compare both. Every value comes from a validated Theme, so
  * nothing in it can break out of a declaration.
+ *
+ * @internal Used by Caelrik itself: it can change in any release.
  */
 final class Stylesheet
 {

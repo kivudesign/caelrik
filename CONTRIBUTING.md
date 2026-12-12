@@ -99,6 +99,7 @@ If the npm step fails, the tag and the release exist: fix the npm access, then r
   - Add a page in `site/components/`, with a demo in `site/demos/<name>.php` (`<Demo name="…" />` and `<<< @/demos/<name>.php`), and add it to the sidebar in `site/.vitepress/config.mjs`.
   - Add usage examples in `examples/`.
   - Document every public method with PHPDoc: the API reference is generated from it (`npm run docs:reference`).
+  - Mark `@internal` a public class or method that only Caelrik calls (one component on another, a command's runner): the reference leaves it out, and it can change in any release.
   - List the library in `THIRD_PARTY_NOTICES.md`.
 
 ## Project Rules

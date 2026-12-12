@@ -14,7 +14,8 @@ use Throwable;
 
 /**
  * The API reference of the documentation site (site/tools/reference.php) lists every public
- * class and method of src/, so adding a method documents it.
+ * class and method of src/, so adding a method documents it; what is marked @internal is left
+ * out, as it can change in any release.
  */
 final class SiteReferenceTest extends TestCase
 {
@@ -42,6 +43,7 @@ final class SiteReferenceTest extends TestCase
         }
 
         $missing = [];
+        $shown = [];
         $files = new RecursiveIteratorIterator(new RecursiveDirectoryIterator(dirname(__DIR__, 2) . '/src', FilesystemIterator::SKIP_DOTS));
         foreach ($files as $file) {
             $relative = substr($file->getPathname(), strlen(dirname(__DIR__, 2) . '/src/'), -4);
@@ -51,7 +53,15 @@ final class SiteReferenceTest extends TestCase
             } catch (Throwable) {
                 continue; // an adapter whose framework is not installed (the script stubs it)
             }
-            if (!str_contains($pages, "## {$reflection->getShortName()}\n\n`")) {
+            $page = self::classSection($pages, $class);
+            $listed = $page !== '';
+            if (self::isInternal($reflection->getDocComment())) {
+                if ($listed) {
+                    $shown[] = $class;
+                }
+                continue;
+            }
+            if (!$listed) {
                 $missing[] = $class;
                 continue;
             }
@@ -61,13 +71,41 @@ final class SiteReferenceTest extends TestCase
                 if ($method->getDeclaringClass()->getName() !== $class || !$documented) {
                     continue;
                 }
-                if (!str_contains($pages, "#### $name\n")) {
+                $methodListed = str_contains($page, "#### $name\n");
+                if (self::isInternal($method->getDocComment())) {
+                    if ($methodListed) {
+                        $shown[] = $class . '::' . $name;
+                    }
+                } elseif (!$methodListed) {
                     $missing[] = $class . '::' . $name;
                 }
             }
         }
 
-        self::assertSame([], $missing);
+        self::assertSame([], $missing, 'Public, not in the reference.');
+        // Caelrik's own classes and methods, which can change in any release, are not listed.
+        self::assertSame([], $shown, '@internal, yet in the reference.');
+        self::assertStringContainsString('marked `@internal`', (string) file_get_contents($this->output . '/index.md'));
+    }
+
+    private static function isInternal(string|false $comment): bool
+    {
+        return $comment !== false && preg_match('/^\s*\*\s*@internal\b/m', $comment) === 1;
+    }
+
+    /**
+     * A class's part of the pages, from its heading to the next class's, found by its full name
+     * under the heading: two namespaces may have a class of the same short name (Grid, CheckCommand).
+     */
+    private static function classSection(string $pages, string $class): string
+    {
+        foreach (preg_split('/\n(?=## )/', $pages) ?: [] as $section) {
+            if (preg_match('/^## \w+\n\n`[a-z ]+' . preg_quote($class, '/') . '`/', $section) === 1) {
+                return $section;
+            }
+        }
+
+        return '';
     }
 
     /**

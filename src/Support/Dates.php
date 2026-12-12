@@ -16,6 +16,8 @@ use InvalidArgumentException;
  * Only `2026-11-05`, `2026-11-05T14:30`, `2026-11-05 14:30:00` and the same with seconds,
  * fractions and a `Z` / `+01:00` offset are accepted: PHP's relative formats ("next monday")
  * never are.
+ *
+ * @internal Used by Caelrik itself: it can change in any release.
  */
 final class Dates
 {

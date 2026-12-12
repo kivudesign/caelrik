@@ -360,6 +360,8 @@ final class Action implements Stringable
 
     /**
      * Whether the action opens a form().
+     *
+     * @internal Used by Caelrik itself: it can change in any release.
      */
     public function hasForm(): bool
     {
@@ -368,6 +370,8 @@ final class Action implements Stringable
 
     /**
      * The id of the modal that holds the form.
+     *
+     * @internal Used by Caelrik itself: it can change in any release.
      */
     public function modalId(): ?string
     {
@@ -420,6 +424,8 @@ final class Action implements Stringable
 
     /**
      * Whether an ariaLabel() was given.
+     *
+     * @internal Used by Caelrik itself: it can change in any release.
      */
     public function hasAriaLabel(): bool
     {
@@ -428,6 +434,8 @@ final class Action implements Stringable
 
     /**
      * Whether the action is a request (Action::request()) rather than a link.
+     *
+     * @internal Used by Caelrik itself: it can change in any release.
      */
     public function isRequest(): bool
     {
@@ -480,6 +488,8 @@ final class Action implements Stringable
      * The row fields this action reads, from its URL, confirmation and accessible name.
      *
      * @return list<string>
+     *
+     * @internal Used by Caelrik itself: it can change in any release.
      */
     public function fields(): array
     {

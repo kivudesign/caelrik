@@ -15,8 +15,10 @@ The same version is published on Packagist (`caelrik/ui`) and npm (`@caelrik/ui`
 
 ### Changed
 
+- **Logo**: a constellation of stars drawn as a "C", in the documentation's blue: on the documentation site, its tab icon and the README.
 - **Endpoint errors**: when the endpoint of a grid, a list, a chart, a gauge or a searchable select answers what cannot be used, the browser's console says what was asked, what came back and what to check, once per cause: a server that cannot be reached, a status (404: the route; 401 and 403: signing in and access; 500: the server's log), a page that is not JSON (a login page, a PHP notice before the JSON), or JSON without `data`. The guide's [When an endpoint fails](https://kivudesign.github.io/caelrik/guide/data#when-an-endpoint-fails) lists them.
 - **Grid**: a server-side grid whose endpoint fails says "The rows could not be loaded." in the table, with a **Try again** button (`labels()`: `loadFailed`, `retry`). Before, DataTables showed a browser alert ("DataTables warning: … Invalid JSON response"), and the table stayed on "Loading…"; a server that could not be reached left it loading with no message at all.
+- **API reference**: it leaves out what Caelrik uses itself, marked `@internal` in the code, which can change in any release: the classes `Support\Arr`, `Support\Url`, `Support\Dates`, `Theme\Console`, `Theme\Stylesheet` and `Setup\CheckConsole` (the `caelrik-theme` and `caelrik-check` commands stay), and methods that components call on each other, such as `Action::isRequest()`, `Column::isFormatted()`, `Icon::html()` and `Theme::rgb()`. If your code calls one, say why in the [issues](https://github.com/kivudesign/caelrik/issues), so that it can be made public.
 - A warning in the console when `caelrik.css` is not loaded on a page with components: assets not published, or a wrong URL given to `Assets::tags()`.
 
 ### Fixed
@@ -26,6 +28,7 @@ The same version is published on Packagist (`caelrik/ui`) and npm (`@caelrik/ui`
 ### Development
 
 - Dependabot no longer opens update pull requests: dependencies are updated by hand, in a working environment where the tests, the build and the documentation are run before the lockfile is committed (see [CONTRIBUTING](CONTRIBUTING.md#dependencies)).
+- The plain PHP example shows its errors on [Hitilafu](https://github.com/bim-g/hitilafu)'s page while it runs with `php -S`: the message, the code around it, the stack trace and the request, and JSON for a `fetch()`. For the exceptions Caelrik throws most (a value a component does not take, an invalid id or field name, a date that is not ISO, an HTTP method a component does not send) the page says what to check (`examples/plain/errors.php`). `wepesi/hitilafu` is a dev dependency: Caelrik UI does not need it, and the example runs as before without it.
 
 ## [0.8.8] - 2026-12-10
 

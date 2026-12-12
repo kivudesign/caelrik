@@ -12,6 +12,8 @@ namespace Caelrik\Ui\Setup;
  *     vendor/bin/caelrik-check --cdn                 # assets from the CDN
  *
  * Exit codes: 0 set up (warnings allowed), 1 an error, 2 invalid usage.
+ *
+ * @internal Used by Caelrik itself: it can change in any release.
  */
 final class CheckConsole
 {

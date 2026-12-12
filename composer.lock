@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "3571d167cafa5d335109735daebe0bbe",
+    "content-hash": "a2fd5b47743bf1c9f1ac33076de0497d",
     "packages": [
         {
             "name": "twbs/bootstrap-icons",
@@ -5940,6 +5940,60 @@
                 }
             ],
             "time": "2026-04-26T05:33:54+00:00"
+        },
+        {
+            "name": "wepesi/hitilafu",
+            "version": "0.2.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/bim-g/hitilafu.git",
+                "reference": "28c687d8a12b231ac6fb9ac26e99a6964937dbd5"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/bim-g/hitilafu/zipball/28c687d8a12b231ac6fb9ac26e99a6964937dbd5",
+                "reference": "28c687d8a12b231ac6fb9ac26e99a6964937dbd5",
+                "shasum": ""
+            },
+            "require": {
+                "php": ">=8.0"
+            },
+            "require-dev": {
+                "phpstan/phpstan": "^2.1",
+                "phpunit/phpunit": "^10.5 || ^11.0"
+            },
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "Wepesi\\Hitilafu\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "Apache-2.0"
+            ],
+            "authors": [
+                {
+                    "name": "bim-g",
+                    "email": "ibmussafb@gmail.com"
+                }
+            ],
+            "description": "A beautiful error page for PHP applications.",
+            "homepage": "https://bim-g.github.io/hitilafu/",
+            "keywords": [
+                "beautiful error page",
+                "debugging",
+                "error handling",
+                "php errors"
+            ],
+            "support": {
+                "docs": "https://github.com/bim-g/hitilafu/wiki",
+                "forum": "https://github.com/bim-g/hitilafu/wiki",
+                "issues": "https://github.com/bim-g/hitilafu/issues",
+                "source": "https://github.com/bim-g/hitilafu"
+            },
+            "time": "2026-12-11T23:06:43+00:00",
+            "published-time": "2026-12-11T23:09:17+00:00"
         }
     ],
     "aliases": [],

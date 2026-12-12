@@ -256,6 +256,8 @@ final class Entry
      * The value's HTML.
      *
      * @param array<string, string> $labels the record view's labels: empty, yes, no
+     *
+     * @internal Used by Caelrik itself: it can change in any release.
      */
     public function renderValue(mixed $value, mixed $record, array $labels): string
     {

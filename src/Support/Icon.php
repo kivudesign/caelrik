@@ -91,6 +91,8 @@ final class Icon implements Stringable
 
     /**
      * An icon's HTML, with a class: an Icon's SVG, or trusted HTML in a decorative span.
+     *
+     * @internal Used by Caelrik itself: it can change in any release.
      */
     public static function html(self|RawHtml $icon, ?string $class = null): string
     {
