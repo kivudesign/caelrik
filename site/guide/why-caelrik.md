@@ -43,4 +43,11 @@ If your interface is already a JavaScript single-page app, a component library f
 
 ## The name
 
-Caelrik starts with *cael-*, from the Latin *caelum*: the sky, the heavens (the root of *celestial*). For us, *cael* is a group: a sky of components, each one a star, that together make one constellation over your application. The logo draws it: stars that form a C.
+> **cael** *(Caelrik's own word)*: a sky of components. Separate pieces, each one complete like a star, that together form one figure over your application.
+
+*Cael* comes from the Latin *caelum*: the sky, the heavens, the root of *celestial*. The meaning is ours: a constellation is a group of stars read as one shape, and Caelrik is a group of components used as one.
+
+- **Each component stands alone**: a grid, a chart or a form works on its own page, and loads only what it needs.
+- **Together they make one figure**: the same look, the same way of writing them in PHP, the same rules for accessibility and security.
+
+The logo draws it: stars that form a C.
