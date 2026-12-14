@@ -7,6 +7,8 @@
 [![CI](https://github.com/kivudesign/caelrik/actions/workflows/ci.yml/badge.svg)](https://github.com/kivudesign/caelrik/actions/workflows/ci.yml)
 [![Documentation](https://img.shields.io/badge/docs-kivudesign.github.io%2Fcaelrik-0a58ca)](https://kivudesign.github.io/caelrik/)
 
+*A constellation of PHP components.* **Cael**, from the Latin *caelum* (sky): components that each stand alone, like stars, and together form one figure. [Why Caelrik](https://kivudesign.github.io/caelrik/guide/why-caelrik) says who it is for and why its components are written in PHP.
+
 An open-source, Bootstrap-based UI component suite for PHP, inspired by Telerik UI. It works with plain PHP and has optional adapters for **Laravel 11+** and **Symfony 7**.
 
 Components are written in PHP and render accessible, escaped HTML. A small JS bundle then enhances them with proven open-source libraries: DataTables, Apache ECharts, Parsley.js, Inputmask, FullCalendar, Quill, FilePond, Notyf and elFinder. Each library (and its stylesheet) is loaded only on pages that use it.
