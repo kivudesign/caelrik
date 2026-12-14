@@ -20,6 +20,7 @@ const guide = [
     items: [
       { text: 'Getting started', link: '/guide/getting-started' },
       { text: 'How it works', link: '/guide/how-it-works' },
+      { text: 'Why Caelrik', link: '/guide/why-caelrik' },
     ],
   },
   {
