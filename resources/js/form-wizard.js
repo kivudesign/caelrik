@@ -1,13 +1,14 @@
 // A form's sections as the steps of a wizard (Form::wizard()). PHP renders the steps, the
 // step indicator and the buttons, with the current step shown; this moves between them.
-// Next checks the current step's fields; a failed submit shows the first step with an error.
+// Next checks the current step's fields; a failed submit shows the first step with an error
+// (form.js, which shows the step of the first invalid field).
 //
 // onInvalid(fields) shows the errors of a step (the error summary, or focus on the first
 // field); onValid() clears them.
 
 const NOT_TEXT = ['submit', 'button', 'reset', 'checkbox', 'radio', 'file', 'range', 'color'];
 
-export function initWizard(form, parsley, { onInvalid, onValid, summary }) {
+export function initWizard(form, validation, { onInvalid, onValid }) {
   const steps = [...form.querySelectorAll('[data-caelrik-step]')];
   if (steps.length === 0) {
     return null;
@@ -50,9 +51,7 @@ export function initWizard(form, parsley, { onInvalid, onValid, summary }) {
   const stepOf = (element) => steps.findIndex((step) => step.contains(element));
 
   const goNext = () => {
-    const invalid = parsley.fields
-      .filter((field) => steps[current].contains(field.$element[0]))
-      .filter((field) => field.validate() !== true);
+    const invalid = validation.check(validation.fieldsIn(steps[current]));
     if (invalid.length > 0) {
       onInvalid(invalid);
       return;
@@ -73,21 +72,6 @@ export function initWizard(form, parsley, { onInvalid, onValid, summary }) {
     }
     event.preventDefault();
     goNext();
-  });
-
-  // A failed submit: show the first step with an error. The error summary, if any, takes
-  // focus; otherwise the first invalid field does (Parsley could not: it was hidden).
-  parsley.on('form:error', () => {
-    const invalid = parsley.fields.find((field) => field.validationResult !== true);
-    const index = invalid ? stepOf(invalid.$element[0]) : -1;
-    if (index >= 0) {
-      if (index !== current) {
-        show(index, { focus: false });
-      }
-      if (!summary) {
-        invalid.$element[0].focus();
-      }
-    }
   });
 
   return {

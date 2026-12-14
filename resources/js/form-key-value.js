@@ -24,23 +24,23 @@ function rowValue(input) {
   return input.closest('.caelrik-key-value-row').querySelector('.caelrik-key-value-value').value;
 }
 
-// Parsley validators for the key inputs (data-parsley-keyneeded, data-parsley-keyunique).
-export const keyValidators = {
-  keyneeded: (value, input) => keyProblem(value, rowValue(input), []) !== 'missing',
-  keyunique: (value, input) => keyProblem(value, rowValue(input), earlierKeys(input)) !== 'duplicate',
-};
+// What is wrong with a key input, in its list: 'missing', 'duplicate' or null.
+export function keyInputProblem(input) {
+  return keyProblem(input.value, rowValue(input), earlierKeys(input));
+}
 
-// parsley: the form's Parsley instance, to check new inputs and re-check keys.
-export function initKeyValues(container, parsley) {
+// The key inputs' rules (data-caelrik-key-needed, data-caelrik-key-unique) are checked by
+// validation.js; this re-checks the other keys when one changes.
+export function initKeyValues(container) {
   for (const root of container.querySelectorAll('[data-caelrik-key-value]')) {
     if (!root.caelrikKeyValue) {
       root.caelrikKeyValue = true;
-      initKeyValue(root, parsley);
+      initKeyValue(root);
     }
   }
 }
 
-function initKeyValue(root, parsley) {
+function initKeyValue(root) {
   const config = JSON.parse(root.getAttribute('data-caelrik-key-value'));
   const list = root.querySelector('.caelrik-key-value-rows');
   const template = root.querySelector('template');
@@ -56,10 +56,10 @@ function initKeyValue(root, parsley) {
   // Re-checks the keys already shown as checked: fixing a duplicate in one row fixes the
   // other, and a value removed no longer needs its key.
   const recheck = () => {
-    for (const field of parsley.fields) {
-      const input = field.$element[0];
-      if (root.contains(input) && (input.classList.contains('is-invalid') || input.classList.contains('is-valid'))) {
-        field.validate();
+    const validation = root.closest('form')?.caelrikValidation;
+    for (const input of root.querySelectorAll('.caelrik-key-value-key')) {
+      if (input.classList.contains('is-invalid') || input.classList.contains('is-valid')) {
+        validation?.validateField(input);
       }
     }
   };
@@ -86,7 +86,6 @@ function initKeyValue(root, parsley) {
     }
     // A list error from the server ("headers.1.key") is stale once the rows change.
     root.querySelector(':scope > .caelrik-server-error')?.remove();
-    parsley.refresh();
   };
 
   add.addEventListener('click', () => {

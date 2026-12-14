@@ -29,14 +29,14 @@ describe('editor config', () => {
 
 describe('editor integration (Quill)', () => {
   let form;
-  let parsley;
+  let validation;
 
   beforeEach(async () => {
     form = loadFixture('form-rich');
-    parsley = await initForm(form, readOptions(form));
+    validation = await initForm(form, readOptions(form));
   });
 
-  afterEach(() => parsley.destroy());
+  afterEach(() => validation.destroy());
 
   const textarea = () => form.querySelector('textarea[name="body"]');
   const editable = () => form.querySelector('.caelrik-editor .ql-editor');
@@ -84,7 +84,7 @@ describe('editor integration (Quill)', () => {
     quill.setText('', 'user');
 
     expect(textarea().value).toBe('');
-    parsley.validate();
+    validation.validate();
     await Promise.resolve(); // let the MutationObserver mirror the class
 
     expect(textarea().classList.contains('is-invalid')).toBe(true);

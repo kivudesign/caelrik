@@ -1,88 +1,49 @@
-import $ from 'jquery';
-import 'parsleyjs';
 import Inputmask from 'inputmask';
-import { boundValidators, buildParsleyConfig, compareValues, fieldInputs, renderErrorSummary } from './form-config.js';
+import { compareValues, renderErrorSummary } from './form-config.js';
+import { createValidation } from './validation.js';
 import { csrfTokenFor } from './upload-config.js';
 import { initRepeaters } from './form-repeater.js';
 import { initWizard } from './form-wizard.js';
 import { initOtps } from './form-otp.js';
-import { initKeyValues, keyValidators } from './form-key-value.js';
-import { initSignatures, signatureGiven } from './form-signature.js';
+import { initKeyValues } from './form-key-value.js';
+import { initSignatures } from './form-signature.js';
 
-// min, max and range that also understand times and date-times, and "after" for the end of
-// a date range (Field::dateRange()). Parsley keeps its messages for min, max and range.
-const { Parsley } = window;
-Parsley.updateValidator('min', { requirementType: 'string', validateString: boundValidators.min, priority: 30 });
-Parsley.updateValidator('max', { requirementType: 'string', validateString: boundValidators.max, priority: 30 });
-Parsley.updateValidator('range', {
-  requirementType: ['string', 'string'],
-  validateString: (value, min, max) => boundValidators.range(value, [min, max]),
-  priority: 30,
-});
-Parsley.addValidator('after', {
-  requirementType: 'string',
-  validateString: (value, selector) => boundValidators.after(value, document.querySelector(selector)?.value ?? ''),
-  messages: { en: 'This must be on or after the start.' },
-  // Above min (30): the end's min follows the start, and Parsley shows only the failed
-  // checks of the highest priority, so one message, not two.
-  priority: 31,
-});
-
-// Key-value lists (Field::keyValue()): a value needs a key, and a key is used once. The
-// messages come from the inputs (data-parsley-keyneeded-message).
-for (const [name, validate] of Object.entries(keyValidators)) {
-  Parsley.addValidator(name, {
-    requirementType: 'string',
-    validateString: (value, requirement, field) => validate(value, field.$element[0]),
-  });
-}
-
-// A required signature (Field::signature()): a drawing or a typed name. The message comes
-// from the input (data-parsley-error-message).
-Parsley.addValidator('signature', {
-  requirementType: 'string',
-  validateString: (value, requirement, field) => signatureGiven(field.$element[0]),
-  messages: { en: 'Draw or type your signature.' },
-});
-
+// Returns the form's validation (validation.js): validate(), check(), reset(), destroy().
 export async function initForm(element, options) {
-  // Before Parsley reads the fields: a signature's input changes its constraints.
+  // Before the fields are read: a signature's input changes its rules.
   initSignatures(element);
-  const parsley = $(element).parsley(buildParsleyConfig(options));
+  const summary = options.errorSummary ? element.querySelector('.caelrik-error-summary') : null;
+  // With an error summary, the summary is announced and focused instead: no live region
+  // per field (several would be announced at once).
+  const validation = createValidation(element, { labels: options.labels, liveRegions: !summary });
+  const showErrors = summary ? initErrorSummary(summary) : null;
 
-  // Server-side errors are rendered by PHP; drop them once the field is re-validated.
-  parsley.on('field:validated', (field) => {
-    const inputs = fieldInputs(field).toArray();
-    inputs[0].closest('.mb-3')?.querySelector('.caelrik-server-error')?.remove();
-    // A collapsed section opens on an error, before Parsley focuses the first invalid field.
-    if (!field.isValid()) {
-      reveal(inputs[0]);
+  // A failed check of the whole form (a submit): open the sections of the invalid fields,
+  // show the first one's wizard step, then the summary takes focus, or the first field.
+  element.addEventListener('caelrik:invalid', ({ detail }) => {
+    for (const field of detail.fields) {
+      reveal(field.element, { step: false });
     }
-    // A searchable select's search box is what assistive technology reads.
-    for (const input of inputs.flatMap((input) => [input, input.tomselect?.control_input].filter(Boolean))) {
-      if (field.isValid()) {
-        input.removeAttribute('aria-invalid');
-      } else {
-        input.setAttribute('aria-invalid', 'true');
-      }
+    if (showErrors) {
+      element.caelrikWizard?.showStepOf(detail.fields[0].element);
+      showErrors(detail.fields);
+    } else {
+      focusField(detail.fields[0].element);
     }
   });
-
-  const summary = options.errorSummary ? element.querySelector('.caelrik-error-summary') : null;
-  const showErrors = summary ? initErrorSummary(element, summary, parsley) : null;
+  element.addEventListener('caelrik:valid', () => showErrors?.([]));
 
   // A wizard checks each step's fields before the next one.
-  element.caelrikWizard = initWizard(element, parsley, {
-    summary,
-    onInvalid: (fields) => (showErrors ? showErrors(fields) : focusField(fields[0].$element[0])),
+  element.caelrikWizard = initWizard(element, validation, {
+    onInvalid: (fields) => (showErrors ? showErrors(fields) : focusField(fields[0].element)),
     onValid: () => showErrors?.([]),
   });
 
   // Rows added to a repeater get the same set-up as the form's own fields.
-  initRepeaters(element, parsley, (row) => enhanceFields(element, row, parsley));
+  initRepeaters(element, (row) => enhanceFields(element, row));
 
   // Quill and FilePond are large: load them only for forms that use them.
-  const enhancements = [enhanceFields(element, element, parsley)];
+  const enhancements = [enhanceFields(element, element)];
   if (element.querySelector('textarea[data-caelrik-editor]')) {
     enhancements.push(import('./editor.js').then(({ initEditors }) => initEditors(element)));
   }
@@ -92,16 +53,16 @@ export async function initForm(element, options) {
   }
   await Promise.all(enhancements);
 
-  return parsley;
+  return validation;
 }
 
 // Sets up the fields in a container (the form, or a repeater's new row): input masks, date
 // ranges, range values, one-time codes, key-value lists, and searchable selects (loaded on
 // demand).
-function enhanceFields(form, container, parsley) {
+function enhanceFields(form, container) {
   initOtps(container);
   initSignatures(container);
-  initKeyValues(container, parsley);
+  initKeyValues(container);
 
   for (const input of container.querySelectorAll('[data-caelrik-mask]')) {
     Inputmask(input.getAttribute('data-caelrik-mask')).mask(input);
@@ -109,8 +70,8 @@ function enhanceFields(form, container, parsley) {
 
   // Date ranges: the end picker starts at the start (also for old input and after a reset),
   // and an end already checked is checked again when the start changes.
-  for (const end of container.querySelectorAll('input[data-parsley-after]')) {
-    const start = form.querySelector(end.getAttribute('data-parsley-after'));
+  for (const end of container.querySelectorAll('input[data-caelrik-after]')) {
+    const start = form.querySelector(end.getAttribute('data-caelrik-after'));
     if (start) {
       const ownMin = end.getAttribute('min');
       const followStart = () => {
@@ -124,7 +85,7 @@ function enhanceFields(form, container, parsley) {
       start.addEventListener('change', () => {
         followStart();
         if (end.classList.contains('is-invalid') || end.classList.contains('is-valid')) {
-          $(end).parsley().validate();
+          form.caelrikValidation?.validateField(end);
         }
       });
       // A reset changes the value without a change event, after the reset event.
@@ -165,22 +126,20 @@ function enhanceFields(form, container, parsley) {
   return Promise.all(loads);
 }
 
-// The error summary: filled and focused after a failed submit, focused on load when the
+// The error summary: filled and focused after a failed check, focused on load when the
 // server rendered errors, and its links move focus to the field (or its editor).
-// Returns showErrors(fields): fills the summary with these Parsley fields' errors and focuses
-// it, or hides it when there are none.
-function initErrorSummary(element, summary, parsley) {
+// Returns showErrors(fields): fills the summary with these fields' messages and focuses it,
+// or hides it when there are none.
+function initErrorSummary(summary) {
   const showErrors = (fields) => {
     const errors = fields
-      .map((field) => ({ id: field.$element[0].id, message: field.getErrorsMessages()[0] ?? '' }))
+      .map((field) => ({ id: field.element.id, message: field.message ?? '' }))
       .filter(({ id, message }) => id && message);
     renderErrorSummary(summary, errors);
     if (errors.length > 0) {
       summary.focus();
     }
   };
-  parsley.on('form:error', () => showErrors(parsley.fields.filter((field) => field.validationResult !== true)));
-  parsley.on('form:success', () => renderErrorSummary(summary, []));
 
   summary.addEventListener('click', (event) => {
     const link = event.target.closest('a[href^="#"]');
@@ -205,9 +164,12 @@ function focusField(field) {
   (field.caelrikEditor?.root ?? field).focus();
 }
 
-// Shows an element: its wizard step, and the collapsed sections (<details>) around it.
-function reveal(element) {
-  element.closest('form')?.caelrikWizard?.showStepOf(element);
+// Shows an element: its wizard step (unless step is false), and the collapsed sections
+// (<details>) around it.
+function reveal(element, { step = true } = {}) {
+  if (step) {
+    element.closest('form')?.caelrikWizard?.showStepOf(element);
+  }
   for (let details = element.closest('details'); details; details = details.parentElement.closest('details')) {
     details.open = true;
   }

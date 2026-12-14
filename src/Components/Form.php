@@ -13,16 +13,44 @@ use Caelrik\Ui\Components\Form\Wizard;
 use Caelrik\Ui\Support\Arr;
 use Caelrik\Ui\Support\Html;
 use InvalidArgumentException;
+use LogicException;
 
 /**
- * Bootstrap form with client-side validation (Parsley.js) and input masks (Inputmask).
+ * Bootstrap form whose fields are checked in the browser before it is sent, with input masks
+ * (Inputmask).
  *
- * Client-side validation is a convenience only: always validate again on the server
- * and pass the messages back with errors().
+ * The browser's checks are a convenience only: anyone can change the page or send the
+ * request without it. Always validate again on the server and pass the messages back with
+ * errors().
  */
 final class Form extends Component
 {
+    /**
+     * The messages of the browser's checks, in English; labels() translates them. %s is the
+     * rule's value: a length, a bound, a number of choices.
+     */
+    public const LABELS = [
+        'required' => 'This field is required.',
+        'email' => 'Enter an e-mail address, such as name@example.com.',
+        'url' => 'Enter a web address, such as https://example.com.',
+        'number' => 'Enter a number.',
+        'invalid' => 'Enter a complete, valid value.',
+        'minLength' => 'Enter at least %s characters.',
+        'maxLength' => 'Enter at most %s characters.',
+        'min' => 'Enter %s or more.',
+        'max' => 'Enter %s or less.',
+        'step' => 'Enter a value in steps of %s.',
+        'pattern' => 'Enter a value in the format asked for.',
+        'equalTo' => 'This does not match.',
+        'minChoices' => 'Choose at least %s.',
+        'maxChoices' => 'Choose at most %s.',
+        'after' => 'This must be on or after the start.',
+    ];
+
     private const METHODS = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'];
+
+    /** @var array<string, string> */
+    private array $labels = [];
 
     private string $action = '';
 
@@ -190,6 +218,41 @@ final class Form extends Component
     }
 
     /**
+     * Translates the messages of the browser's checks, e.g. ['required' => 'Ce champ est
+     * obligatoire.']. A field's message() replaces all of its own.
+     *
+     * @param array<string, string> $labels Keys from self::LABELS.
+     * @throws InvalidArgumentException When a key is not one of self::LABELS.
+     */
+    public function labels(array $labels): self
+    {
+        foreach ($labels as $key => $text) {
+            if (!array_key_exists($key, self::LABELS)) {
+                throw new InvalidArgumentException(sprintf(
+                    'Unknown form label "%s". Available: %s.',
+                    $key,
+                    implode(', ', array_keys(self::LABELS)),
+                ));
+            }
+            $this->labels[$key] = $text;
+        }
+
+        return $this;
+    }
+
+    /**
+     * A form has no library options: its checks are Caelrik's own. Translate their messages
+     * with labels().
+     *
+     * @param array<string, mixed> $options
+     * @throws LogicException Always.
+     */
+    public function options(array $options): static
+    {
+        throw new LogicException('Form has no library options: translate its messages with labels().');
+    }
+
+    /**
      * Server-side validation errors, field name => message or list of messages.
      *
      * @param array<string, string|list<string>> $errors
@@ -219,7 +282,8 @@ final class Form extends Component
             // Name of the hidden CSRF input, which async uploads send as a header.
             'csrf' => $this->csrfToken === null || $this->method === 'GET' ? null : ['field' => $this->csrfField],
             'errorSummary' => $this->errorSummaryTitle === null ? null : true,
-            'options' => $this->options,
+            // Only the translated messages: the script has the English ones.
+            'labels' => $this->labels,
         ], static fn (mixed $value): bool => $value !== null && $value !== []);
     }
 

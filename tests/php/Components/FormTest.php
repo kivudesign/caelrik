@@ -44,7 +44,7 @@ final class FormTest extends TestCase
         self::assertStringContainsString('maxlength="120" id="signup-email" name="email" required aria-describedby="signup-email-help" type="email"', $html);
         self::assertStringContainsString('<div id="signup-email-help" class="form-text">We never share it.</div>', $html);
         self::assertStringContainsString('minlength="8"', $html);
-        self::assertStringContainsString('data-parsley-equalto="#signup-password"', $html);
+        self::assertStringContainsString('data-caelrik-equal-to="#signup-password"', $html);
         self::assertStringContainsString('data-caelrik-mask="(999) 999-9999"', $html);
     }
 
@@ -90,13 +90,13 @@ final class FormTest extends TestCase
         self::assertStringContainsString('</fieldset><div id="f-plan-help" class="form-text">Billed monthly.</div>', $html);
     }
 
-    public function testCheckboxGroupSubmitsAnArrayAndRequiresOneBoxThroughParsley(): void
+    public function testCheckboxGroupSubmitsAnArrayAndRequiresOneBoxInTheBrowser(): void
     {
         $html = Form::make('f')->submit(null)->add(
             Field::checkboxes('topics', ['news' => 'News', 'security' => 'Security', 3 => 'Other'])->required()->inline(),
         )->values(['topics' => ['security', 3]])->render();
 
-        self::assertStringContainsString('<div class="form-check form-check-inline"><input type="checkbox" id="f-topics" name="topics[]" value="news" data-parsley-required="true" class="form-check-input">', $html);
+        self::assertStringContainsString('<div class="form-check form-check-inline"><input type="checkbox" id="f-topics" name="topics[]" value="news" data-caelrik-required="true" class="form-check-input">', $html);
         self::assertStringContainsString('id="f-topics-1" name="topics[]" value="security" checked class="form-check-input"', $html);
         self::assertStringContainsString('id="f-topics-2" name="topics[]" value="3" checked class="form-check-input"', $html);
         // Native "required" on every box would require every box.
@@ -226,7 +226,7 @@ final class FormTest extends TestCase
 
         self::assertStringContainsString('<fieldset id="f-stay-group" aria-describedby="f-stay-help"><legend class="form-label fs-6">Stay <span class="caelrik-required" aria-hidden="true">*</span></legend><div class="row g-2">', $html);
         self::assertStringContainsString('<div class="col-sm-6"><label for="f-stay" class="form-label">Arrival</label><input min="2026-01-01" type="date" id="f-stay" name="stay[start]" value="2026-03-01" required class="form-control"></div>', $html);
-        self::assertStringContainsString('<label for="f-stay-end" class="form-label">Departure</label><input min="2026-01-01" type="date" id="f-stay-end" name="stay[end]" value="2026-03-04" required data-parsley-after="#f-stay" class="form-control">', $html);
+        self::assertStringContainsString('<label for="f-stay-end" class="form-label">Departure</label><input min="2026-01-01" type="date" id="f-stay-end" name="stay[end]" value="2026-03-04" required data-caelrik-after="#f-stay" class="form-control">', $html);
     }
 
     public function testDateRangeShowsAnErrorReportedOnEitherInput(): void
@@ -314,7 +314,7 @@ final class FormTest extends TestCase
 
         self::assertStringContainsString('name="photos[]"', $html);
         self::assertStringContainsString(' multiple ', $html);
-        self::assertStringContainsString('data-parsley-excluded="true"', $html);
+        self::assertStringContainsString('data-caelrik-excluded="true"', $html);
         self::assertStringNotContainsString(' required ', $html, 'FilePond enforces required itself.');
         self::assertStringContainsString(
             'data-caelrik-upload="{&quot;url&quot;:&quot;/uploads&quot;,&quot;required&quot;:true,&quot;maxFiles&quot;:3,&quot;maxSize&quot;:5242880,'
@@ -408,5 +408,41 @@ final class FormTest extends TestCase
         $this->expectException(InvalidArgumentException::class);
 
         Field::text('"><script>');
+    }
+
+    public function testLabelsTranslateTheBrowserMessagesAndOnlyTheTranslatedOnesAreSent(): void
+    {
+        self::assertSame([], Form::make('f')->toArray()['labels'] ?? []);
+
+        $form = Form::make('f')->labels(['required' => 'Ce champ est obligatoire.', 'minLength' => 'Au moins %s caractères.']);
+        self::assertSame(
+            ['required' => 'Ce champ est obligatoire.', 'minLength' => 'Au moins %s caractères.'],
+            $form->toArray()['labels'],
+        );
+        self::assertSame('This field is required.', Form::LABELS['required']);
+
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('Unknown form label "requird"');
+        Form::make('f')->labels(['requird' => 'Obligatoire.']);
+    }
+
+    public function testFormHasNoLibraryOptions(): void
+    {
+        $this->expectException(LogicException::class);
+        $this->expectExceptionMessage('labels()');
+
+        Form::make('f')->options(['focus' => 'none']);
+    }
+
+    public function testRulesHtmlHasNotAreDataCaelrikAttributes(): void
+    {
+        $html = Form::make('f')->add(
+            Field::checkboxes('topics', ['a' => 'A', 'b' => 'B'])->required()->message('Choose a topic.'),
+            Field::dateRange('stay'),
+        )->render();
+
+        self::assertStringContainsString('data-caelrik-required="true" data-caelrik-message="Choose a topic."', $html);
+        self::assertStringContainsString('data-caelrik-after="#f-stay"', $html);
+        self::assertStringNotContainsString('parsley', $html);
     }
 }

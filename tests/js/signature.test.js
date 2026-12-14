@@ -19,7 +19,7 @@ describe('signature fields (Field::signature())', () => {
   const { getContext, toDataURL } = HTMLCanvasElement.prototype;
   let calls;
   let form;
-  let parsley;
+  let validation;
 
   beforeEach(async () => {
     calls = [];
@@ -29,11 +29,11 @@ describe('signature fields (Field::signature())', () => {
       left: 0, top: 0, width: 300, height: 100, right: 300, bottom: 100,
     });
     form = loadFixture('form-signature');
-    parsley = await initForm(form, readOptions(form));
+    validation = await initForm(form, readOptions(form));
   });
 
   afterEach(() => {
-    parsley.destroy();
+    validation.destroy();
     HTMLCanvasElement.prototype.getContext = getContext;
     HTMLCanvasElement.prototype.toDataURL = toDataURL;
     delete HTMLCanvasElement.prototype.getBoundingClientRect;
@@ -66,7 +66,7 @@ describe('signature fields (Field::signature())', () => {
 
   test('a required signature: a drawing or a name, with its message', () => {
     const { canvas, typed, value } = parts('signature');
-    expect(parsley.validate()).toBe(false);
+    expect(validation.validate()).toBe(false);
     expect(typed.classList.contains('is-invalid')).toBe(true);
     expect(typed.closest('.mb-3').querySelector('.invalid-feedback').textContent).toBe('Draw or type your signature.');
 
@@ -94,7 +94,7 @@ describe('signature fields (Field::signature())', () => {
     expect(calls.find(([name]) => name === 'fillText')).toEqual(['fillText', 'Ada Lovelace', expect.any(Number), expect.any(Number)]);
     expect(calls.some(([name]) => name === 'arc')).toBe(false);
     expect(value.value).toBe('data:image/png;base64,c2lnbmVk');
-    expect(parsley.validate()).toBe(true);
+    expect(validation.validate()).toBe(true);
 
     // Drawing replaces the typed name.
     pointer(canvas, 'pointerdown', 30, 50);
@@ -131,12 +131,12 @@ describe('signature fields (Field::signature())', () => {
 describe('without a canvas', () => {
   test('the name input stays the field, required', async () => {
     const form = loadFixture('form-signature');
-    const parsley = await initForm(form, readOptions(form));
+    const validation = await initForm(form, readOptions(form));
     const typed = form.querySelector('#contract-signature');
     expect(typed.name).toBe('signature');
     expect(typed.required).toBe(true);
     expect(form.querySelector('#contract-signature-group .caelrik-signature-pad').hidden).toBe(true);
-    parsley.destroy();
+    validation.destroy();
   });
 });
 

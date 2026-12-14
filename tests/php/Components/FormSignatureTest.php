@@ -31,7 +31,7 @@ final class FormSignatureTest extends TestCase
             . '<button type="button" class="btn btn-sm caelrik-action-button btn-outline-secondary caelrik-signature-clear">Clear the signature</button></div>'
             . '<label for="f-signature" class="form-label">Type your name</label>'
             . '<input type="text" id="f-signature" name="signature" required autocomplete="name" spellcheck="false" '
-            . 'aria-describedby="f-signature-help" data-parsley-error-message="Draw or type your signature." '
+            . 'aria-describedby="f-signature-help" data-caelrik-message="Draw or type your signature." '
             . 'class="form-control caelrik-signature-typed">'
             . '<input type="hidden" id="f-signature-image" class="caelrik-signature-value"></fieldset>'
             . '<div id="f-signature-help" class="form-text">It is stored with the contract.</div></div>',
@@ -52,7 +52,7 @@ final class FormSignatureTest extends TestCase
             $drawn,
         );
         self::assertStringContainsString(
-            'aria-describedby="f-signature-error" aria-invalid="true" data-parsley-error-message="Draw or type your signature." '
+            'aria-describedby="f-signature-error" aria-invalid="true" data-caelrik-message="Draw or type your signature." '
             . 'class="form-control caelrik-signature-typed is-invalid">',
             $drawn,
         );
@@ -86,7 +86,7 @@ final class FormSignatureTest extends TestCase
                 'caelrik-signature-clear">Effacer la signature</button>',
                 'aria-label="Zone de signature, vide"',
                 '&quot;signed&quot;:&quot;Zone de signature, signée&quot;',
-                'data-parsley-error-message="Signez ou tapez votre nom."',
+                'data-caelrik-message="Signez ou tapez votre nom."',
             ] as $text
         ) {
             self::assertStringContainsString($text, $html);

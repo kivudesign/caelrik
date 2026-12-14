@@ -17,7 +17,7 @@ function nameQuillControls(container, toolbar, labels) {
 }
 
 // The PHP <textarea> stays in the form as the submitted value (and as the no-JS
-// fallback). Quill is created next to it, and Parsley keeps validating the textarea.
+// fallback). Quill is created next to it, and the form keeps checking the textarea.
 export function initEditor(textarea) {
   const options = JSON.parse(textarea.getAttribute('data-caelrik-editor') || '{}');
   const container = document.createElement('div');
@@ -54,7 +54,7 @@ export function initEditor(textarea) {
     textarea.dispatchEvent(new Event('input', { bubbles: true }));
   });
 
-  // Mirror the validation state Parsley (or the server) puts on the textarea.
+  // Mirror the validation state the form's checks (or the server) put on the textarea.
   const mirror = () => {
     const invalid = textarea.classList.contains('is-invalid');
     container.classList.toggle('is-invalid', invalid);

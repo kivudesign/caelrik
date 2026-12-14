@@ -11,13 +11,13 @@ function firstField(row) {
   return field?.tomselect?.control_input ?? field;
 }
 
-export function initRepeaters(form, parsley, enhance) {
+export function initRepeaters(form, enhance) {
   for (const root of form.querySelectorAll('[data-caelrik-repeater]')) {
-    initRepeater(root, parsley, enhance);
+    initRepeater(root, enhance);
   }
 }
 
-function initRepeater(root, parsley, enhance) {
+function initRepeater(root, enhance) {
   const config = JSON.parse(root.getAttribute('data-caelrik-repeater'));
   const list = root.querySelector('.caelrik-repeater-items');
   const template = root.querySelector('template');
@@ -46,7 +46,6 @@ function initRepeater(root, parsley, enhance) {
     add.disabled = config.max !== null && all.length >= config.max;
     // A repeater error ("at least one line") is stale once the rows change.
     root.querySelector(':scope > .caelrik-server-error')?.remove();
-    parsley.refresh();
   };
 
   add.addEventListener('click', async () => {

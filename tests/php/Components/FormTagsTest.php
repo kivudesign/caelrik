@@ -60,7 +60,7 @@ final class FormTagsTest extends TestCase
 
         self::assertStringContainsString(
             'name="skills[]" required multiple data-caelrik-select="{&quot;tags&quot;:true,&quot;max&quot;:5,&quot;add&quot;:&quot;Ajouter « %s »&quot;}"'
-            . ' data-parsley-mincheck="2" data-parsley-maxcheck="5"',
+            . ' data-caelrik-min-choices="2" data-caelrik-max-choices="5"',
             $html,
         );
         self::assertStringContainsString('Skills <span class="caelrik-required"', $html);

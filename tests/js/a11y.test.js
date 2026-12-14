@@ -315,14 +315,14 @@ describe('accessibility (axe-core, WCAG 2.1 AA)', () => {
     const form = loadFixture('form-rich');
     expect(await violations()).toEqual([]);
 
-    const parsley = await initForm(form, readOptions(form));
+    const validation = await initForm(form, readOptions(form));
     expect(await violations()).toEqual([]);
 
     form.querySelector('textarea[name="body"]').caelrikEditor.setText('', 'user');
-    parsley.validate();
+    validation.validate();
     form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
     expect(await violations()).toEqual([]);
-    parsley.destroy();
+    validation.destroy();
   }, 30000);
 
   test('file manager markup from PHP (elFinder itself is checked in tests/browser)', async () => {
@@ -347,98 +347,98 @@ describe('accessibility (axe-core, WCAG 2.1 AA)', () => {
     const form = loadFixture('form');
     expect(await violations()).toEqual([]);
 
-    const parsley = await initForm(form, readOptions(form));
-    parsley.validate();
+    const validation = await initForm(form, readOptions(form));
+    validation.validate();
     expect(await violations()).toEqual([]);
-    parsley.destroy();
+    validation.destroy();
   });
 
   test('date, time and date range fields, before and after failed validation', async () => {
     const form = loadFixture('form-dates');
     expect(await violations()).toEqual([]);
 
-    const parsley = await initForm(form, readOptions(form));
-    parsley.validate();
+    const validation = await initForm(form, readOptions(form));
+    validation.validate();
     expect(await violations()).toEqual([]);
-    parsley.destroy();
+    validation.destroy();
   });
 
   test('sections, fieldsets and columns, before and after failed validation', async () => {
     const form = loadFixture('form-layout');
     expect(await violations()).toEqual([]);
 
-    const parsley = await initForm(form, readOptions(form));
-    parsley.validate();
+    const validation = await initForm(form, readOptions(form));
+    validation.validate();
     expect(await violations()).toEqual([]);
-    parsley.destroy();
+    validation.destroy();
   });
 
   test('a wizard, on each step and after failed validation', async () => {
     const form = loadFixture('form-wizard');
     expect(await violations()).toEqual([]);
 
-    const parsley = await initForm(form, readOptions(form));
+    const validation = await initForm(form, readOptions(form));
     form.querySelector('[data-caelrik-wizard="next"]').click();
     expect(await violations()).toEqual([]);
     form.querySelector('[name="name"]').value = 'Ada';
     form.querySelector('[name="email"]').value = 'ada@example.com';
     form.querySelector('[data-caelrik-wizard="next"]').click();
     expect(await violations()).toEqual([]);
-    parsley.destroy();
+    validation.destroy();
   });
 
   test('a repeater, after adding rows and a failed validation', async () => {
     const form = loadFixture('form-repeater');
     expect(await violations()).toEqual([]);
 
-    const parsley = await initForm(form, readOptions(form));
+    const validation = await initForm(form, readOptions(form));
     form.querySelector('[data-caelrik-repeater-add]').click();
     await new Promise((resolve) => setTimeout(resolve));
-    parsley.validate();
+    validation.validate();
     expect(await violations()).toEqual([]);
-    parsley.destroy();
+    validation.destroy();
   });
 
   test('searchable selects, before and after Tom Select and a failed validation', async () => {
     const form = loadFixture('form-select');
     expect(await violations()).toEqual([]);
 
-    const parsley = await initForm(form, readOptions(form));
+    const validation = await initForm(form, readOptions(form));
     expect(await violations()).toEqual([]);
-    parsley.validate();
+    validation.validate();
     expect(await violations()).toEqual([]);
-    parsley.destroy();
+    validation.destroy();
   });
 
   test('one-time codes, before and after the boxes and a failed validation', async () => {
     const form = loadFixture('form-otp');
     expect(await violations()).toEqual([]);
 
-    const parsley = await initForm(form, readOptions(form));
+    const validation = await initForm(form, readOptions(form));
     expect(await violations()).toEqual([]);
-    parsley.validate();
+    validation.validate();
     expect(await violations()).toEqual([]);
-    parsley.destroy();
+    validation.destroy();
   });
 
   test('key-value lists, before and after adding a row and a failed validation', async () => {
     const form = loadFixture('form-key-value');
     expect(await violations()).toEqual([]);
 
-    const parsley = await initForm(form, readOptions(form));
+    const validation = await initForm(form, readOptions(form));
     form.querySelector('[data-caelrik-key-value-add]').click();
-    parsley.validate();
+    validation.validate();
     expect(await violations()).toEqual([]);
-    parsley.destroy();
+    validation.destroy();
   });
 
   test('radio, checkbox group, switch, range and color markup, before and after failed validation', async () => {
     const form = loadFixture('form-choices');
     expect(await violations()).toEqual([]);
 
-    const parsley = await initForm(form, readOptions(form));
-    parsley.validate();
+    const validation = await initForm(form, readOptions(form));
+    validation.validate();
     expect(await violations()).toEqual([]);
-    parsley.destroy();
+    validation.destroy();
   });
 });
