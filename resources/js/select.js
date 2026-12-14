@@ -7,7 +7,7 @@ import { buildSelectConfig } from './select-config.js';
 TomSelect.define('remove_button', removeButton);
 
 // Searchable selects (Field::searchable(), Field::remote()). The original <select> stays
-// in the form, hidden: it submits the value, and Parsley validates it.
+// in the form, hidden: it submits the value, and the form checks it.
 export function initSelects(form) {
   return [...form.querySelectorAll('select[data-caelrik-select]')].map((select) => {
     const options = JSON.parse(select.getAttribute('data-caelrik-select') || '{}');
@@ -21,7 +21,7 @@ export function initSelects(form) {
     // The search box is the control now (the label points to it): the hidden select is
     // out of the tab order, and hidden from assistive technology too.
     select.setAttribute('aria-hidden', 'true');
-    // Error summary links and Parsley focus the hidden select: move to the search box.
+    // Error summary links and a failed submit focus the hidden select: move to the search box.
     select.addEventListener('focus', () => tomSelect.focus());
     // A tags field: Enter after typing a tag that cannot be added (already there, or the
     // field is full) must not submit the form.

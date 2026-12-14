@@ -42,15 +42,15 @@ describe('crop arithmetic', () => {
 describe('the editor', () => {
   let form;
   let input;
-  let parsley;
+  let validation;
 
   beforeEach(async () => {
     form = loadFixture('form-image');
-    parsley = await initForm(form, readOptions(form));
+    validation = await initForm(form, readOptions(form));
     input = form.querySelector('#profile-photo');
   });
 
-  afterEach(() => parsley.destroy());
+  afterEach(() => validation.destroy());
 
   test('is hidden until a picture is chosen, with named tools and numbers', () => {
     const editor = form.querySelector('.caelrik-image-editor');

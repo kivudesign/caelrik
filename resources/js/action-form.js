@@ -1,14 +1,12 @@
 // Actions that open a form in a modal (Action::form()). The action's button opens the modal,
 // with the form reset and filled with the row's values (data-values) and the title written
-// for the row. The form checks its fields (Parsley, as any Caelrik form), then Save sends
+// for the row. The form checks its fields (validation.js, as any Caelrik form), then Save sends
 // them to the action's URL: a form-encoded POST with `_method` and the action's CSRF token.
 // - A 2xx answer closes the modal; focus goes back to the button, the answer's `message` is
 //   shown, and `caelrik:action` fires on the action (a grid reloads its rows).
 // - Otherwise `errors` ({"field": ["..."]}) are shown on their fields, as PHP shows server
 //   errors, and anything else in an alert at the top of the form.
 // Elements are built with DOM methods and textContent only (CSP).
-import $ from 'jquery';
-import 'parsleyjs';
 import { bootstrapComponent } from './bootstrap-global.js';
 import { LABELS } from './action.js';
 
@@ -88,7 +86,7 @@ export function clearErrors(form) {
       control.removeAttribute('aria-describedby');
     }
   }
-  $(form).parsley?.().reset?.();
+  form.caelrikValidation?.reset();
 }
 
 // The answer's errors on their fields, the rest in an alert; focus goes to the first.
@@ -193,13 +191,13 @@ function connect(form, modalElement, modal) {
   }
   form.caelrikActionForm = true;
   // After the form's own checks passed: send it here, not as a page submit.
-  $(form).parsley().on('form:submit', () => {
+  form.addEventListener('caelrik:valid', (event) => {
     const context = contexts.get(form);
-    if (!context) {
-      return true;
+    if (!context || !event.detail.submit) {
+      return;
     }
+    event.preventDefault();
     send(form, modalElement, modal, context);
-    return false;
   });
   // Closed (saved or not): focus goes back to the action's button; once saved, its message
   // is shown and the action's event fires.

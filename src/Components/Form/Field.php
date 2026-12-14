@@ -16,8 +16,9 @@ use LogicException;
 /**
  * A Bootstrap form control with validation rules.
  *
- * Rules are emitted as native HTML5 attributes (required, minlength, pattern...), which
- * Parsley.js reads on the client and browsers understand without JavaScript.
+ * Rules are written as HTML attributes (required, minlength, pattern...) and, for those HTML
+ * has not, as data-caelrik-* attributes: the form checks them all in the browser.
+ * The server checks the values again.
  */
 final class Field
 {
@@ -1265,8 +1266,8 @@ final class Field
             'placeholder' => $floating ? ($this->placeholder ?? $this->label) : $this->placeholder,
             'aria-describedby' => Html::classes([$helpId, $errorId]),
             'aria-invalid' => $error === null ? null : 'true',
-            'data-parsley-equalto' => $this->equalTo === null ? null : '#' . self::fieldId($formId, $this->equalTo),
-            'data-parsley-error-message' => $this->message,
+            'data-caelrik-equal-to' => $this->equalTo === null ? null : '#' . self::fieldId($formId, $this->equalTo),
+            'data-caelrik-message' => $this->message,
             'data-caelrik-mask' => $this->mask,
         ]);
 
@@ -1290,8 +1291,8 @@ final class Field
                         'max' => $this->maxTags,
                         'add' => $this->addText,
                     ]) : null,
-                    'data-parsley-mincheck' => $this->minTags,
-                    'data-parsley-maxcheck' => $this->maxTags,
+                    'data-caelrik-min-choices' => $this->minTags,
+                    'data-caelrik-max-choices' => $this->maxTags,
                 ]) + ['class' => $this->controlClass('form-select', $error)],
                 $this->renderChoices($value),
             ),
@@ -1346,10 +1347,10 @@ final class Field
                 'value' => $value === null ? null : Arr::toText($value),
                 'class' => $this->controlClass('form-range', $error),
             ]),
-            // Parsley's pattern message ("This value seems to be invalid") does not say what
+            // The pattern message ("Enter a value in the format asked for") does not say what
             // is wrong. message() replaces this, e.g. to translate it.
             'otp' => Html::tag('input', array_merge($attributes, [
-                'data-parsley-error-message' => $this->message ?? sprintf(
+                'data-caelrik-message' => $this->message ?? sprintf(
                     $this->alphanumeric ? 'Enter the %d-character code.' : 'Enter the %d-digit code.',
                     $this->codeLength,
                 ),
@@ -1458,11 +1459,11 @@ final class Field
                 'value' => (string) $choice,
                 'checked' => in_array((string) $choice, $selected, true),
                 // Every radio of a required group is required (HTML). A checkbox group needs
-                // one checked box, which only Parsley checks: native "required" on each box
+                // one checked box, which only the form's script checks: native "required" on each box
                 // would mean every box.
                 'required' => $radio && $this->required,
-                'data-parsley-required' => !$radio && $this->required && $index === 0 ? 'true' : null,
-                'data-parsley-error-message' => $index === 0 ? $this->message : null,
+                'data-caelrik-required' => !$radio && $this->required && $index === 0 ? 'true' : null,
+                'data-caelrik-message' => $index === 0 ? $this->message : null,
                 'aria-invalid' => $error === null ? null : 'true',
                 'class' => $this->controlClass('form-check-input', $error),
             ]));
@@ -1524,7 +1525,7 @@ final class Field
                 'value' => $choice,
                 'checked' => $choice === $current,
                 'required' => $this->required,
-                'data-parsley-error-message' => $index === 0 ? $this->message : null,
+                'data-caelrik-message' => $index === 0 ? $this->message : null,
                 'aria-invalid' => $error === null ? null : 'true',
                 'class' => $this->controlClass('visually-hidden caelrik-rating-input', $error),
             ]));
@@ -1616,7 +1617,7 @@ final class Field
             'spellcheck' => 'false',
             'aria-describedby' => Html::classes([$helpId, $errorId]),
             'aria-invalid' => $error === null ? null : 'true',
-            'data-parsley-error-message' => $this->message ?? $labels['missing'],
+            'data-caelrik-message' => $this->message ?? $labels['missing'],
             'class' => $this->controlClass('form-control caelrik-signature-typed', $error),
         ]));
         $hidden = Html::tag('input', [
@@ -1754,14 +1755,13 @@ final class Field
             'autocomplete' => 'off',
             // A required list needs a key in its first row (form.js keeps it on the first row).
             'required' => $this->required && $position === 1,
-            'data-parsley-required-message' => $this->required ? $this->pairLabels['missing'] : null,
-            // form.js: a value needs a key, and a key is used once.
-            'data-parsley-validate-if-empty' => 'true',
-            'data-parsley-keyneeded' => 'true',
-            'data-parsley-keyneeded-message' => $this->pairLabels['missing'],
-            'data-parsley-keyunique' => 'true',
-            'data-parsley-keyunique-message' => $this->pairLabels['duplicate'],
-            'data-parsley-error-message' => $this->message,
+            'data-caelrik-required-message' => $this->required ? $this->pairLabels['missing'] : null,
+            // validation.js: a value needs a key, and a key is used once.
+            'data-caelrik-key-needed' => 'true',
+            'data-caelrik-key-needed-message' => $this->pairLabels['missing'],
+            'data-caelrik-key-unique' => 'true',
+            'data-caelrik-key-unique-message' => $this->pairLabels['duplicate'],
+            'data-caelrik-message' => $this->message,
             'class' => 'form-control caelrik-key-value-key',
         ]));
         $value = Html::tag('input', array_merge($this->attributes, [
@@ -1846,9 +1846,9 @@ final class Field
                 'value' => $partValue === null || $partValue === '' ? null : Arr::toText($partValue),
                 'required' => $this->required,
                 'aria-invalid' => $error === null ? null : 'true',
-                'data-parsley-error-message' => $this->message,
+                'data-caelrik-message' => $this->message,
                 // form.js: on or after the start, and the end picker starts there.
-                'data-parsley-after' => $part === 'end' ? '#' . $id : null,
+                'data-caelrik-after' => $part === 'end' ? '#' . $id : null,
                 'class' => $this->controlClass('form-control', $error),
             ]));
             $label = Html::tag(
@@ -1998,7 +1998,7 @@ final class Field
                 'labels' => $this->imageEditorLabels,
             ]),
             // FilePond replaces this input; it validates the files itself.
-            'data-parsley-excluded' => $upload === null ? null : 'true',
+            'data-caelrik-excluded' => $upload === null ? null : 'true',
         ]);
     }
 

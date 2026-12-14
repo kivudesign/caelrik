@@ -9,7 +9,6 @@ Caelrik UI is MIT licensed (see [LICENSE.md](LICENSE.md)). The built bundle in `
 | [Apache ECharts](https://echarts.apache.org) (`echarts`: its core, the chart types and components Caelrik uses, and its themes) | 6.x | Apache-2.0 | `chunks/chart-*.js`, `chunks/chart-extras-*.js`, one chunk per theme (`chunks/vintage-*.js`…) |
 | [ZRender](https://github.com/ecomfe/zrender) (ECharts dependency) | 6.x | BSD-3-Clause | `chunks/chart-*.js` |
 | [tslib](https://github.com/microsoft/tslib) (ECharts dependency) | 2.x | 0BSD | `chunks/chart-*.js` |
-| [Parsley.js](https://parsleyjs.org) | 2.9 | MIT | `chunks/form-*.js` |
 | [Inputmask](https://github.com/RobinHerbots/Inputmask) | 5.x | MIT | `chunks/form-*.js` |
 | [Tom Select](https://tom-select.js.org) (base build and its `remove_button` plugin) | 2.x | Apache-2.0 | `chunks/select-*.js`, `chunks/select-*.css` |
 | [@orchidjs/sifter](https://github.com/orchidjs/sifter), [@orchidjs/unicode-variants](https://github.com/orchidjs/unicode-variants) (Tom Select dependencies) | 1.x | Apache-2.0 | `chunks/select-*.js` |

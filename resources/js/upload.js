@@ -38,7 +38,7 @@ function showProblem(group, message) {
 // Browsers FilePond does not support keep the plain file input: the form (multipart)
 // then submits the files themselves instead of upload ids.
 function keepNativeInput(input, options) {
-  input.removeAttribute('data-parsley-excluded');
+  input.removeAttribute('data-caelrik-excluded');
   input.required = Boolean(options.required);
 }
 

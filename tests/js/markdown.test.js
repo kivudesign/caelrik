@@ -52,14 +52,14 @@ test('renderMarkdown makes safe HTML', () => {
 
 describe('Markdown fields in a form', () => {
   let form;
-  let parsley;
+  let validation;
 
   beforeEach(async () => {
     form = loadFixture('form-markdown');
-    parsley = await initForm(form, readOptions(form));
+    validation = await initForm(form, readOptions(form));
   });
 
-  afterEach(() => parsley.destroy());
+  afterEach(() => validation.destroy());
 
   const parts = (name) => {
     const box = form.querySelector(`#post-${name}`).closest('.caelrik-markdown');
@@ -124,7 +124,7 @@ describe('Markdown fields in a form', () => {
   test('a required empty field shows its text again when validated', () => {
     const { tabs, textarea } = parts('body');
     tabs[1].click();
-    expect(parsley.validate()).toBe(false);
+    expect(validation.validate()).toBe(false);
     expect(tabs[0].getAttribute('aria-selected')).toBe('true');
     expect(textarea.closest('[role="tabpanel"]').hidden).toBe(false);
     expect(textarea.getAttribute('aria-invalid')).toBe('true');

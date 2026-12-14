@@ -24,9 +24,9 @@ final class FormKeyValueTest extends TestCase
             . '<ol class="caelrik-key-value-rows"><li class="caelrik-key-value-row" data-caelrik-index="0">'
             . '<label for="f-headers" class="visually-hidden">Key 1</label>'
             . '<input type="text" id="f-headers" name="headers[0][key]" value="Accept" autocomplete="off"'
-            . ' data-parsley-validate-if-empty="true" data-parsley-keyneeded="true"'
-            . ' data-parsley-keyneeded-message="Enter a key for this value." data-parsley-keyunique="true"'
-            . ' data-parsley-keyunique-message="This key is already used." class="form-control caelrik-key-value-key">'
+            . ' data-caelrik-key-needed="true"'
+            . ' data-caelrik-key-needed-message="Enter a key for this value." data-caelrik-key-unique="true"'
+            . ' data-caelrik-key-unique-message="This key is already used." class="form-control caelrik-key-value-key">'
             . '<label for="f-headers-0-value" class="visually-hidden">Value 1</label>'
             . '<input type="text" id="f-headers-0-value" name="headers[0][value]" value="application/json"'
             . ' class="form-control caelrik-key-value-value">'
@@ -60,10 +60,10 @@ final class FormKeyValueTest extends TestCase
         self::assertStringContainsString('<legend class="form-label fs-6">Meta <span class="caelrik-required"', $html);
         // A required list needs a key in its first row.
         self::assertStringContainsString(
-            'name="meta[0][key]" autocomplete="off" required data-parsley-required-message="Enter a key for this value."',
+            'name="meta[0][key]" autocomplete="off" required data-caelrik-required-message="Enter a key for this value."',
             $html,
         );
-        self::assertStringContainsString('name="meta[__pair__][key]" autocomplete="off" data-parsley-required-message="Enter a key for this value." data-parsley-validate-if-empty', $html);
+        self::assertStringContainsString('name="meta[__pair__][key]" autocomplete="off" data-caelrik-required-message="Enter a key for this value."', $html);
     }
 
     public function testOldInputSuggestionsLabelsAndErrors(): void
@@ -86,8 +86,8 @@ final class FormKeyValueTest extends TestCase
         self::assertStringContainsString('<datalist id="f-meta-keys"><option value="env"></option><option value="team"></option></datalist>', $html);
         self::assertStringContainsString('<label for="f-meta-1-key" class="visually-hidden">Clé 2</label>', $html);
         self::assertStringContainsString('<span class="visually-hidden">Retirer la ligne 2</span>', $html);
-        self::assertStringContainsString('data-parsley-keyneeded-message="Saisissez une clé."', $html);
-        self::assertStringContainsString('data-parsley-keyunique-message="Clé en double."', $html);
+        self::assertStringContainsString('data-caelrik-key-needed-message="Saisissez une clé."', $html);
+        self::assertStringContainsString('data-caelrik-key-unique-message="Clé en double."', $html);
         self::assertStringContainsString('<div class="caelrik-key-value-head" aria-hidden="true"><span>Clé</span><span>Valeur</span></div>', $html);
         // An error on one row shows under the list.
         self::assertStringContainsString('<fieldset id="f-meta-group" aria-describedby="f-meta-help f-meta-error">', $html);

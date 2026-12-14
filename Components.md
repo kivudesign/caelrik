@@ -56,7 +56,7 @@ The **Phase** column refers to the [roadmap](ROADMAP.md); "–" means not yet sc
 
 | Component | Library | License | Phase |
 |---|---|---|---|
-| Form, validation | Parsley.js 🧩 | MIT | 1 ✅ |
+| Form, validation | Native (the browser's checks and Caelrik's own rules) | – | 1 ✅ |
 | Form layout: sections, fieldsets, columns | Native | – | 4 ✅ (`Section`, `columns()`) |
 | Wizard, Stepper | Native | – | 4 ✅ (`Form::wizard()`; standalone Stepper later) |
 | Upload | FilePond (+ validate-type, validate-size, image-preview plugins) | MIT | 2 ✅ (`Field::file`) |

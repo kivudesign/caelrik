@@ -2,8 +2,6 @@
 // and a name input, the way for keyboards and screen readers. A typed name is drawn on the
 // pad as handwriting. Either way the field submits a PNG image (a data URL) under its name,
 // from a hidden input; without JavaScript the pad stays hidden and the name is submitted.
-import $ from 'jquery';
-
 // The submitted image, in pixels: ink on a transparent background.
 export const IMAGE = { width: 600, height: 200 };
 const INK = '#000';
@@ -69,13 +67,12 @@ export function initSignature(fieldset) {
   const initial = value.value;
 
   // The image is submitted under the field's name. A required field is checked by the
-  // "signature" validator (form.js): a drawing or a name.
+  // "signature" rule (validation.js): a drawing or a name.
   value.name = typed.name;
   typed.removeAttribute('name');
   if (typed.required) {
     typed.required = false;
-    typed.setAttribute('data-parsley-signature', 'true');
-    typed.setAttribute('data-parsley-validate-if-empty', 'true');
+    typed.setAttribute('data-caelrik-signature-required', '');
   }
   pad.hidden = false;
 
@@ -123,7 +120,7 @@ export function initSignature(fieldset) {
     canvas.setAttribute('aria-label', signed() ? labels.signed : labels.empty);
     value.dispatchEvent(new Event('change', { bubbles: true }));
     if (typed.classList.contains('is-invalid') || typed.classList.contains('is-valid')) {
-      $(typed).parsley().validate();
+      typed.form?.caelrikValidation?.validateField(typed);
     }
   }
 
@@ -222,10 +219,4 @@ export function initSignatures(container) {
   for (const fieldset of container.querySelectorAll('fieldset[data-caelrik-signature]')) {
     initSignature(fieldset);
   }
-}
-
-// The "signature" validator: a drawing or a name.
-export function signatureGiven(input) {
-  const fieldset = input.closest('fieldset[data-caelrik-signature]');
-  return Boolean(fieldset?.querySelector('.caelrik-signature-value')?.value);
 }

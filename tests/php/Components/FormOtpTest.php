@@ -20,7 +20,7 @@ final class FormOtpTest extends TestCase
 
         self::assertStringContainsString(
             '<div class="mb-3"><label for="f-code" class="form-label">Verification code <span class="caelrik-required" aria-hidden="true">*</span></label>'
-            . '<input id="f-code" name="code" required aria-describedby="f-code-help" data-parsley-error-message="Enter the 6-digit code."'
+            . '<input id="f-code" name="code" required aria-describedby="f-code-help" data-caelrik-message="Enter the 6-digit code."'
             . ' type="text" inputmode="numeric" autocomplete="one-time-code"'
             . ' autocapitalize="off" spellcheck="false" maxlength="6" pattern="[0-9]{6}" class="form-control caelrik-otp-input" size="6" data-caelrik-otp="6">',
             $html,
@@ -43,11 +43,11 @@ final class FormOtpTest extends TestCase
             $html,
         );
         self::assertStringContainsString('<div id="f-code-error" class="invalid-feedback caelrik-server-error">This code has expired.</div>', $html);
-        self::assertStringContainsString('data-parsley-error-message="Enter the 8-character code."', $html);
+        self::assertStringContainsString('data-caelrik-message="Enter the 8-character code."', $html);
 
         // message() replaces the default message, e.g. to translate it.
         $french = Form::make('f')->submit(null)->add(Field::otp('code')->message('Saisissez le code à 6 chiffres.'))->render();
-        self::assertStringContainsString('data-parsley-error-message="Saisissez le code à 6 chiffres."', $french);
+        self::assertStringContainsString('data-caelrik-message="Saisissez le code à 6 chiffres."', $french);
     }
 
     public function testInARepeaterRow(): void

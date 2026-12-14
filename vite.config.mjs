@@ -28,7 +28,7 @@ export default defineConfig({
     modulePreload: false,
     // CSS imported by a lazy chunk (Quill, FilePond) is loaded with that chunk only.
     cssCodeSplit: true,
-    // CommonJS libraries (Parsley, parts of DataTables) call require('jquery'): give them
+    // CommonJS libraries (parts of DataTables) call require('jquery'): give them
     // the shim's default export (window.jQuery), not its module namespace object.
     commonjsOptions: {
       requireReturnsDefault: 'auto',

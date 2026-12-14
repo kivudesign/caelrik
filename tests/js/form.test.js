@@ -4,21 +4,21 @@ import { loadFixture } from './helpers.js';
 import { cleanCode } from '../../resources/js/form-otp.js';
 import { keyProblem } from '../../resources/js/form-key-value.js';
 
-describe('form integration (Parsley + Inputmask)', () => {
+describe('form integration (validation + Inputmask)', () => {
   let form;
-  let parsley;
+  let validation;
 
   beforeEach(async () => {
     form = loadFixture('form');
-    parsley = await initForm(form, readOptions(form));
+    validation = await initForm(form, readOptions(form));
   });
 
-  afterEach(() => parsley.destroy());
+  afterEach(() => validation.destroy());
 
   const field = (name) => form.querySelector(`[name="${name}"]`);
 
   test('flags required fields with Bootstrap classes and messages', () => {
-    expect(parsley.validate()).toBe(false);
+    expect(validation.validate()).toBe(false);
 
     expect(field('name').classList.contains('is-invalid')).toBe(true);
     expect(field('name').getAttribute('aria-invalid')).toBe('true');
@@ -33,7 +33,7 @@ describe('form integration (Parsley + Inputmask)', () => {
     field('password_confirmation').value = 'different';
     field('terms').checked = true;
 
-    parsley.validate();
+    validation.validate();
 
     expect(field('name').classList.contains('is-valid')).toBe(true);
     expect(field('email').classList.contains('is-invalid')).toBe(true);
@@ -44,14 +44,14 @@ describe('form integration (Parsley + Inputmask)', () => {
     field('password').value = 'long-enough';
     field('password_confirmation').value = 'long-enough';
 
-    expect(parsley.validate()).toBe(true);
+    expect(validation.validate()).toBe(true);
   });
 
   test('removes the server-side error once the field is re-validated', () => {
     expect(form.querySelector('.caelrik-server-error')).not.toBeNull();
 
     field('email').value = 'ada@example.com';
-    parsley.validate();
+    validation.validate();
 
     expect(form.querySelector('.caelrik-server-error')).toBeNull();
     expect(field('email').hasAttribute('aria-invalid')).toBe(false);
@@ -65,14 +65,14 @@ describe('form integration (Parsley + Inputmask)', () => {
 
 describe('error summary', () => {
   let form;
-  let parsley;
+  let validation;
 
   beforeEach(async () => {
     form = loadFixture('form-summary');
-    parsley = await initForm(form, readOptions(form));
+    validation = await initForm(form, readOptions(form));
   });
 
-  afterEach(() => parsley.destroy());
+  afterEach(() => validation.destroy());
 
   const summary = () => form.querySelector('.caelrik-error-summary');
   const submit = () => form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
@@ -107,26 +107,26 @@ describe('error summary', () => {
     form.querySelector('[name="name"]').value = 'Ada';
     form.querySelector('[name="email"]').value = 'ada@example.com';
     form.querySelector('#order-notes').caelrikEditor.setText('Two please', 'user');
-    expect(parsley.validate()).toBe(true);
+    expect(validation.validate()).toBe(true);
     expect(summary().hidden).toBe(true);
   });
 });
 
 describe('radio, checkbox group, switch, range and color fields', () => {
   let form;
-  let parsley;
+  let validation;
 
   beforeEach(async () => {
     form = loadFixture('form-choices');
-    parsley = await initForm(form, readOptions(form));
+    validation = await initForm(form, readOptions(form));
   });
 
-  afterEach(() => parsley.destroy());
+  afterEach(() => validation.destroy());
 
   const inputs = (name) => [...form.querySelectorAll(`[name="${name}"]`)];
 
   test('a required group flags every input, and its message follows the group', () => {
-    expect(parsley.validate()).toBe(false);
+    expect(validation.validate()).toBe(false);
 
     for (const name of ['plan', 'topics[]']) {
       expect(inputs(name).length).toBe(3);
@@ -134,10 +134,10 @@ describe('radio, checkbox group, switch, range and color fields', () => {
       expect(inputs(name).every((input) => input.getAttribute('aria-invalid') === 'true')).toBe(true);
       const group = inputs(name)[0].closest('.mb-3');
       expect(group.querySelector('fieldset')).not.toBeNull();
-      expect(group.querySelector('.parsley-errors-list, .invalid-feedback:not(.caelrik-server-error)').textContent)
+      expect(group.querySelector('.caelrik-field-error').textContent)
         .toMatch(/required/i);
     }
-    // The server error is replaced by Parsley's.
+    // The server error is replaced by the browser's check.
     expect(form.querySelector('.caelrik-server-error')).toBeNull();
   });
 
@@ -146,7 +146,7 @@ describe('radio, checkbox group, switch, range and color fields', () => {
     inputs('topics[]')[2].checked = true;
     inputs('score')[0].checked = true;
 
-    expect(parsley.validate()).toBe(true);
+    expect(validation.validate()).toBe(true);
     expect(inputs('plan').some((input) => input.hasAttribute('aria-invalid'))).toBe(false);
     expect(new FormData(form).getAll('topics[]')).toEqual(['security']);
   });
@@ -168,7 +168,7 @@ describe('radio, checkbox group, switch, range and color fields', () => {
   });
 
   test('a required rating is checked like a radio group, and submits its star', () => {
-    expect(parsley.validate()).toBe(false);
+    expect(validation.validate()).toBe(false);
     const stars = inputs('score');
     expect(stars.length).toBe(5);
     expect(stars.every((input) => input.classList.contains('is-invalid'))).toBe(true);
@@ -178,7 +178,7 @@ describe('radio, checkbox group, switch, range and color fields', () => {
     stars[3].checked = true;
     inputs('plan')[0].checked = true;
     inputs('topics[]')[0].checked = true;
-    expect(parsley.validate()).toBe(true);
+    expect(validation.validate()).toBe(true);
     const data = new FormData(form);
     expect(data.get('score')).toBe('4');
     // An optional rating: its value, or "" once cleared with "No rating".
@@ -198,7 +198,7 @@ describe('radio, checkbox group, switch, range and color fields', () => {
 
 describe('searchable selects (Tom Select)', () => {
   let form;
-  let parsley;
+  let validation;
 
   beforeEach(async () => {
     global.fetch = jest.fn(async (url) => ({
@@ -211,11 +211,11 @@ describe('searchable selects (Tom Select)', () => {
       }),
     }));
     form = loadFixture('form-select');
-    parsley = await initForm(form, readOptions(form));
+    validation = await initForm(form, readOptions(form));
   });
 
   afterEach(() => {
-    parsley.destroy();
+    validation.destroy();
     delete global.fetch;
   });
 
@@ -239,13 +239,13 @@ describe('searchable selects (Tom Select)', () => {
   });
 
   test('a required select shows its error on the visible control', () => {
-    expect(parsley.validate()).toBe(false);
+    expect(validation.validate()).toBe(false);
     const country = select('country').tomselect;
     expect(country.wrapper.classList.contains('is-invalid')).toBe(true);
     expect(country.control_input.getAttribute('aria-invalid')).toBe('true');
 
     country.setValue('ca');
-    expect(parsley.validate()).toBe(true);
+    expect(validation.validate()).toBe(true);
     expect(country.wrapper.classList.contains('is-invalid')).toBe(false);
     expect(country.control_input.hasAttribute('aria-invalid')).toBe(false);
   });
@@ -302,24 +302,24 @@ describe('searchable selects (Tom Select)', () => {
   test('tags: minTags() is checked on the client', () => {
     const skills = select('skills[]').tomselect;
     select('country').tomselect.setValue('ca');
-    expect(parsley.validate()).toBe(true);
+    expect(validation.validate()).toBe(true);
 
     skills.removeItem('Go');
-    expect(parsley.validate()).toBe(false);
+    expect(validation.validate()).toBe(false);
     expect(skills.wrapper.classList.contains('is-invalid')).toBe(true);
   });
 });
 
 describe('date, time and date range fields', () => {
   let form;
-  let parsley;
+  let validation;
 
   beforeEach(async () => {
     form = loadFixture('form-dates');
-    parsley = await initForm(form, readOptions(form));
+    validation = await initForm(form, readOptions(form));
   });
 
-  afterEach(() => parsley.destroy());
+  afterEach(() => validation.destroy());
 
   const input = (name) => form.querySelector(`[name="${name}"]`);
   const fill = (values) => {
@@ -331,28 +331,28 @@ describe('date, time and date range fields', () => {
 
   test('times and date-times are checked against min and max as times, not numbers', () => {
     fill({ 'stay[start]': '2026-03-01', 'stay[end]': '2026-03-04', arrival: '09:30', day: '2026-06-01' });
-    expect(parsley.validate()).toBe(true);
+    expect(validation.validate()).toBe(true);
 
     fill({ arrival: '07:45', day: '2027-01-01' });
-    expect(parsley.validate()).toBe(false);
+    expect(validation.validate()).toBe(false);
     expect(invalid()).toEqual(['day', 'arrival']);
   });
 
   test('a date range needs both dates, the end on or after the start', () => {
-    expect(parsley.validate()).toBe(false);
+    expect(validation.validate()).toBe(false);
     expect(invalid()).toEqual(['stay[start]', 'stay[end]']);
 
     fill({ 'stay[start]': '2026-03-04', 'stay[end]': '2026-03-01' });
-    expect(parsley.validate()).toBe(false);
+    expect(validation.validate()).toBe(false);
     expect(invalid()).toEqual(['stay[end]']);
     expect(input('stay[end]').closest('.mb-3').textContent).toMatch('on or after the start');
 
     fill({ 'stay[end]': '2026-03-04' });
-    expect(parsley.validate()).toBe(true);
+    expect(validation.validate()).toBe(true);
 
     // Time ranges too, and an empty optional range is fine.
     fill({ 'shift[start]': '14:00', 'shift[end]': '09:00' });
-    expect(parsley.validate()).toBe(false);
+    expect(validation.validate()).toBe(false);
     expect(invalid()).toEqual(['shift[end]']);
   });
 
@@ -371,11 +371,11 @@ describe('date, time and date range fields', () => {
   });
 
   test('the end picker follows a start from old input, and a reset', async () => {
-    parsley.destroy();
+    validation.destroy();
     form = loadFixture('form-dates');
     form.querySelector('[name="stay[start]"]').setAttribute('value', '2026-04-02');
     form.querySelector('[name="stay[start]"]').value = '2026-04-02';
-    parsley = await initForm(form, readOptions(form));
+    validation = await initForm(form, readOptions(form));
     expect(input('stay[end]').getAttribute('min')).toBe('2026-04-02');
 
     input('stay[start]').value = '2026-08-01';
@@ -387,28 +387,28 @@ describe('date, time and date range fields', () => {
 
   test('changing the start checks an end that was already checked', () => {
     fill({ 'stay[start]': '2026-03-01', 'stay[end]': '2026-03-04' });
-    parsley.validate();
+    validation.validate();
     expect(input('stay[end]').classList.contains('is-valid')).toBe(true);
 
     fill({ 'stay[start]': '2026-03-09' });
     input('stay[start]').dispatchEvent(new Event('change'));
     expect(input('stay[end]').classList.contains('is-invalid')).toBe(true);
     // One message: the end's min now follows the start, but only "after" is shown.
-    const messages = input('stay[end]').closest('.mb-3').querySelectorAll('.invalid-feedback li, .invalid-feedback > div');
+    const messages = input('stay[end]').closest('.mb-3').querySelectorAll('.caelrik-field-error');
     expect([...messages].map((message) => message.textContent)).toEqual(['This must be on or after the start.']);
   });
 });
 
 describe('sections', () => {
   let form;
-  let parsley;
+  let validation;
 
   beforeEach(async () => {
     form = loadFixture('form-layout');
-    parsley = await initForm(form, readOptions(form));
+    validation = await initForm(form, readOptions(form));
   });
 
-  afterEach(() => parsley.destroy());
+  afterEach(() => validation.destroy());
 
   const company = () => form.querySelector('details.caelrik-form-section');
   const fillNames = () => {
@@ -440,21 +440,21 @@ describe('sections', () => {
   test('a valid collapsed section stays closed', () => {
     fillNames();
     form.querySelector('[name="vat"]').value = 'FR123';
-    expect(parsley.validate()).toBe(true);
+    expect(validation.validate()).toBe(true);
     expect(company().open).toBe(false);
   });
 });
 
 describe('wizard', () => {
   let form;
-  let parsley;
+  let validation;
 
   const setUp = async (fixture) => {
     form = loadFixture(fixture);
-    parsley = await initForm(form, readOptions(form));
+    validation = await initForm(form, readOptions(form));
   };
 
-  afterEach(() => parsley.destroy());
+  afterEach(() => validation.destroy());
 
   const button = (name) => form.querySelector(`[data-caelrik-wizard="${name}"]`);
   const submitButton = () => form.querySelector('.caelrik-wizard-nav [type="submit"]');
@@ -519,7 +519,8 @@ describe('wizard', () => {
     await setUp('form-wizard');
     fill({ name: 'Ada', email: 'ada@example.com' });
     const submitted = jest.fn();
-    parsley.on('form:validate', submitted);
+    form.addEventListener('caelrik:invalid', submitted);
+    form.addEventListener('caelrik:valid', submitted);
 
     const enter = new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true });
     form.querySelector('[name="email"]').dispatchEvent(enter);
@@ -577,14 +578,14 @@ describe('wizard', () => {
 
 describe('one-time code', () => {
   let form;
-  let parsley;
+  let validation;
 
   beforeEach(async () => {
     form = loadFixture('form-otp');
-    parsley = await initForm(form, readOptions(form));
+    validation = await initForm(form, readOptions(form));
   });
 
-  afterEach(() => parsley.destroy());
+  afterEach(() => validation.destroy());
 
   const input = (name) => form.querySelector(`input[name="${name}"]`);
   const boxes = (name) => [...input(name).closest('.caelrik-otp').querySelectorAll('.caelrik-otp-slot')]
@@ -628,13 +629,13 @@ describe('one-time code', () => {
     type('code', '123');
     expect(input('code').closest('.mb-3').querySelector('.caelrik-server-error')).toBeNull();
     expect(form.querySelector('#verify-backup-error').textContent).toBe('This code has expired.');
-    expect(parsley.validate()).toBe(false);
+    expect(validation.validate()).toBe(false);
     expect(input('code').classList.contains('is-invalid')).toBe(true);
     expect(input('code').closest('.mb-3').querySelector('.invalid-feedback').textContent).toBe('Enter the 6-digit code.');
 
     type('code', '123456');
     type('backup', 'K7M2QX9A');
-    expect(parsley.validate()).toBe(true);
+    expect(validation.validate()).toBe(true);
     expect(new FormData(form).get('code')).toBe('123456');
   });
 
@@ -651,14 +652,14 @@ describe('one-time code', () => {
 
 describe('repeater', () => {
   let form;
-  let parsley;
+  let validation;
 
   const setUp = async (fixture = 'form-repeater') => {
     form = loadFixture(fixture);
-    parsley = await initForm(form, readOptions(form));
+    validation = await initForm(form, readOptions(form));
   };
 
-  afterEach(() => parsley.destroy());
+  afterEach(() => validation.destroy());
 
   const rows = () => [...form.querySelectorAll('.caelrik-repeater-items > li')];
   const keys = () => rows().map((row) => row.getAttribute('data-caelrik-key'));
@@ -696,7 +697,7 @@ describe('repeater', () => {
     await setUp();
     await addRow();
 
-    expect(parsley.validate()).toBe(false);
+    expect(validation.validate()).toBe(false);
     const links = [...form.querySelectorAll('.caelrik-error-summary a')].map((a) => a.getAttribute('href'));
     expect(links).toEqual(['#order-lines-0-product', '#order-lines-0-qty', '#order-lines-1-product', '#order-lines-1-qty']);
   });
@@ -724,8 +725,8 @@ describe('repeater', () => {
     expect(document.activeElement).toBe(within(rows()[1], 'select').tomselect.control_input);
     expect(add().disabled).toBe(false);
     // The removed row's fields are no longer validated.
-    parsley.validate();
-    expect(parsley.fields.some((field) => field.$element[0].name.startsWith('lines[1]'))).toBe(false);
+    validation.validate();
+    expect(validation.fields().some((field) => field.element.name.startsWith('lines[1]'))).toBe(false);
 
     // The next new key is never reused.
     await addRow();
@@ -768,14 +769,14 @@ describe('repeater', () => {
 
 describe('key-value list', () => {
   let form;
-  let parsley;
+  let validation;
 
   beforeEach(async () => {
     form = loadFixture('form-key-value');
-    parsley = await initForm(form, readOptions(form));
+    validation = await initForm(form, readOptions(form));
   });
 
-  afterEach(() => parsley.destroy());
+  afterEach(() => validation.destroy());
 
   const list = (name) => form.querySelector(`#webhook-${name}-group`).closest('.caelrik-key-value');
   const rows = (name) => [...list(name).querySelectorAll('.caelrik-key-value-rows > li')];
@@ -825,7 +826,7 @@ describe('key-value list', () => {
   });
 
   test('a required list keeps a row, and needs a key in its first row', () => {
-    expect(parsley.validate()).toBe(false);
+    expect(validation.validate()).toBe(false);
     expect(keys('headers')[0].classList.contains('is-invalid')).toBe(true);
     expect(message(keys('headers')[0])).toBe('Enter a key for this value.');
 
@@ -839,7 +840,7 @@ describe('key-value list', () => {
     type(keys('headers')[0], 'Accept');
     type(values('meta')[1], 'billing');
     type(keys('meta')[1], 'env');
-    expect(parsley.validate()).toBe(false);
+    expect(validation.validate()).toBe(false);
     expect(keys('meta')[0].classList.contains('is-valid')).toBe(true);
     expect(keys('meta')[1].classList.contains('is-invalid')).toBe(true);
     expect(keys('meta')[1].getAttribute('aria-invalid')).toBe('true');
@@ -850,13 +851,13 @@ describe('key-value list', () => {
     expect(keys('meta')[1].classList.contains('is-invalid')).toBe(false);
 
     type(keys('meta')[1], '');
-    expect(parsley.validate()).toBe(false);
+    expect(validation.validate()).toBe(false);
     expect(message(keys('meta')[1])).toBe('Enter a key for this value.');
 
     // An empty row is fine: the server leaves it out (Field::keyValues()).
     type(values('meta')[1], '');
     expect(keys('meta')[1].classList.contains('is-invalid')).toBe(false);
-    expect(parsley.validate()).toBe(true);
+    expect(validation.validate()).toBe(true);
     expect(new FormData(form).get('headers[0][key]')).toBe('Accept');
   });
 });

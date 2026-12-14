@@ -57,7 +57,7 @@ Then open `/caelrik/grid`, `/caelrik/chart`, `/caelrik/form`, `/caelrik/schedule
   - Paging, sorting and search run in SQL.
   - Only declared columns are returned, and `$hidden` attributes (such as `password`) are never exposed.
 - **Form**
-  - Client-side validation uses Parsley.
+  - Fields are checked in the browser before the form is sent.
   - Laravel's `$request->validate()` stays the source of truth. Its errors and old input are passed back with `errors()` and `values()`.
 - **Scheduler + `EloquentEventSource`**
   - Only meetings overlapping the visible range are queried.

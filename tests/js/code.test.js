@@ -17,17 +17,17 @@ beforeAll(() => {
 
 describe('code fields (Field::code())', () => {
   let form;
-  let parsley;
+  let validation;
 
   beforeEach(async () => {
     document.head.innerHTML = '<meta name="csp-nonce" content="abc">';
     form = loadFixture('form-code');
-    parsley = await initForm(form, readOptions(form));
+    validation = await initForm(form, readOptions(form));
     await initCodes(form);
   });
 
   afterEach(() => {
-    parsley.destroy();
+    validation.destroy();
     document.head.innerHTML = '';
   });
 
@@ -69,7 +69,7 @@ describe('code fields (Field::code())', () => {
     const { textarea, content } = parts('config');
     expect(content.getAttribute('aria-describedby')).toBe('snippet-config-keys');
     expect(form.querySelector('#snippet-config-keys').textContent).toBe('Tab indents; press Escape, then Tab, to leave the editor.');
-    expect(parsley.validate()).toBe(false);
+    expect(validation.validate()).toBe(false);
     return Promise.resolve().then(() => {
       expect(content.getAttribute('aria-invalid')).toBe('true');
       expect(content.getAttribute('aria-required')).toBe('true');

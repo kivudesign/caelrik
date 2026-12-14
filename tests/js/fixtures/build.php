@@ -838,6 +838,10 @@ $fixtures = [
         ->errors(['email' => 'This e-mail is already registered.'])
         ->submit('Create account'),
 
+    'form-labels' => Form::make('fr')
+        ->add(Field::text('name')->required())
+        ->labels(['required' => 'Ce champ est obligatoire.']),
+
     'form-choices' => Form::make('preferences')
         ->action('/preferences')
         ->csrf('test-token')

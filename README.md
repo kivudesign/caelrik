@@ -9,7 +9,7 @@
 
 An open-source, Bootstrap-based UI component suite for PHP, inspired by Telerik UI. It works with plain PHP and has optional adapters for **Laravel 11+** and **Symfony 7**.
 
-Components are written in PHP and render accessible, escaped HTML. A small JS bundle then enhances them with proven open-source libraries: DataTables, Apache ECharts, Parsley.js, Inputmask, FullCalendar, Quill, FilePond, Notyf and elFinder. Each library (and its stylesheet) is loaded only on pages that use it.
+Components are written in PHP and render accessible, escaped HTML. A small JS bundle then enhances them with proven open-source libraries: DataTables, Apache ECharts, Inputmask, FullCalendar, Quill, FilePond, Notyf and elFinder. Each library (and its stylesheet) is loaded only on pages that use it.
 
 > **Status: Phase 5 (data) in progress.** Grid, Chart, Form (with uploads, a rich text editor, selects, tags, dates, ratings, one-time codes, key-value lists, signatures, Markdown, code, an image editor for uploads, repeaters and wizards), Scheduler, Modal, Tabs, Notification, File Manager and ThemeBuilder are available, accessible to WCAG 2.2 AA and documented. The [roadmap](ROADMAP.md) lists the components still to come, toward Telerik UI's breadth.
 
@@ -88,8 +88,8 @@ As of December 2026; check each project for its current state.
 ### Limitations
 
 - **Bootstrap 5.3 only**: a Tailwind application would carry two styles.
-- **jQuery on every page**, for now: only form validation and the File Manager need it ([#343](https://github.com/kivudesign/caelrik/issues/343)).
-- **Many libraries to keep up to date**, two of them without recent releases: Parsley.js ([#342](https://github.com/kivudesign/caelrik/issues/342)) and Notyf ([#344](https://github.com/kivudesign/caelrik/issues/344)).
+- **jQuery**, for the File Manager: the setup asks for it on every page until [#343](https://github.com/kivudesign/caelrik/issues/343) makes it the File Manager's only.
+- **Many libraries to keep up to date**, one of them without recent releases: Notyf ([#344](https://github.com/kivudesign/caelrik/issues/344)).
 - **Not for single-page apps**: an interface written in React, Vue or Angular is better served by its framework's suite.
 - **Breadth still growing**: the [roadmap](ROADMAP.md) lists the components to come; some are not yet as deep as a commercial suite's.
 

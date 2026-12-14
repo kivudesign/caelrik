@@ -55,7 +55,7 @@ describe('upload config', () => {
 describe('upload integration (FilePond)', () => {
   test('enhances async file inputs and blocks submitting without the required file', async () => {
     const form = loadFixture('form-rich');
-    const parsley = await initForm(form, readOptions(form));
+    const validation = await initForm(form, readOptions(form));
 
     expect(form.querySelectorAll('.filepond--root')).toHaveLength(2);
 
@@ -76,7 +76,7 @@ describe('upload integration (FilePond)', () => {
     expect(error.getAttribute('role')).toBe('alert');
     expect(error.closest('.mb-3').querySelector('label').textContent).toContain('Cover image');
 
-    parsley.destroy();
+    validation.destroy();
   });
 
   test('falls back to the native file input where FilePond is not supported', async () => {
@@ -94,7 +94,7 @@ describe('upload integration (FilePond)', () => {
     const cover = form.querySelector('input[name="cover"]');
     expect(form.querySelector('.filepond--root')).toBeNull();
     expect(cover.required).toBe(true);
-    expect(cover.hasAttribute('data-parsley-excluded')).toBe(false);
+    expect(cover.hasAttribute('data-validation-excluded')).toBe(false);
     expect(form.getAttribute('enctype')).toBe('multipart/form-data');
     jest.dontMock('filepond');
   });

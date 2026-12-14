@@ -652,7 +652,7 @@ test.describe('key-value list', () => {
     expect(await pairs()).toBe('env|prod|env|dev');
 
     // A key used twice is flagged in its row when the form is checked.
-    await page.locator('#preferences').evaluate((form) => window.jQuery(form).parsley().validate());
+    await page.locator('#preferences').evaluate((form) => form.caelrikValidation.validate());
     await expect(key2).toHaveClass(/is-invalid/);
     await expect(page.locator('#preferences-labels-group li').nth(1)).toContainText('This key is already used.');
 
