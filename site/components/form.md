@@ -1,6 +1,6 @@
 # Form
 
-Bootstrap forms with client-side validation ([Parsley.js](https://parsleyjs.org/)), input masks ([Inputmask](https://github.com/RobinHerbots/Inputmask)), server-side errors and old input. Submit the demo empty to see the error summary.
+Bootstrap forms whose fields are checked in the browser before they are sent, input masks ([Inputmask](https://github.com/RobinHerbots/Inputmask)), server-side errors and old input. Submit the demo empty to see the error summary.
 
 <Demo name="form" :min-height="560" />
 
@@ -17,9 +17,62 @@ Bootstrap forms with client-side validation ([Parsley.js](https://parsleyjs.org/
 | `values($_POST)` | none | Old input after a failed submit (passwords are never refilled). |
 | `errorSummary($enabled = true, $title = 'There is a problem')` | off | Lists every error at the top with a link to each field, and moves focus to it after a failed submit. |
 | `floatingLabels()` | off | Bootstrap floating labels. |
+| `labels([...])` | English | Translates the messages of the browser's checks: see [Validation](#validation). |
 | `submit($label)` | `'Submit'` | The submit button's label; `null` renders none (e.g. a form whose button is in a modal footer). |
 
 Client-side validation is a convenience: always validate again on the server and pass the messages to `errors()`.
+
+## Validation
+
+Before the form is sent, the browser checks each field against the rules PHP wrote on it: `required()`, lengths, `min()`, `max()`, `step()`, `pattern()`, e-mail, web address and number fields, `equalTo()`, the number of choices, a date range's end, a key-value list's keys and a signature. No library is loaded for it.
+
+- **An invalid field** gets Bootstrap's `is-invalid`, `aria-invalid` and one message under it, linked with `aria-describedby`; a valid one gets `is-valid`. Once a field has failed, it is checked again as the user corrects it.
+- **A failed submit** is stopped. The focus goes to the first invalid field, or to the [error summary](#the-form); a collapsed section or a wizard step with an error opens.
+- **A button with `formnovalidate`** (a "Save draft" button) sends the form unchecked.
+
+::: warning The server's check is the one that counts
+The browser's check helps users fix their mistakes before they send the form. Anyone can bypass it: change the page in the browser's inspector, turn JavaScript off, or send the request without the page. Validate every value again on the server, and pass the messages to `errors()`.
+:::
+
+### Messages
+
+Each rule has an English message; `labels()` translates them, and a field's `message()` replaces all of its own:
+
+```php
+Form::make('signup')->labels([
+    'required' => 'Ce champ est obligatoire.',
+    'minLength' => 'Saisissez au moins %s caractères.',
+]);
+```
+
+| Key | Default | `%s` |
+|---|---|---|
+| `required` | This field is required. | |
+| `email` | Enter an e-mail address, such as name@example.com. | |
+| `url` | Enter a web address, such as https://example.com. | |
+| `number` | Enter a number. | |
+| `invalid` | Enter a complete, valid value. (A date or a time the browser cannot read.) | |
+| `minLength`, `maxLength` | Enter at least %s characters. / Enter at most %s characters. | the length |
+| `min`, `max` | Enter %s or more. / Enter %s or less. | the bound |
+| `step` | Enter a value in steps of %s. | the step |
+| `pattern` | Enter a value in the format asked for. | |
+| `equalTo` | This does not match. | |
+| `minChoices`, `maxChoices` | Choose at least %s. / Choose at most %s. | the number |
+| `after` | This must be on or after the start. | |
+
+A one-time code, a signature and a key-value list have their own messages: `message()`, `signatureLabels()` and `keyValueLabels()` translate them.
+
+### From a script
+
+The form's checks are `form.caelrikValidation`:
+
+| Member | Use |
+|---|---|
+| `validate()` | Checks every field and shows the result, as a submit does; `true` when the form is valid. |
+| `validateField(input)` | Checks one field. |
+| `reset()` | Removes every state and message the checks added. |
+
+The form fires `caelrik:invalid` after a failed check (`event.detail.fields`: the invalid fields, each with its `element` and `message`) and `caelrik:valid` after a successful one. On a submit, `caelrik:valid` can be cancelled to send the form another way: `event.preventDefault()`, then send it with `fetch()`.
 
 ## Layout
 
@@ -334,7 +387,7 @@ Without JavaScript the rows shown can be edited, but Add and Remove need JavaScr
 
 | Rule or option | Use |
 |---|---|
-| `required()`, `minLength()`, `maxLength()`, `min()`, `max()` | HTML5 rules, also checked by Parsley. |
+| `required()`, `minLength()`, `maxLength()`, `min()`, `max()` | HTML rules, checked in the browser before the form is sent. |
 | `pattern('[A-Z]{2}[0-9]{4}')` | A regular expression, anchored, without delimiters. |
 | `equalTo('password')` | Same value as another field. |
 | `mask('99/99/9999')` | An input mask. |

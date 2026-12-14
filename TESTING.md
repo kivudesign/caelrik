@@ -25,7 +25,7 @@
 - Pure config builders (`*-config.js`) are unit-tested.
 - Integration tests run the real libraries in jsdom:
   - DataTables paging, search and export buttons
-  - Parsley rules and Bootstrap classes
+  - Form validation: every rule, Bootstrap classes, messages and their links, focus
   - Inputmask masks
   - FullCalendar month, week and list views
   - Quill (content loading, submitted value, validation state) and FilePond (labelling, required file, fallback to a plain input)

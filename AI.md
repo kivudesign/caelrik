@@ -16,9 +16,9 @@ Guidance for AI agents (and humans) scaffolding code in this repository.
 |---|---|
 | Package / namespace | `caelrik/ui`, `Caelrik\Ui\` |
 | Versions | PHP ≥ 8.2, Bootstrap 5.3, Laravel 11+, Symfony 7 |
-| jQuery | Peer dependency (DataTables, Parsley.js need it); external in the Vite build |
+| jQuery | Peer dependency (the File Manager's elFinder needs it); external in the Vite build |
 | Grid protocol | The endpoint accepts DataTables parameters (or the simple format) and returns `{data, meta}`; the JS wrapper converts |
-| Phase 1 Form scope | Validation (Parsley) + input masks (Inputmask); Upload and WYSIWYG in Phase 2 |
+| Phase 1 Form scope | Validation (Caelrik's own, `validation.js`) + input masks (Inputmask); Upload and WYSIWYG in Phase 2 |
 | JS init | `data-caelrik` + `data-caelrik-options`, no inline scripts (CSP-safe) |
 | Assets | Prebuilt ES module in `public/`: a small entry plus one lazy chunk per component library, published by the framework adapters |
 

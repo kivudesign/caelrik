@@ -12,7 +12,7 @@ Caelrik UI gives PHP developers the components that commercial suites sell (grid
 
 Caelrik aims at the breadth of [Telerik UI](https://www.telerik.com/)'s catalogue, with the depth of [Filament](https://filamentphp.com) on admin and business screens. It is under the MIT license, with no paid edition: every component is in the package, and the work goes into the components and how they are used.
 
-It builds on proven open-source libraries (DataTables, Apache ECharts, FullCalendar, Quill, FilePond, Parsley.js, elFinder…) under the MIT, Apache 2.0 or BSD license, and on Bootstrap 5.3 for its look.
+It builds on proven open-source libraries (DataTables, Apache ECharts, FullCalendar, Quill, FilePond, elFinder…) under the MIT, Apache 2.0 or BSD license, and on Bootstrap 5.3 for its look.
 
 ## Why PHP components, and not React, Vue or Angular
 

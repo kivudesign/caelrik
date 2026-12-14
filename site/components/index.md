@@ -74,7 +74,7 @@ Every kind of field, and the forms around them.
 
 | Component | PHP class | Library |
 |---|---|---|
-| [Form and fields](./form) | `Caelrik\Ui\Components\Form`, `Form\Field` | Parsley.js, Inputmask |
+| [Form and fields](./form) | `Caelrik\Ui\Components\Form`, `Form\Field` | Inputmask |
 | [Searchable selects and tags](./form#searchable-and-multiple-selects) | `Field::select()->searchable()`, `Field::tags()` | Tom Select 2 |
 | [Form layout and wizard](./form#layout) | `Form\Section`, `Form::columns()`, `Form::wizard()` | – |
 | [Repeater](./form#repeater) | `Form\Repeater` | – |
