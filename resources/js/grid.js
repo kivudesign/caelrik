@@ -86,6 +86,13 @@ function watchEndpoint(element, options, config) {
     connect(table) {
       grid = table;
       table.on('xhr', (event, settings, json) => {
+        // The answer to an earlier request, come after a newer one was sent (filters changed
+        // quickly): DataTables leaves it out. settings.jqXHR is the newer request, still
+        // waiting, which says nothing of this answer.
+        const draw = Number(json?.meta?.draw);
+        if (Number.isFinite(draw) && draw < settings.drawCount) {
+          return undefined;
+        }
         const problem = problemOf(settings.jqXHR, json);
         if (!problem) {
           return undefined;

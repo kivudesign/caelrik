@@ -80,6 +80,22 @@ document.addEventListener('submit', (event) => {
   }
 });
 
+// An action's script loads when the pointer or keyboard focus reaches the action, so a
+// click or Enter finds it ready instead of waiting for it (the first form opens at once).
+const warmed = new Set();
+function warmAction(event) {
+  const form = event.target instanceof Element ? event.target.closest('form.caelrik-action') : null;
+  const script = form && (form.dataset.caelrikFormModal ? 'form' : 'request');
+  if (!script || warmed.has(script)) {
+    return;
+  }
+  warmed.add(script);
+  // Only to have it ready: the submit handler imports it again, from the cache.
+  (script === 'form' ? import('./action-form.js') : import('./action.js')).catch(() => warmed.delete(script));
+}
+document.addEventListener('pointerover', warmAction, { passive: true });
+document.addEventListener('focusin', warmAction);
+
 // Links that update one element of the page (Action::ajax(), Chart::ajax()): the element with
 // the link's data-caelrik-ajax id is fetched and put in place; Back and Forward follow. A click
 // with a modifier key, or to another site, stays an ordinary link.

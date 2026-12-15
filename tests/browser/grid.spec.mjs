@@ -66,6 +66,46 @@ test.describe('grid endpoint failures', () => {
   }
 });
 
+test('an answer that comes while a newer request waits is left out, not taken for a failure', async ({ page }) => {
+  const answer = (route, names) => {
+    const draw = Number(new URL(route.request().url()).searchParams.get('draw') ?? 1);
+    return route.fulfill({
+      contentType: 'application/json',
+      body: JSON.stringify({
+        data: names.map((name) => ({ name, role: 'admin', active: true, joined: '2026-01-02' })),
+        meta: { page: 1, perPage: 5, total: names.length, filtered: names.length, draw },
+      }),
+    });
+  };
+  // The two filters' requests wait, to be answered in the order the test chooses.
+  const held = [];
+  await page.route('**/staff/data?*', (route) => {
+    if (decodeURIComponent(route.request().url()).includes('filter[')) {
+      held.push(route);
+      return undefined;
+    }
+    return answer(route, ['Ada Lovelace', 'Grace Hopper', 'Alan Turing']);
+  });
+  const errors = await openComponents(page);
+  const bar = page.getByRole('search', { name: 'Filters' });
+  const names = page.locator('#staff tbody td:nth-child(2)');
+
+  await bar.getByLabel('Active').selectOption('1');
+  await expect.poll(() => held.length).toBe(1);
+  await bar.getByLabel('Role').selectOption('admin');
+  await expect.poll(() => held.length).toBe(2);
+
+  // The older answer comes first, while the newer request waits: left out.
+  await answer(held[0], ['Ada Lovelace', 'Grace Hopper']);
+  await page.waitForTimeout(200);
+  await answer(held[1], ['Ada Lovelace']);
+  await expect(names).toHaveText(['Ada Lovelace']);
+  await page.waitForTimeout(300);
+  await expect(names).toHaveText(['Ada Lovelace']);
+  await expect(page.locator('#staff').getByRole('alert')).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
 test.describe('grid formatted columns', () => {
   for (const id of ['local-orders', 'remote-orders']) {
     test(`${id}: a formatted cell shows what PHP wrote, and sorting uses the value`, async ({ page }) => {

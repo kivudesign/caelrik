@@ -317,7 +317,8 @@ test.describe('grid', () => {
     await page.keyboard.press('Enter');
 
     const dialog = page.getByRole('dialog', { name: 'Edit Ada Lovelace' });
-    await expect(dialog).toBeVisible();
+    // The test server sends one file at a time: the form's script may wait behind the page's.
+    await expect(dialog).toBeVisible(slow);
     const name = dialog.getByRole('textbox', { name: /Name/ });
     await expect(name).toBeFocused();
     await expect(name).toHaveValue('Ada Lovelace');
