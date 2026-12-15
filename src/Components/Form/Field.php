@@ -1001,8 +1001,8 @@ final class Field
     }
 
     /**
-     * The field must be filled: the browser checks it, and the label shows a mark. Check it on the
-     * server too.
+     * The field must be filled: the browser and Form::validate() check it, and the label shows
+     * a mark.
      *
      * @param bool $required True to require it; false not to.
      */
@@ -1162,6 +1162,45 @@ final class Field
         $this->columnSpan = $span;
 
         return $this;
+    }
+
+    /**
+     * The rules the form checks on the server (Form::validate()), as the browser checks them:
+     * the field's type, required(), its attributes (lengths, bounds, step, pattern), equalTo(),
+     * message(), its choices and the texts of its own messages.
+     *
+     * @internal Used by Caelrik itself: it can change in any release.
+     *
+     * @return array{
+     *     type: string, required: bool, attributes: array<string, string|int|float|bool|null>,
+     *     equalTo: ?string, message: ?string, choices: array<string|int, string>, multiple: bool,
+     *     freeChoices: bool, minChoices: ?int, maxChoices: ?int, stars: int, codeLength: int,
+     *     alphanumeric: bool, periodType: string, keyMissing: string, keyDuplicate: string,
+     *     signatureMissing: string
+     * }
+     */
+    public function validationRules(): array
+    {
+        return [
+            'type' => $this->type,
+            'required' => $this->required,
+            'attributes' => $this->attributes,
+            'equalTo' => $this->equalTo,
+            'message' => $this->message,
+            'choices' => $this->choices,
+            'multiple' => $this->multiple || $this->type === 'checkboxes',
+            // Tags the user types, or options a remote() source gives: no fixed list to check.
+            'freeChoices' => $this->tags || $this->remote !== null,
+            'minChoices' => $this->minTags,
+            'maxChoices' => $this->maxTags,
+            'stars' => $this->stars,
+            'codeLength' => $this->codeLength,
+            'alphanumeric' => $this->alphanumeric,
+            'periodType' => $this->periodType,
+            'keyMissing' => $this->pairLabels['missing'],
+            'keyDuplicate' => $this->pairLabels['duplicate'],
+            'signatureMissing' => $this->signatureLabels['missing'],
+        ];
     }
 
     /**
