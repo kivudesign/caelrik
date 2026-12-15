@@ -1,7 +1,7 @@
 import { rowActionsHtml, rowCheckboxHtml } from './action.js';
 import { deepMerge } from './core.js';
 import { editableCellHtml, editValue, toText } from './grid-edit.js';
-import { escapeHtml } from './notification-config.js';
+import { escapeHtml } from './escape.js';
 
 // Caelrik endpoints answer {data, meta}: where DataTables finds the rows, the draw counter and
 // the row counts in it. DataTables 3 makes its own requests, without jQuery's dataFilter.

@@ -1,61 +1,38 @@
-import { deepMerge } from './core.js';
-
 export const TYPES = ['success', 'error', 'info', 'warning'];
 
-// Notyf inserts messages with innerHTML: messages are always escaped first.
-export function escapeHtml(text) {
-  return String(text)
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
-    .replaceAll('"', '&quot;')
-    .replaceAll("'", '&#39;');
-}
-
-// Notyf's screen-reader announcer uses textContent, so it must get the plain text back.
-export function unescapeHtml(html) {
-  return String(html)
-    .replaceAll('&#39;', "'")
-    .replaceAll('&quot;', '"')
-    .replaceAll('&gt;', '>')
-    .replaceAll('&lt;', '<')
-    .replaceAll('&amp;', '&');
-}
-
-export function buildNotyfConfig(options = {}) {
+// The toasts' settings, from the Notification component: where they show, how long each
+// type stays (0: until dismissed) and whether it has a dismiss button. Errors stay until
+// dismissed by default, and can always be dismissed.
+export function buildToastConfig(options = {}) {
   const duration = options.duration ?? 5000;
-  const errorDuration = options.errorDuration ?? 0;
   const dismissible = options.dismissible ?? true;
-
-  // Colors come from Bootstrap's CSS variables; text colors are set in SCSS for contrast.
   const type = (name, color, overrides = {}) => ({
-    type: name,
-    className: `caelrik-toast caelrik-toast-${name}`,
-    background: `var(--bs-${color})`,
-    duration,
-    dismissible,
-    ...overrides,
+    type: name, color, duration, dismissible, ...overrides,
   });
 
-  return deepMerge({
-    position: options.position ?? { x: 'right', y: 'top' },
+  return {
+    position: { x: 'right', y: 'top', ...options.position },
     duration,
-    dismissible,
-    ripple: false,
+    dismissLabel: options.labels?.dismiss ?? 'Dismiss notification',
     types: [
       type('success', 'success'),
-      type('error', 'danger', { duration: errorDuration, dismissible: true }),
-      type('info', 'info', { icon: false }),
-      type('warning', 'warning', { icon: false }),
+      type('error', 'danger', { duration: options.errorDuration ?? 0, dismissible: true }),
+      type('info', 'info'),
+      type('warning', 'warning'),
     ],
-  }, options.options);
+  };
 }
 
 export function toastFor(type, message) {
   if (!TYPES.includes(type)) {
     throw new TypeError(`Caelrik: unknown notification type "${type}".`);
   }
-  return { type, message: escapeHtml(message) };
+  return { type, message: String(message) };
+}
+
+// The settings of a type.
+export function typeOf(config, type) {
+  return config.types.find((entry) => entry.type === type);
 }
 
 // How long a toast of this type stays, in ms (0: until dismissed).

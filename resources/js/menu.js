@@ -12,7 +12,7 @@
 // menu and gives focus back to its button before the action runs, so a confirmation returns
 // focus there.
 import { actionHtml, fill } from './action.js';
-import { escapeHtml } from './notification-config.js';
+import { escapeHtml } from './escape.js';
 
 let menus = 0;
 

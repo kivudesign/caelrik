@@ -146,7 +146,7 @@ What the page tells you.
 | Component | PHP class | Library |
 |---|---|---|
 | [Modal](./modal) | `Caelrik\Ui\Components\Modal` | Bootstrap 5 |
-| [Notification](./notification) | `Caelrik\Ui\Components\Notification` | Notyf 3 |
+| [Notification](./notification) | `Caelrik\Ui\Components\Notification` | Bootstrap toasts |
 | [Badges, avatars, chips, tooltips, progress](./display) | `Badge`, `Avatar`, `Chip`, `Tooltip`, `Popover`, `Progress`, `Loader`, `Skeleton` | Bootstrap 5 |
 
 ### Modal

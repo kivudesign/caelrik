@@ -7,9 +7,12 @@ namespace Caelrik\Ui\Components;
 use Caelrik\Ui\Component;
 use Caelrik\Ui\Support\Html;
 use InvalidArgumentException;
+use LogicException;
 
 /**
- * Toast notifications (Notyf), typically from flash messages after a redirect.
+ * Toast notifications on Bootstrap's toasts, typically from flash messages after a redirect.
+ * Caelrik's script places, announces and closes them: no library, and no need for
+ * Bootstrap's script.
  *
  * Messages are always treated as text, never HTML. Errors stay until dismissed by
  * default, so they cannot disappear before being read. Without JavaScript the messages
@@ -219,6 +222,21 @@ final class Notification extends Component
         return $this->messages;
     }
 
+    /**
+     * Toasts have no library options: they are Caelrik's own. Set them with position(),
+     * duration(), errorDuration(), dismissible() and dismissLabel().
+     *
+     * @param array<string, mixed> $options
+     * @throws LogicException Always.
+     */
+    public function options(array $options): static
+    {
+        throw new LogicException(
+            'Notification has no library options: use position(), duration(), errorDuration(), dismissible()'
+            . ' and dismissLabel().',
+        );
+    }
+
     public function toArray(): array
     {
         return array_filter([
@@ -228,7 +246,6 @@ final class Notification extends Component
             'errorDuration' => $this->errorDuration,
             'dismissible' => $this->dismissible,
             'labels' => $this->dismissLabel === null ? null : ['dismiss' => $this->dismissLabel],
-            'options' => $this->options,
         ], static fn (mixed $value): bool => $value !== null && $value !== []);
     }
 

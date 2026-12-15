@@ -57,7 +57,7 @@ test('an element focused behind a toast is scrolled into the clear', async ({ pa
   await expect(toast).toBeVisible();
   // A stable stack: the success toast would expire and move the error toast up.
   await page.locator('.caelrik-toast-success').getByRole('button', { name: /Dismiss/i }).click();
-  await expect(page.locator('.notyf__toast')).toHaveCount(1);
+  await expect(page.locator('.caelrik-toast')).toHaveCount(1);
   await settled(page); // the remaining toast slides up
 
   // Put the link under the toast: same height on screen, by scrolling the page.
@@ -86,10 +86,12 @@ test('toasts never hide the focused element', async ({ page }) => {
   const hidden = [];
   for (let i = 0; i < 80; i += 1) {
     await page.keyboard.press('Tab');
-    const covered = await page.evaluate(() => {
+    const covered = await page.evaluate(async () => {
+      // Toasts make room in the next frame.
+      await new Promise((resolve) => { requestAnimationFrame(() => requestAnimationFrame(resolve)); });
       const element = document.activeElement;
       const a = element.getBoundingClientRect();
-      return [...document.querySelectorAll('.notyf__toast')].some((toast) => {
+      return [...document.querySelectorAll('.caelrik-toast')].some((toast) => {
         const b = toast.getBoundingClientRect();
         return !toast.contains(element) && a.width > 0
           && a.left >= b.left && a.right <= b.right && a.top >= b.top && a.bottom <= b.bottom;

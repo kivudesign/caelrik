@@ -11,6 +11,7 @@ use Caelrik\Ui\Components\Notification;
 use Caelrik\Ui\Components\Tabs;
 use Caelrik\Ui\Support\Html;
 use InvalidArgumentException;
+use LogicException;
 use PHPUnit\Framework\TestCase;
 
 final class ModalTabsNotificationTest extends TestCase
@@ -212,5 +213,13 @@ final class ModalTabsNotificationTest extends TestCase
         self::assertStringContainsString('<noscript><div class="alert alert-success" role="status">Saved &lt;b&gt;!&lt;/b&gt;</div>', $html);
         self::assertStringContainsString('<div class="alert alert-danger" role="alert">Failed</div></noscript>', $html);
         self::assertStringNotContainsString('<noscript>', Notification::make()->render());
+    }
+
+    public function testNotificationHasNoLibraryOptions(): void
+    {
+        $this->expectException(LogicException::class);
+        $this->expectExceptionMessage('Notification has no library options');
+
+        Notification::make()->options(['ripple' => true]);
     }
 }

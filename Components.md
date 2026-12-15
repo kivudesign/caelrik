@@ -98,7 +98,7 @@ The **Phase** column refers to the [roadmap](ROADMAP.md); "–" means not yet sc
 | Component | Library | License | Phase |
 |---|---|---|---|
 | Window / Dialog / Modal | Bootstrap Modal | MIT | 2 ✅ (`Modal`) |
-| Notification | Notyf | MIT | 2 ✅ (`Notification`) |
+| Notification | Bootstrap Toast markup (Caelrik's own script) | MIT | 2 ✅ (`Notification`) |
 | Actions: confirmation dialog, form in a modal (Filament) | Bootstrap Modal | MIT | 5 |
 | Record view (Filament infolists) | Native | – | 7 ✅ (`RecordView`) |
 | Stat tile, dashboard widgets | Native + a Sparkline and a Chart (Apache ECharts) in a TileLayout | Apache 2.0 | 7 ✅ (`Stat`, `Stats`) |
@@ -168,7 +168,7 @@ These were considered earlier and replaced because they are archived, unmaintain
 | Bootstrap Switch, Switchery | Bootstrap `form-switch` | Bootstrap 3 era / abandoned; native in Bootstrap 5 |
 | Spectrum, Pickr | Native `input type=color` | Spectrum is unmaintained and needs jQuery; the native picker needs no library |
 | RichFilemanager | elFinder | Abandoned |
-| Toastr | Notyf | Needs jQuery, unmaintained |
+| Toastr, Notyf | Bootstrap Toast markup, Caelrik's own script | Toastr needs jQuery and is unmaintained; Notyf has had no release since 2021 |
 | Accordion.js, jQuery UI Toolbar | Bootstrap Accordion, `btn-toolbar` | Native in Bootstrap 5 (jQuery UI has no Toolbar widget) |
 | jQuery contextMenu | Bootstrap dropdown + Popper | Avoid a jQuery-only dependency |
 | mmenu.js, MetisMenu | Bootstrap navbar and dropdowns | mmenu.js has a non-commercial license since v8; Bootstrap covers menus without a library |

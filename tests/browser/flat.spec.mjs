@@ -42,7 +42,7 @@ for (const mode of MODES) {
       await openComponents(page, { mode });
       const shadow = (selector) => page.locator(selector).first().evaluate((element) => getComputedStyle(element).boxShadow);
 
-      expect(await shadow('.notyf__toast')).toBe('none');
+      expect(await shadow('.caelrik-toast')).toBe('none');
       expect(await shadow('.caelrik-scheduler-dialog, #team-calendar')).toBe('none');
 
       const active = page.locator('#team-calendar .fc-button-active');
