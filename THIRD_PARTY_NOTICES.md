@@ -19,7 +19,6 @@ Caelrik UI is MIT licensed (see [LICENSE.md](LICENSE.md)). The built bundle in `
 | [Parchment](https://github.com/slab/parchment) (Quill dependency) | 3.x | BSD-3-Clause | `chunks/editor-*.js` |
 | [quill-delta](https://github.com/slab/delta), [eventemitter3](https://github.com/primus/eventemitter3), [lodash-es](https://lodash.com) (Quill dependencies) | – | MIT | `chunks/editor-*.js` |
 | [SortableJS](https://sortablejs.github.io/Sortable/) | 1.15 | MIT | `chunks/taskboard-*.js` |
-| [Notyf](https://carlosroso.com/notyf/) | 3.x | MIT | `chunks/notification-*.js`, `chunks/notification-*.css` |
 | [Leaflet](https://leafletjs.com) | 1.9 | BSD-2-Clause | `chunks/map-*.js`, `chunks/map-*.css` (its images inlined) |
 | [PDF.js](https://mozilla.github.io/pdf.js/) (`pdfjs-dist`: the library, its worker and the rules of its text layer) | 6.x | Apache-2.0 | `chunks/pdfviewer-*.js`, `chunks/pdf.worker.min-*.js`, `caelrik.css` |
 | [Plyr](https://plyr.io) (its script, stylesheet and icons) | 3.8 | MIT | `chunks/mediaplayer-*.js`, `chunks/mediaplayer-*.css`, `chunks/plyr-*.svg` |
@@ -28,7 +27,7 @@ Caelrik UI is MIT licensed (see [LICENSE.md](LICENSE.md)). The built bundle in `
 | [CodeMirror](https://codemirror.net) (`codemirror`, `@codemirror/*`: view, state, language, commands, search, autocomplete, lint and the javascript, php, html, css, json, sql, python, markdown and xml languages) and [Lezer](https://lezer.codemirror.net) (`@lezer/*`), with `style-mod`, `w3c-keyname` and `crelt` | 6.x | MIT | `chunks/form-code-*.js` and the language chunks |
 | [jQuery](https://jquery.com) (for elFinder, on a page that has no jQuery of its own) | 4.x | MIT | `chunks/jquery.module-*.js` |
 | [jQuery UI](https://jqueryui.com) (for elFinder: its script and the layout rules of its widgets, not its theme) | 1.14 | MIT | `chunks/jquery-ui-*.js`, `chunks/filemanager-*.css` |
-| [Bootstrap Icons](https://icons.getbootstrap.com) (the File Manager's icons, as data URIs) | 1.13 | MIT | `chunks/filemanager-*.css` |
+| [Bootstrap Icons](https://icons.getbootstrap.com) (the File Manager's icons, as data URIs; the toasts' four icons) | 1.13 | MIT | `chunks/filemanager-*.css`, `chunks/notification-*.js` |
 
 ## Peer dependencies (not bundled, loaded by the application)
 

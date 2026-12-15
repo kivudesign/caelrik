@@ -5,7 +5,7 @@
 // POST with `field`, `value` and `_method`. A refused value keeps the field open, with the
 // message linked to it. Controls are built with DOM methods (CSP).
 import { fill } from './action.js';
-import { escapeHtml } from './notification-config.js';
+import { escapeHtml } from './escape.js';
 
 // The same pencil as Grid::PENCIL (Bootstrap Icons, MIT).
 export const PENCIL = '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="currentColor" '

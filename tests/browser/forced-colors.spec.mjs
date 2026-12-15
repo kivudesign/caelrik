@@ -15,7 +15,7 @@ async function invisibleFocus(page, stops) {
     await page.keyboard.press('Tab');
     const result = await page.evaluate(() => {
       const element = document.activeElement;
-      if (!element || element === document.body || !element.closest('main, .notyf')) {
+      if (!element || element === document.body || !element.closest('main, .caelrik-toasts')) {
         return {};
       }
       const component = element.closest('[data-caelrik], .dt-container')?.id ?? null;
@@ -72,5 +72,5 @@ test('selected states use system colors or outlines', async ({ page }) => {
   expect(await style('.caelrik-tabs-vertical .nav-link.active', 'borderRightWidth')).toBe('3px');
   expect(await style('.caelrik-scheduler .fc-day-today', 'outlineStyle')).toBe('solid');
   expect(await style('.dt-container .page-item.active .page-link', 'forcedColorAdjust')).toBe('none');
-  expect(await style('.notyf__toast', 'borderTopStyle')).toBe('solid');
+  expect(await style('.caelrik-toast', 'borderTopStyle')).toBe('solid');
 });

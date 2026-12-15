@@ -165,7 +165,7 @@ test.describe('grid', () => {
     await expect(dialog.getByRole('button', { name: 'Delete' })).toBeFocused();
     await page.keyboard.press('Enter');
     // The endpoint answers through the test server: allow for a slow machine.
-    await expect(page.locator('.notyf')).toContainText('User 1 was deleted.', { timeout: 15_000 });
+    await expect(page.locator('.caelrik-toasts')).toContainText('User 1 was deleted.', { timeout: 15_000 });
     await expect(grid.getByRole('button', { name: 'Delete Ada Lovelace' })).toHaveCount(0);
     await expect(grid.getByRole('button', { name: 'Delete Alan Turing' })).toBeFocused();
   });
@@ -304,7 +304,7 @@ test.describe('grid', () => {
     await expect(dialog).toBeVisible();
     await dialog.getByRole('button', { name: 'Deactivate selected' }).click();
 
-    await expect(page.locator('.notyf')).toContainText('2 people were deactivated: Ada Lovelace, Margaret Hamilton.', slow);
+    await expect(page.locator('.caelrik-toasts')).toContainText('2 people were deactivated: Ada Lovelace, Margaret Hamilton.', slow);
     await expect(bar.getByRole('status')).toHaveText('No rows selected');
     await expect(all).toBeFocused();
   });
@@ -340,7 +340,7 @@ test.describe('grid', () => {
     // Saved: closed, its message shown, the rows reloaded, focus on the button again.
     await name.fill('Ada King');
     await dialog.getByRole('button', { name: 'Save' }).click();
-    await expect(page.locator('.notyf')).toContainText('Ada King was updated.', slow);
+    await expect(page.locator('.caelrik-toasts')).toContainText('Ada King was updated.', slow);
     await expect(dialog).toBeHidden();
     await expect(grid.getByRole('button', { name: 'Edit Ada Lovelace' })).toBeFocused(slow);
   });
@@ -348,7 +348,7 @@ test.describe('grid', () => {
   test('a server-side grid\'s row action sends its request and reloads the page of rows', async ({ page }) => {
     const grid = page.locator('#staff');
     await grid.getByRole('button', { name: 'Deactivate Grace Hopper' }).click();
-    await expect(page.locator('.notyf')).toContainText('Grace Hopper was deactivated.', { timeout: 15_000 });
+    await expect(page.locator('.caelrik-toasts')).toContainText('Grace Hopper was deactivated.', { timeout: 15_000 });
     await expect(grid.getByRole('button', { name: 'Deactivate Grace Hopper' })).toBeFocused({ timeout: 15_000 });
   });
 });

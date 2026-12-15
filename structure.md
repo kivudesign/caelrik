@@ -87,7 +87,7 @@ caelrik/
 │   │   ├── editor.js  editor-config.js      # Quill, loaded only for forms with an editor
 │   │   ├── upload.js  upload-config.js      # FilePond, loaded only for forms with uploads
 │   │   ├── modal.js  tabs.js  bootstrap-global.js   # Bootstrap JS (peer dependency)
-│   │   ├── notification.js  notification-config.js  # Notyf, Caelrik.notify()
+│   │   ├── notification.js  notification-config.js  # Bootstrap toasts, Caelrik.notify()
 │   │   ├── map.js  # Leaflet
 │   │   ├── filemanager.js  filemanager-config.js    # jQuery UI + the app's copy of elFinder
 │   │   ├── themebuilder.js  theme-css.js            # ThemeBuilder; theme stylesheet + contrast in JS

@@ -29,7 +29,7 @@
   - Inputmask masks
   - FullCalendar month, week and list views
   - Quill (content loading, submitted value, validation state) and FilePond (labelling, required file, fallback to a plain input)
-  - Bootstrap Modal (open on load, dialog semantics) and Tabs (URL hash, arrow keys), and Notyf (escaped messages, announcer text, sticky errors, named dismiss buttons)
+  - Bootstrap Modal (open on load, dialog semantics) and Tabs (URL hash, arrow keys), and the toasts (messages as text, announcer text, sticky errors, named dismiss buttons, pausing)
   - File Manager config and asset loading (CSP nonce, loaded once). elFinder itself is tested against the real connector over HTTP and in a browser, not in jsdom.
 - `npm test` first runs `tests/js/fixtures/build.php`, which renders the PHP components to HTML. JS tests always use the markup PHP really produces.
 - ECharts rendering is not tested in jsdom; its option, themes and lazy chunks are, and the charts are drawn and checked in a browser (`tests/browser/chart.spec.mjs`, under a strict CSP).

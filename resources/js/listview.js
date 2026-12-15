@@ -5,7 +5,7 @@
 // Changing page moves focus to the list, so keyboard and screen reader users start reading
 // at its first item; the status says which items are shown.
 import { actionHtml, fill } from './action.js';
-import { escapeHtml } from './notification-config.js';
+import { escapeHtml } from './escape.js';
 import { readEndpoint, reportEndpointError, unreachable } from './endpoint.js';
 
 const TYPING_DELAY = 300;

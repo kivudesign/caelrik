@@ -3,7 +3,7 @@
 // has one, sends the request with fetch and shows the answer's message, then fires
 // `caelrik:action` on the form (a grid reloads or removes the row).
 // Dialogs are built with DOM methods and textContent only (CSP).
-import { escapeHtml } from './notification-config.js';
+import { escapeHtml } from './escape.js';
 
 export const LABELS = {
   cancel: 'Cancel',
