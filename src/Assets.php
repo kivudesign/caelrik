@@ -14,8 +14,8 @@ use LogicException;
  * Renders the tags for the prebuilt bundle (public/caelrik.css and public/caelrik.js).
  *
  * caelrik.js is an ES module that loads each component's library from public/chunks/
- * only when that component is on the page. Module scripts are deferred, so jQuery and
- * Bootstrap (peer dependencies) only need to be included before these tags.
+ * only when that component is on the page. Module scripts are deferred, so Bootstrap (a peer
+ * dependency) only needs to be included before these tags.
  */
 final class Assets
 {

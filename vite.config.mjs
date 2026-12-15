@@ -6,7 +6,7 @@ import echartsThemes from './build/echarts-themes.mjs';
 //   public/caelrik.js     ES module entry (registry + lazy initializers)
 //   public/chunks/*.js    one chunk per component library, loaded only when used
 //   public/caelrik.css
-// jQuery is a peer dependency: `jquery` resolves to the page's window.jQuery.
+// jQuery is only in the File Manager's chunks, used when the page has none (jquery-load.js).
 //
 // A regular build is used rather than library mode, which never minifies ES output.
 export default defineConfig({
@@ -16,7 +16,6 @@ export default defineConfig({
   base: './',
   resolve: {
     alias: {
-      jquery: fileURLToPath(new URL('./resources/js/jquery-global.js', import.meta.url)),
       // Plyr's icons: its package does not export the file.
       '@plyr-dist': fileURLToPath(new URL('./node_modules/plyr/dist', import.meta.url)),
     },
@@ -28,8 +27,8 @@ export default defineConfig({
     modulePreload: false,
     // CSS imported by a lazy chunk (Quill, FilePond) is loaded with that chunk only.
     cssCodeSplit: true,
-    // CommonJS libraries (parts of DataTables) call require('jquery'): give them
-    // the shim's default export (window.jQuery), not its module namespace object.
+    // CommonJS libraries (parts of DataTables) get a module's default export from require(),
+    // not its namespace object.
     commonjsOptions: {
       requireReturnsDefault: 'auto',
     },

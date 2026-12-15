@@ -7,7 +7,7 @@ You build a component in PHP, print it in your template, and, for server-side da
 ## Requirements
 
 - PHP 8.2 or later, with `ext-fileinfo` for uploads
-- Bootstrap 5.3 (CSS, and `bootstrap.bundle.js` for Modal and Tabs) and jQuery 3.7 or 4 on the page
+- Bootstrap 5.3 (CSS, and `bootstrap.bundle.js` for Modal and Tabs) on the page
 - Optional: Laravel 11+ or Symfony 7 for the adapters
 
 ## Install
@@ -78,6 +78,7 @@ vendor/bin/caelrik-check web/assets/caelrik   # assets elsewhere
   - every file of the bundle, published and the same as the installed version's: a missing chunk or assets left from an older version are found;
   - Laravel: an `APP_KEY`, and sessions kept between requests (not `SESSION_DRIVER=array`), without which CSRF tokens fail;
   - Symfony: CSRF protection on (`framework.csrf_protection`).
+- **What it cannot see**: the scripts each page loads. Without errors, its last line says them: Bootstrap 5.3, before the Caelrik tags.
 - **Its exit code** is 1 when it finds an error, 0 otherwise (warnings included): run it after a deployment, or in CI, to stop on a missing or stale bundle.
 - **Assets from the CDN**: add `--cdn`. It checks that the installed version is a release, which the CDN has.
 
@@ -108,34 +109,31 @@ The PHP version and the npm version must match: the components and the bundle ch
 
 ## Load the assets
 
-Load Bootstrap and jQuery first, then the Caelrik tags in the `<head>`:
+Load Bootstrap first, then the Caelrik tags in the `<head>`:
 
 ::: code-group
 
 ```blade [Blade]
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
-<script src="https://cdn.jsdelivr.net/npm/jquery@4.0.0/dist/jquery.min.js" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" defer></script>
 <x-caelrik-assets />
 ```
 
 ```twig [Twig]
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
-<script src="https://cdn.jsdelivr.net/npm/jquery@4.0.0/dist/jquery.min.js" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" defer></script>
 {{ caelrik_assets() }}
 ```
 
 ```php [Plain PHP]
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
-<script src="https://cdn.jsdelivr.net/npm/jquery@4.0.0/dist/jquery.min.js" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" defer></script>
 <?= Caelrik\Ui\Assets::tags('/vendor/caelrik') ?>
 ```
 
 :::
 
-The tags are a stylesheet and one ES module (`caelrik.js`). Module scripts are deferred, so they run after jQuery and Bootstrap.
+The tags are a stylesheet and one ES module (`caelrik.js`). Module scripts are deferred, so they run after Bootstrap.
 
 ## Your first component
 

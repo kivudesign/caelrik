@@ -30,6 +30,13 @@ final class SetupCheck
     /** Extensions Caelrik UI needs everywhere. */
     public const REQUIRED_EXTENSIONS = ['json', 'mbstring'];
 
+    /**
+     * What each page loads before the Caelrik tags, which the check cannot see: said under a
+     * report without errors.
+     */
+    public const PAGE_SCRIPTS = 'On each page, load Bootstrap 5.3 (its CSS and bootstrap.bundle.js) before the'
+        . ' Caelrik tags.';
+
     /** Extensions some features need, with what needs them. */
     public const OPTIONAL_EXTENSIONS = [
         'fileinfo' => 'UploadHandler and the File Manager read the real type of uploaded files with it',
@@ -221,8 +228,8 @@ final class SetupCheck
     }
 
     /**
-     * The results as text, one line each, with the fix under a warning or an error, and a last
-     * line that sums them up.
+     * The results as text, one line each, with the fix under a warning or an error, a line
+     * that sums them up and, without errors, what each page loads (PAGE_SCRIPTS).
      *
      * @param list<CheckResult> $results The results.
      */
@@ -243,15 +250,17 @@ final class SetupCheck
         $errors = $count(CheckResult::ERROR);
         $warnings = $count(CheckResult::WARNING);
 
-        return $text . "\n" . match (true) {
-            $errors > 0 => sprintf(
+        if ($errors > 0) {
+            return $text . "\n" . sprintf(
                 '%s, %s: fix the errors above.',
                 self::count($errors, 'error', 'errors'),
                 self::count($warnings, 'warning', 'warnings'),
-            ),
-            $warnings > 0 => sprintf('Caelrik UI is set up, with %s.', self::count($warnings, 'warning', 'warnings')),
-            default => 'Caelrik UI is set up.',
-        } . "\n";
+            ) . "\n";
+        }
+
+        return $text . "\n" . ($warnings > 0
+            ? sprintf('Caelrik UI is set up, with %s.', self::count($warnings, 'warning', 'warnings'))
+            : 'Caelrik UI is set up.') . "\n" . self::PAGE_SCRIPTS . "\n";
     }
 
     /**

@@ -10,6 +10,8 @@ The demo answers elFinder in your browser, from a sample folder: browse it, sear
 
 ## Setup
 
+elFinder runs on jQuery, which comes with Caelrik: the File Manager loads it, with jQuery UI, only on a page that has one. A page that already has jQuery (3.7 or 4) keeps it: the File Manager uses that copy.
+
 ```bash
 composer require studio-42/elfinder
 php artisan vendor:publish --tag=caelrik-elfinder   # Laravel: elFinder's assets in public/vendor/elfinder

@@ -43,7 +43,7 @@ return response()->json($grid->respond(new EloquentDataSource(User::query()), $r
 composer require caelrik/ui
 ```
 
-Load Bootstrap 5.3 (CSS, and `bootstrap.bundle.js` for Modal and Tabs) and jQuery 3.7 or 4, then the Caelrik bundle:
+Load Bootstrap 5.3 (CSS, and `bootstrap.bundle.js` for Modal and Tabs), then the Caelrik bundle:
 
 | Setup | Publish assets | Assets tag | Render |
 |---|---|---|---|
@@ -88,7 +88,6 @@ As of December 2026; check each project for its current state.
 ### Limitations
 
 - **Bootstrap 5.3 only**: a Tailwind application would carry two styles.
-- **jQuery**, for the File Manager: the setup asks for it on every page until [#343](https://github.com/kivudesign/caelrik/issues/343) makes it the File Manager's only.
 - **Many libraries to keep up to date**, one of them without recent releases: Notyf ([#344](https://github.com/kivudesign/caelrik/issues/344)).
 - **Not for single-page apps**: an interface written in React, Vue or Angular is better served by its framework's suite.
 - **Breadth still growing**: the [roadmap](ROADMAP.md) lists the components to come; some are not yet as deep as a commercial suite's.
@@ -138,7 +137,7 @@ default-src 'self'; script-src 'self' 'nonce-…'; style-src 'self' 'nonce-…';
 img-src 'self' data:; font-src 'self' data:; connect-src 'self'
 ```
 
-`font-src data:` is needed for the Scheduler's toolbar icons. Add your CDN to `script-src` and `style-src` if Bootstrap and jQuery come from one.
+`font-src data:` is needed for the Scheduler's toolbar icons. Add your CDN to `script-src` and `style-src` if Bootstrap comes from one.
 
 The File Manager also needs `style-src-attr 'unsafe-inline'`: elFinder builds its interface with inline `style` attributes. That directive allows style attributes only (they cannot run code); scripts and `<style>` elements still require the nonce.
 
