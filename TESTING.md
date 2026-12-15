@@ -68,7 +68,7 @@ On failure, `test-results/` holds a screenshot and a trace for each failed test 
 
 Theme checks: `custom-theme.spec.mjs` (a generated theme on every base and mode), `theme-builder.spec.mjs` and `theme-builder-a11y.spec.mjs` (live preview, export, import, save, the no-JavaScript form, keyboard only, forced colors, exported themes on every component). In Jest, `presets.test.js` compares the presets with the compiled themes and `theme-css.test.js` checks that the ThemeBuilder's JavaScript writes the same stylesheet as `Theme::toCss()`.
 
-Other browser checks: `forced-colors.spec.mjs` (focus visible on every tab stop in Windows High Contrast), `motion.spec.mjs` (reduced motion), `wcag22.spec.mjs` (target size, focus not obscured), `scheduler.spec.mjs` (event dialog) and `chart.spec.mjs` (series without color).
+Other browser checks: `forced-colors.spec.mjs` (focus visible on every tab stop in Windows High Contrast), `motion.spec.mjs` (reduced motion), `wcag22.spec.mjs` (target size, focus not obscured), `scheduler.spec.mjs` (event dialog), `chart.spec.mjs` (series without color) and `no-jquery.spec.mjs` (a grid, a chart and a form on a page without jQuery).
 
 ### Documentation site (`npm run test:site`)
 

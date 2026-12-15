@@ -10,6 +10,14 @@ The demo answers elFinder in your browser, from a sample folder: browse it, sear
 
 ## Setup
 
+The File Manager is the only component that needs jQuery (3.7 or 4): elFinder runs on it. Load it on the page before the Caelrik tags:
+
+```html
+<script src="https://cdn.jsdelivr.net/npm/jquery@4.0.0/dist/jquery.min.js" defer></script>
+```
+
+Without it, the File Manager does not start, and the console says so.
+
 ```bash
 composer require studio-42/elfinder
 php artisan vendor:publish --tag=caelrik-elfinder   # Laravel: elFinder's assets in public/vendor/elfinder

@@ -405,6 +405,11 @@ if ($path === '/markdown') {
     exit;
 }
 
+if ($path === '/no-jquery') {
+    require __DIR__ . '/no-jquery-page.php';
+    exit;
+}
+
 if ($path === '/refresh') {
     require __DIR__ . '/refresh-page.php';
     exit;

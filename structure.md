@@ -91,7 +91,7 @@ caelrik/
 │   │   ├── map.js  # Leaflet
 │   │   ├── filemanager.js  filemanager-config.js    # jQuery UI + the app's copy of elFinder
 │   │   ├── themebuilder.js  theme-css.js            # ThemeBuilder; theme stylesheet + contrast in JS
-│   │   └── jquery-global.js      # `jquery` → window.jQuery (peer dependency)
+│   │   └── jquery-global.js      # `jquery` → window.jQuery (the File Manager's peer dependency)
 │   └── scss/
 │       ├── _variables.scss
 │       ├── _components.scss

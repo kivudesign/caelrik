@@ -49,7 +49,6 @@ if (parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH) === '/people.json') {
     <meta charset="utf-8">
     <title>People</title>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
-    <script src="https://cdn.jsdelivr.net/npm/jquery@4.0.0/dist/jquery.min.js" defer></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" defer></script>
     <?= Assets::tags('/vendor/caelrik') ?>
 </head>

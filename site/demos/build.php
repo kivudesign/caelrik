@@ -62,8 +62,8 @@ if (!is_dir($public . '/demos')) {
     mkdir($public . '/demos', 0755, true);
 }
 
-// A page of the site's demos: Bootstrap, jQuery, Caelrik, and the runtime that answers the
-// demos' requests and follows ?mode=dark.
+// A page of the site's demos: Bootstrap, jQuery when a File Manager needs it, Caelrik, and the
+// runtime that answers the demos' requests and follows ?mode=dark.
 $page = static fn (string $title, string $body, string $head): string => '<!doctype html>' . "\n"
     . '<html lang="en">' . "\n"
     . '<head>' . "\n"
@@ -72,7 +72,9 @@ $page = static fn (string $title, string $body, string $head): string => '<!doct
     . '<title>' . Html::escape($title) . ' — Caelrik UI demo</title>' . "\n"
     . '<link rel="icon" href="../logo.svg" type="image/svg+xml">' . "\n"
     . '<link rel="stylesheet" href="../demo-assets/bootstrap/css/bootstrap.min.css">' . "\n"
-    . '<script src="../demo-assets/jquery/jquery.min.js" defer></script>' . "\n"
+    . (str_contains($body, 'data-caelrik="filemanager"')
+        ? '<script src="../demo-assets/jquery/jquery.min.js" defer></script>' . "\n"
+        : '')
     . '<script src="../demo-assets/bootstrap/js/bootstrap.bundle.min.js" defer></script>' . "\n"
     . Assets::tags('../demo-assets/caelrik') . "\n"
     // After caelrik.css: sets data-bs-theme from ?mode=.

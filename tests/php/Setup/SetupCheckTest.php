@@ -134,15 +134,23 @@ final class SetupCheckTest extends TestCase
     public function testReportAndExitCode(): void
     {
         $ok = [CheckResult::ok('PHP 8.4')];
-        self::assertSame("[ok] PHP 8.4\n\nCaelrik UI is set up.\n", SetupCheck::report($ok));
+        self::assertSame(
+            "[ok] PHP 8.4\n\nCaelrik UI is set up.\n" . SetupCheck::PAGE_SCRIPTS . "\n",
+            SetupCheck::report($ok),
+        );
+        self::assertStringContainsString('jQuery 3.7 or 4 too on pages with a File Manager', SetupCheck::PAGE_SCRIPTS);
         self::assertSame(0, SetupCheck::exitCode($ok));
 
         $warned = [...$ok, CheckResult::warning('No fileinfo.', 'Enable it.')];
-        self::assertStringEndsWith("[warning] No fileinfo.\n        Enable it.\n\nCaelrik UI is set up, with 1 warning.\n", SetupCheck::report($warned));
+        self::assertStringEndsWith(
+            "[warning] No fileinfo.\n        Enable it.\n\nCaelrik UI is set up, with 1 warning.\n" . SetupCheck::PAGE_SCRIPTS . "\n",
+            SetupCheck::report($warned),
+        );
         self::assertSame(0, SetupCheck::exitCode($warned));
 
         $failed = [...$warned, CheckResult::error('No assets.', 'Publish them.')];
         self::assertStringEndsWith("\n1 error, 1 warning: fix the errors above.\n", SetupCheck::report($failed));
+        self::assertStringNotContainsString('jQuery', SetupCheck::report($failed));
         self::assertSame(1, SetupCheck::exitCode($failed));
     }
 

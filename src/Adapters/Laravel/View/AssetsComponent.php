@@ -10,8 +10,8 @@ use Illuminate\View\Component;
 
 /**
  * <x-caelrik-assets /> or <x-caelrik-assets custom-theme="/css/acme.css" />
- * — load jQuery and Bootstrap before it. `theme` is deprecated: "bootstrap" is the only
- * look since 0.2.0.
+ * — load Bootstrap before it, and jQuery on a page with a File Manager. `theme` is
+ * deprecated: "bootstrap" is the only look since 0.2.0.
  */
 final class AssetsComponent extends Component
 {

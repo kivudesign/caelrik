@@ -5,8 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>@yield('title') — Caelrik UI</title>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
-    <script src="https://cdn.jsdelivr.net/npm/jquery@4.0.0/dist/jquery.min.js" defer></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" defer></script>
+    {{-- Scripts a page needs before the bundle: jQuery, on the File Manager's page. --}}
+    @stack('scripts')
     {{-- The theme saved with the theme builder (CaelrikThemeController), if any. --}}
     @php($savedTheme = \App\Http\Controllers\CaelrikThemeController::saved())
     <x-caelrik-assets :custom-theme="$savedTheme ? asset('css/caelrik-theme.css') : null" />

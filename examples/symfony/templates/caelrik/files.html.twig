@@ -2,6 +2,11 @@
 
 {% block title %}File manager{% endblock %}
 
+{# The File Manager is the only component that needs jQuery. #}
+{% block scripts %}
+    <script src="https://cdn.jsdelivr.net/npm/jquery@4.0.0/dist/jquery.min.js" defer></script>
+{% endblock %}
+
 {% block content %}
     {{ caelrik(fileManager) }}
 {% endblock %}

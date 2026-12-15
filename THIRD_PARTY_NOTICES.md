@@ -34,7 +34,7 @@ Caelrik UI is MIT licensed (see [LICENSE.md](LICENSE.md)). The built bundle in `
 | Library | Version | License |
 |---|---|---|
 | [Bootstrap](https://getbootstrap.com) (CSS; `bootstrap.bundle.js` for Modal and Tabs) | 5.3 | MIT |
-| [jQuery](https://jquery.com) | 3.7 or 4 | MIT |
+| [jQuery](https://jquery.com) (for the File Manager only: elFinder needs it) | 3.7 or 4 | MIT |
 | [elFinder](https://github.com/Studio-42/elFinder) (`studio-42/elfinder`, for the File Manager: connector, JS, CSS, images) | 2.1 | BSD-3-Clause |
 
 ## PHP dependencies (installed by Composer)

@@ -6,7 +6,7 @@ import echartsThemes from './build/echarts-themes.mjs';
 //   public/caelrik.js     ES module entry (registry + lazy initializers)
 //   public/chunks/*.js    one chunk per component library, loaded only when used
 //   public/caelrik.css
-// jQuery is a peer dependency: `jquery` resolves to the page's window.jQuery.
+// jQuery is a peer dependency of the File Manager: `jquery` resolves to the page's window.jQuery.
 //
 // A regular build is used rather than library mode, which never minifies ES output.
 export default defineConfig({

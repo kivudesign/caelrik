@@ -542,7 +542,7 @@ var caelrikExample = (function () {
       if (isDemo(url)) {
         this.demo = { url: target };
       } else if (caelrikExample.handles(target)) {
-        // The example app's endpoints: the grid's rows (DataTables asks with jQuery).
+        // The example app's endpoints: the grid's rows.
         this.demo = { url: target, example: String(method).toUpperCase() };
       } else {
         this.demo = null;

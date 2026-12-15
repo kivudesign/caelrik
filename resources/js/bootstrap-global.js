@@ -1,4 +1,4 @@
-// Bootstrap's JS is a peer dependency (the page loads bootstrap.bundle.js), like jQuery.
+// Bootstrap's JS is a peer dependency (the page loads bootstrap.bundle.js), like jQuery for the File Manager.
 export function bootstrapComponent(name) {
   const component = window.bootstrap?.[name];
   if (!component) {

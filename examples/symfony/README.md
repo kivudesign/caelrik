@@ -53,7 +53,7 @@ Then open `/caelrik/grid`, `/caelrik/chart`, `/caelrik/form`, `/caelrik/schedule
 
 ## What it shows
 
-- **`{{ caelrik_assets(asset('bundles/caelrik')) }}`** prints the `<link>` and `<script>` tags for the bundle. Load jQuery and Bootstrap before it. Add `customTheme: '...'` to load your own theme (see [THEMING.md](../../THEMING.md)).
+- **`{{ caelrik_assets(asset('bundles/caelrik')) }}`** prints the `<link>` and `<script>` tags for the bundle. Load Bootstrap before it, and jQuery on pages with a File Manager. Add `customTheme: '...'` to load your own theme (see [THEMING.md](../../THEMING.md)).
 - **`{{ caelrik(grid) }}`** renders any Caelrik component. The output is already escaped, and the function is marked `is_safe`.
 - **`Grid::respond()` + `DoctrineDataSource`**
   - Paging, sorting and search run in DQL.

@@ -71,4 +71,4 @@ The example's own pages have real endpoints:
 
 The switch in the app bar adds `?mode=dark` or `?mode=light`; the choice is kept in the session for the next pages.
 
-Bootstrap and jQuery come from a CDN here. Caelrik's own bundle is served from `public/` under `/assets/`.
+Bootstrap, and jQuery on the File manager's page, come from a CDN here. Caelrik's own bundle is served from `public/` under `/assets/`.
