@@ -11,7 +11,7 @@ use Twig\TwigFunction;
 
 /**
  * {{ caelrik_assets() }} or {{ caelrik_assets(customTheme: '/css/acme.css') }}
- * — load Bootstrap before it, and jQuery on a page with a File Manager.
+ * — load Bootstrap before it.
  * {{ caelrik(grid) }}    — renders any Caelrik component.
  */
 final class CaelrikTwigExtension extends AbstractExtension

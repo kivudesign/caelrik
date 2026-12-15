@@ -35,7 +35,7 @@ final class SetupCheck
      * report without errors.
      */
     public const PAGE_SCRIPTS = 'On each page, load Bootstrap 5.3 (its CSS and bootstrap.bundle.js) before the'
-        . ' Caelrik tags, and jQuery 3.7 or 4 too on pages with a File Manager.';
+        . ' Caelrik tags.';
 
     /** Extensions some features need, with what needs them. */
     public const OPTIONAL_EXTENSIONS = [

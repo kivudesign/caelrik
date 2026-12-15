@@ -405,7 +405,7 @@ if ($path === '/markdown') {
     exit;
 }
 
-if ($path === '/no-jquery') {
+if ($path === '/no-jquery' || $path === '/no-jquery/files') {
     require __DIR__ . '/no-jquery-page.php';
     exit;
 }

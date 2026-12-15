@@ -15,8 +15,7 @@ use LogicException;
  *
  * caelrik.js is an ES module that loads each component's library from public/chunks/
  * only when that component is on the page. Module scripts are deferred, so Bootstrap (a peer
- * dependency) only needs to be included before these tags, and jQuery too on a page with a
- * File Manager.
+ * dependency) only needs to be included before these tags.
  */
 final class Assets
 {

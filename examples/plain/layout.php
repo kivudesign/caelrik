@@ -170,9 +170,6 @@ $layout = AdminLayout::make('example')
     <link rel="icon" href="/logo.svg" type="image/svg+xml">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" defer></script>
-<?php if (($pageEntry['page'] ?? null) === 'files') : // The File Manager is the only component that needs jQuery. ?>
-    <script src="https://cdn.jsdelivr.net/npm/jquery@4.0.0/dist/jquery.min.js" defer></script>
-<?php endif ?>
     <?= Assets::tags('/assets', customTheme: $customTheme) ?>
     <link rel="stylesheet" href="/example.css">
 </head>

@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { openComponents } from './helpers.mjs';
 
-// Only the File Manager needs jQuery: a page with a grid, a chart and a form works without it.
+// The page loads no jQuery: the components need none, and the File Manager loads Caelrik's.
 test.describe('a page without jQuery', () => {
   test('its grid, chart and form start, with no error', async ({ page }) => {
     const errors = await openComponents(page, { path: '/no-jquery' });
@@ -33,5 +33,13 @@ test.describe('a page without jQuery', () => {
     const sent = page.waitForRequest((request) => request.method() === 'POST' && request.url().includes('/no-jquery'));
     await page.getByRole('button', { name: 'Send' }).click();
     await sent;
+  });
+
+  test('a File Manager loads Caelrik\'s jQuery and shows the files', async ({ page }) => {
+    const errors = await openComponents(page, { path: '/no-jquery/files' });
+    expect(errors).toEqual([]);
+    expect(await page.evaluate(() => typeof window.jQuery?.fn?.elfinder)).toBe('function');
+    await expect(page.locator('#files .elfinder-navbar-root-local')).toHaveAttribute('title', 'Shared files');
+    await expect(page.locator('#files .elfinder-cwd')).toBeVisible();
   });
 });

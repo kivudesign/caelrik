@@ -138,7 +138,6 @@ final class SetupCheckTest extends TestCase
             "[ok] PHP 8.4\n\nCaelrik UI is set up.\n" . SetupCheck::PAGE_SCRIPTS . "\n",
             SetupCheck::report($ok),
         );
-        self::assertStringContainsString('jQuery 3.7 or 4 too on pages with a File Manager', SetupCheck::PAGE_SCRIPTS);
         self::assertSame(0, SetupCheck::exitCode($ok));
 
         $warned = [...$ok, CheckResult::warning('No fileinfo.', 'Enable it.')];
@@ -150,7 +149,7 @@ final class SetupCheckTest extends TestCase
 
         $failed = [...$warned, CheckResult::error('No assets.', 'Publish them.')];
         self::assertStringEndsWith("\n1 error, 1 warning: fix the errors above.\n", SetupCheck::report($failed));
-        self::assertStringNotContainsString('jQuery', SetupCheck::report($failed));
+        self::assertStringNotContainsString('Bootstrap 5.3', SetupCheck::report($failed));
         self::assertSame(1, SetupCheck::exitCode($failed));
     }
 

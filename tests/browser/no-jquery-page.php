@@ -1,18 +1,23 @@
 <?php
 
 /**
- * A page with no jQuery, included by server.php (GET /no-jquery): a grid, a chart and a form
- * with a searchable select. Only the File Manager needs jQuery.
+ * A page with no jQuery, included by server.php: a grid, a chart and a form with a searchable
+ * select (GET /no-jquery), or a File Manager, which loads Caelrik's jQuery (GET /no-jquery/files).
  */
 
 declare(strict_types=1);
 
 use Caelrik\Ui\Assets;
 use Caelrik\Ui\Components\Chart;
+use Caelrik\Ui\Components\FileManager;
 use Caelrik\Ui\Components\Form;
 use Caelrik\Ui\Components\Form\Field;
 use Caelrik\Ui\Components\Grid;
 
+/** @var string $path */
+$files = $path === '/no-jquery/files'
+    ? FileManager::make('files')->title('Shared files')->url('/files/connector')->assetsUrl('/elfinder')->height(380)
+    : null;
 $people = Grid::make('people')->caption('People')
     ->column('name', 'Name')->column('city', 'City')
     ->rows([
@@ -45,9 +50,13 @@ $contact = Form::make('contact')
 <body>
 <main class="container py-3">
     <h1>No jQuery</h1>
+<?php if ($files !== null) : ?>
+    <?= $files ?>
+<?php else : ?>
     <?= $people ?>
     <?= $orders ?>
     <?= $contact ?>
+<?php endif ?>
 </main>
 </body>
 </html>

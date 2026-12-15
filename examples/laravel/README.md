@@ -51,7 +51,7 @@ Then open `/caelrik/grid`, `/caelrik/chart`, `/caelrik/form`, `/caelrik/schedule
 
 ## What it shows
 
-- **`<x-caelrik-assets />`** prints the `<link>` and `<script>` tags for the bundle. Load Bootstrap before it, and jQuery on pages with a File Manager. Add `custom-theme="..."` to load your own theme (see [THEMING.md](../../THEMING.md)).
+- **`<x-caelrik-assets />`** prints the `<link>` and `<script>` tags for the bundle. Load Bootstrap before it. Add `custom-theme="..."` to load your own theme (see [THEMING.md](../../THEMING.md)).
 - **`<x-caelrik :component="$grid" />`** renders any Caelrik component.
 - **`Grid::respond()` + `EloquentDataSource`**
   - Paging, sorting and search run in SQL.

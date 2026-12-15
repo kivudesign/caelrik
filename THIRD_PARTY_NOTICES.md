@@ -26,7 +26,8 @@ Caelrik UI is MIT licensed (see [LICENSE.md](LICENSE.md)). The built bundle in `
 | [marked](https://marked.js.org) | 18.x | MIT | `chunks/form-markdown-*.js` |
 | [DOMPurify](https://github.com/cure53/DOMPurify) | 3.x | Apache-2.0 (or MPL-2.0) | `chunks/form-markdown-*.js` |
 | [CodeMirror](https://codemirror.net) (`codemirror`, `@codemirror/*`: view, state, language, commands, search, autocomplete, lint and the javascript, php, html, css, json, sql, python, markdown and xml languages) and [Lezer](https://lezer.codemirror.net) (`@lezer/*`), with `style-mod`, `w3c-keyname` and `crelt` | 6.x | MIT | `chunks/form-code-*.js` and the language chunks |
-| [jQuery UI](https://jqueryui.com) (for elFinder: its script and the layout rules of its widgets, not its theme) | 1.14 | MIT | `chunks/filemanager-*.js`, `chunks/filemanager-*.css` |
+| [jQuery](https://jquery.com) (for elFinder, on a page that has no jQuery of its own) | 4.x | MIT | `chunks/jquery.module-*.js` |
+| [jQuery UI](https://jqueryui.com) (for elFinder: its script and the layout rules of its widgets, not its theme) | 1.14 | MIT | `chunks/jquery-ui-*.js`, `chunks/filemanager-*.css` |
 | [Bootstrap Icons](https://icons.getbootstrap.com) (the File Manager's icons, as data URIs) | 1.13 | MIT | `chunks/filemanager-*.css` |
 
 ## Peer dependencies (not bundled, loaded by the application)
@@ -34,7 +35,6 @@ Caelrik UI is MIT licensed (see [LICENSE.md](LICENSE.md)). The built bundle in `
 | Library | Version | License |
 |---|---|---|
 | [Bootstrap](https://getbootstrap.com) (CSS; `bootstrap.bundle.js` for Modal and Tabs) | 5.3 | MIT |
-| [jQuery](https://jquery.com) (for the File Manager only: elFinder needs it) | 3.7 or 4 | MIT |
 | [elFinder](https://github.com/Studio-42/elFinder) (`studio-42/elfinder`, for the File Manager: connector, JS, CSS, images) | 2.1 | BSD-3-Clause |
 
 ## PHP dependencies (installed by Composer)
