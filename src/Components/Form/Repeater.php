@@ -130,7 +130,7 @@ final class Repeater
     }
 
     /**
-     * The fewest rows: Remove is disabled at this count. Check it on the server too.
+     * The fewest rows: Remove is disabled at this count, and Form::validate() checks it.
      */
     public function min(int $min): self
     {
@@ -144,7 +144,7 @@ final class Repeater
     }
 
     /**
-     * The most rows: Add is disabled at this count. Check it on the server too.
+     * The most rows: Add is disabled at this count, and Form::validate() checks it.
      */
     public function max(?int $max): self
     {
@@ -242,6 +242,19 @@ final class Repeater
     public function getName(): string
     {
         return $this->name;
+    }
+
+    /**
+     * The rules the form checks on the server (Form::validate()): the fewest and most rows,
+     * and the fields of a row.
+     *
+     * @internal Used by Caelrik itself: it can change in any release.
+     *
+     * @return array{min: int, max: ?int, schema: list<Field>}
+     */
+    public function validationRules(): array
+    {
+        return ['min' => $this->min, 'max' => $this->max, 'schema' => $this->schema];
     }
 
     /**

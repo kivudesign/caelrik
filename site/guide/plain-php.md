@@ -62,18 +62,24 @@ if (parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH) === '/people.json') {
 
 ## Forms and CSRF
 
-Give forms a token and check it with `hash_equals()`. Pass server-side errors and the old input back, so the form shows them:
+Give forms a token and check it with `hash_equals()`. Check the values with the form's own rules (`validate()`), and pass the errors and the old input back, so the form shows them:
 
 ```php
 $form = Form::make('contact')
     ->action('/contact')
     ->csrf($_SESSION['csrf'])
-    ->add(Field::email('email')->required(), Field::textarea('message')->required()->minLength(10))
-    ->errors($errors)       // ['email' => 'Please enter a valid e-mail address.']
-    ->values($_POST);
+    ->add(Field::email('email')->required(), Field::textarea('message')->required()->minLength(10));
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $errors = $form->validate($_POST);   // ['email' => 'Enter an e-mail address, such as name@example.com.']
+    if ($errors === []) {
+        // Send the message, then redirect.
+    }
+    $form->errors($errors)->values($_POST);
+}
 ```
 
-Client-side validation is a convenience only: always validate again on the server.
+Client-side validation is a convenience only: `validate()` checks the same rules on the server, where they count.
 
 ## The example
 

@@ -13,14 +13,15 @@ Bootstrap forms whose fields are checked in the browser before they are sent, in
 | `action($url)`, `method('POST')` | the page, `POST` | `PUT`, `PATCH` and `DELETE` are sent as `POST` with a `_method` field (the Laravel and Symfony convention). |
 | `csrf($token, $field = '_token')` | none | A hidden CSRF field. |
 | `add(Field ...$fields)` |  | The fields, in order. |
+| `validate($input)` | | Checks the submitted values against the form's rules, on the server: see [On the server](#on-the-server). |
 | `errors([...])` | none | Server-side errors: `field => message` or `field => [messages]`; `address.city` matches `address[city]`, and an error on one item of an array field (`tags.1`) shows under the field. |
 | `values($_POST)` | none | Old input after a failed submit (passwords are never refilled). |
 | `errorSummary($enabled = true, $title = 'There is a problem')` | off | Lists every error at the top with a link to each field, and moves focus to it after a failed submit. |
 | `floatingLabels()` | off | Bootstrap floating labels. |
-| `labels([...])` | English | Translates the messages of the browser's checks: see [Validation](#validation). |
+| `labels([...])` | English | Translates the messages of the form's checks, in the browser and on the server: see [Messages](#messages). |
 | `submit($label)` | `'Submit'` | The submit button's label; `null` renders none (e.g. a form whose button is in a modal footer). |
 
-Client-side validation is a convenience: always validate again on the server and pass the messages to `errors()`.
+Client-side validation is a convenience: always validate again on the server, with [`validate()`](#on-the-server), and pass the messages to `errors()`.
 
 ## Validation
 
@@ -31,12 +32,37 @@ Before the form is sent, the browser checks each field against the rules PHP wro
 - **A button with `formnovalidate`** (a "Save draft" button) sends the form unchecked.
 
 ::: warning The server's check is the one that counts
-The browser's check helps users fix their mistakes before they send the form. Anyone can bypass it: change the page in the browser's inspector, turn JavaScript off, or send the request without the page. Validate every value again on the server, and pass the messages to `errors()`.
+The browser's check helps users fix their mistakes before they send the form. Anyone can bypass it: change the page in the browser's inspector, turn JavaScript off, or send the request without the page. Check every value again on the server: `validate()` checks the same rules, and `errors()` shows its messages.
 :::
+
+### On the server
+
+`validate($input)` checks the submitted values against the form's own rules, as the browser does: the rules are written once, on the fields.
+
+```php
+$form = Form::make('signup')->action('/signup')->add(
+    Field::text('name')->required()->maxLength(80),
+    Field::email('email')->required(),
+    Field::select('country', ['fr' => 'France', 'ca' => 'Canada']),
+);
+
+$errors = $form->validate($_POST);   // [] or ['email' => 'Enter an e-mail address, such as name@example.com.']
+if ($errors !== []) {
+    echo $form->errors($errors)->values($_POST);
+    return;
+}
+```
+
+- **The same rules and messages** as the browser's, in the same order: one message per field, its `message()` or the form's `labels()`.
+- **What the page does not let users send**: a select's, a radio group's or a checkbox group's value must be one of its choices (a value added in the inspector is refused), a rating one of its stars, and a repeater has from `min()` to `max()` rows. Tags and `remote()` selects take any value.
+- **Errors are keyed** as `errors()` reads them: `address.city`, `stay.end`, `headers.2.key`, `lines.2.qty`.
+- **Left to you**: file fields, which the [UploadHandler](./upload) checks, and what only the application knows (an e-mail already used, a code to check). Add those messages to the array before `errors()`.
+
+In Laravel, pass `$request->all()`; in Symfony, `$request->request->all()`.
 
 ### Messages
 
-Each rule has an English message; `labels()` translates them, and a field's `message()` replaces all of its own:
+Each rule has an English message, the same in the browser and on the server; `labels()` translates them, and a field's `message()` replaces all of its own:
 
 ```php
 Form::make('signup')->labels([
@@ -59,6 +85,8 @@ Form::make('signup')->labels([
 | `equalTo` | This does not match. | |
 | `minChoices`, `maxChoices` | Choose at least %s. / Choose at most %s. | the number |
 | `after` | This must be on or after the start. | |
+| `choice` | Choose one of the options. (The server's only.) | |
+| `minRows`, `maxRows` | Add at least %s. / Keep at most %s. (The server's only: a repeater's rows.) | the number |
 
 A one-time code, a signature and a key-value list have their own messages: `message()`, `signatureLabels()` and `keyValueLabels()` translate them.
 
@@ -102,7 +130,7 @@ Fields keep their order in the error summary and for screen readers: columns onl
 
 - **Next** checks the current step's fields, with the error summary if the form has one, and moves to the next step only if they are valid. Enter in a field means Next, except on the last step.
 - **Back** needs no check, and keeps what was typed.
-- **The submit button** (`submit($label)`) is on the last step. The whole form is sent at once, like any other form: validate it all again on the server.
+- **The submit button** (`submit($label)`) is on the last step. The whole form is sent at once, like any other form: `validate()` checks it all on the server.
 - **After a failed submit**, in the browser or from the server's `errors()`, the form shows the first step with an error.
 
 Each step is a `Section::make()` (not a fieldset, nor collapsible). Inside, use any field, `columns()` and nested sections; hidden fields can stay outside the steps. Translate the texts with `wizard(next: 'Suivant', previous: 'Retour', progress: 'Progression', stepOf: 'Étape %d sur %d : ', completed: 'terminée')`.
@@ -122,7 +150,7 @@ A repeater is a group of fields the user repeats: order lines, addresses, contac
 | `Repeater::make($name, $label)` |  | Added to a form or a section like a field. |
 | `schema(Field ...$fields)` | **required** | One row's fields, named relative to the row. Any field except files, rich text and hidden fields. |
 | `columns()`, and `columnSpan()` on the fields | `1` | The row's layout. `columnSpan()` on the repeater sets its width in the form. |
-| `min($n)`, `max($n)` | `0`, none | Remove is disabled at `min`, Add at `max`. Check both on the server too. |
+| `min($n)`, `max($n)` | `0`, none | Remove is disabled at `min`, Add at `max`. `validate()` checks both on the server. |
 | `defaultItems($n)` | `1` | How many empty rows a new form starts with (1; at least `min`). |
 | `reorderable()` | off | Move up and Move down buttons; rows submit in their order on screen. |
 | `value([...])` | none | The rows to edit, e.g. a record's lines: a list of `field => value` arrays. |
@@ -178,7 +206,7 @@ Every builder takes the field's name (what the form submits: letters, digits, `_
 
 | Method | Default | Use |
 |---|---|---|
-| `required($required = true)` | off | Must be filled: the browser checks it, and the label shows a mark. Check it on the server too. |
+| `required($required = true)` | off | Must be filled: the browser and `validate()` check it, and the label shows a mark. |
 | `placeholder($placeholder)` | none | A hint inside an empty field, or a select's first, empty choice. Not a label. |
 | `help($help)` | none | A short text under the field, read with it by screen readers. |
 | `value($value)` | empty | The value at first: a string or a number; a list for a multiple select or checkboxes; `true` to check a checkbox. The form's `values()` take its place after a failed submit. |
@@ -248,7 +276,7 @@ Field::tags('skills', ['PHP', 'Laravel', 'Vue'])
 
 A tag that is already there in another case (`php` when `PHP` exists) is not added twice, and Enter never submits the form while a tag is being typed. `remote()` loads the suggestions from your endpoint, as for a select; use `value: 'name'` so the tag's text is submitted.
 
-Tags are user input: check them on the server, e.g. `'skills' => ['array', 'max:5'], 'skills.*' => ['string', 'max:30']` (Laravel). An error on one tag (`skills.1`) shows under the field. Without JavaScript the field is a multiple select of the suggestions and current tags.
+Tags are user input: `validate()` checks their number (`minTags()`, `maxTags()`), and your own validation what each may be, e.g. `'skills.*' => ['string', 'max:30']` (Laravel). An error on one tag (`skills.1`) shows under the field. Without JavaScript the field is a multiple select of the suggestions and current tags.
 
 ### One-time codes
 
@@ -381,7 +409,7 @@ Without JavaScript the rows shown can be edited, but Add and Remove need JavaScr
 | `Field::color($name)` | A color picker. | A hex color, e.g. `#0d6efd`. |
 | `Field::rating($name)` | Stars: radio buttons named "1 of 5" to "5 of 5", in a `<fieldset>`. `stars(10)` for 3 to 10 stars. Not required, it has a "No rating" choice to clear it. | The number of stars, or an empty string for no rating. |
 
-`ratingLabels(star: '%d sur %d', clear: 'Aucune note')` translates a rating's texts. Check a rating on the server like any number: `'experience' => ['nullable', 'integer', 'between:1,5']` (Laravel). The stars use `--caelrik-rating-color`: amber, or yellow in dark mode.
+`ratingLabels(star: '%d sur %d', clear: 'Aucune note')` translates a rating's texts. `validate()` checks that a rating is one of its stars. The stars use `--caelrik-rating-color`: amber, or yellow in dark mode.
 
 `inline()` puts the choices of a radio or checkbox group on one line. `step()` also works on number, date and time fields.
 

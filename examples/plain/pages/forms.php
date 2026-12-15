@@ -1,7 +1,7 @@
 <?php
 
 /**
- * The contact form's page (contact.php): validated in the browser, then again on the server.
+ * The contact form's page (contact.php): checked in the browser, then on the server with validate().
  */
 
 declare(strict_types=1);
@@ -23,7 +23,8 @@ return [
         ['class' => 'col-lg-4'],
         (string) Card::make('contact-help')->title('What happens', 2)->body(Html::raw(
             '<ul class="mb-0 ps-3">'
-            . '<li>An e-mail address the server refuses shows its error under the field.</li>'
+            . '<li>The server checks the same rules as the browser, from the fields'
+            . ' (<code>validate()</code>): its errors show under the fields.</li>'
             . '<li>A message of fewer than 10 characters is refused.</li>'
             . '<li>The CSRF token is checked with <code>hash_equals()</code>.</li>'
             . '<li>When it is sent, a notification says so.</li></ul>',

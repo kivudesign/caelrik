@@ -9,6 +9,7 @@ use Caelrik\Ui\Components\Form\Field;
 use Caelrik\Ui\Components\Form\Grid;
 use Caelrik\Ui\Components\Form\Repeater;
 use Caelrik\Ui\Components\Form\Section;
+use Caelrik\Ui\Components\Form\Validator;
 use Caelrik\Ui\Components\Form\Wizard;
 use Caelrik\Ui\Support\Arr;
 use Caelrik\Ui\Support\Html;
@@ -20,14 +21,16 @@ use LogicException;
  * (Inputmask).
  *
  * The browser's checks are a convenience only: anyone can change the page or send the
- * request without it. Always validate again on the server and pass the messages back with
- * errors().
+ * request without it. validate() checks the same rules on the server; pass its messages,
+ * and those of your own checks, back with errors().
  */
 final class Form extends Component
 {
     /**
-     * The messages of the browser's checks, in English; labels() translates them. %s is the
-     * rule's value: a length, a bound, a number of choices.
+     * The messages of the form's checks, in English; labels() translates them. %s is the
+     * rule's value: a length, a bound, a number of choices. choice, minRows and maxRows are
+     * the server's only (validate()): the page lets the user pick only the field's choices,
+     * and add or remove rows within the repeater's bounds.
      */
     public const LABELS = [
         'required' => 'This field is required.',
@@ -45,6 +48,9 @@ final class Form extends Component
         'minChoices' => 'Choose at least %s.',
         'maxChoices' => 'Choose at most %s.',
         'after' => 'This must be on or after the start.',
+        'choice' => 'Choose one of the options.',
+        'minRows' => 'Add at least %s.',
+        'maxRows' => 'Keep at most %s.',
     ];
 
     private const METHODS = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'];
@@ -253,6 +259,32 @@ final class Form extends Component
     }
 
     /**
+     * Checks submitted values against the form's own rules, on the server, as the browser does:
+     * required(), lengths, min() and max(), step(), pattern(), e-mail and web addresses,
+     * equalTo(), the number of choices, date ranges, key-value lists and repeaters. A select's,
+     * a radio group's or a checkbox group's value must be one of its choices. Each message is
+     * the field's message(), or the form's (labels()).
+     *
+     *     $errors = $form->validate($request->all());
+     *     if ($errors !== []) {
+     *         return $form->errors($errors)->values($request->all());
+     *     }
+     *
+     * File fields are left to the UploadHandler (UploadRules), and checks only the application
+     * can make (an e-mail already used) to its own validation.
+     *
+     * @param array<string, mixed> $input The submitted values, as the request has them.
+     * @return array<string, string> One message per field, keyed as errors() reads them
+     *     ("email", "address.city", "stay.end", "lines.2.qty"); [] when every value is valid.
+     */
+    public function validate(array $input): array
+    {
+        $validator = new Validator($input, array_merge(self::LABELS, $this->labels));
+
+        return $this->validateItems($validator, $this->items);
+    }
+
+    /**
      * Server-side validation errors, field name => message or list of messages.
      *
      * @param array<string, string|list<string>> $errors
@@ -409,6 +441,28 @@ final class Form extends Component
     }
 
     /**
+     * @param list<Field|Section|Repeater> $items
+     * @return array<string, string>
+     */
+    private function validateItems(Validator $validator, array $items): array
+    {
+        $errors = [];
+        foreach ($items as $item) {
+            $errors += match (true) {
+                $item instanceof Section => $this->validateItems($validator, $item->getItems()),
+                $item instanceof Repeater => $validator->repeater(
+                    $item->getName(),
+                    Validator::key($item->getName()),
+                    $item->validationRules(),
+                ),
+                default => $validator->field($item, $this->key($item)),
+            };
+        }
+
+        return $errors;
+    }
+
+    /**
      * Gives each repeater its old input, which decides its rows.
      *
      * @param list<Field|Section|Repeater>|null $items
@@ -460,6 +514,6 @@ final class Form extends Component
      */
     private function key(Field $field): string
     {
-        return rtrim(str_replace(['[]', '[', ']'], ['', '.', ''], $field->getName()), '.');
+        return Validator::key($field->getName());
     }
 }
