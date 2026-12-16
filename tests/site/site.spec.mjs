@@ -36,6 +36,9 @@ for (const mode of ['light', 'dark']) {
 
     for (const path of pages) {
       test(`/${path} has no axe-core violations`, async ({ page }) => {
+        // The API reference lists every class: axe takes most of a minute on it, more when
+        // the other workers load the machine.
+        test.slow(path.startsWith('reference/'), 'a long page');
         await page.goto(path);
         await expect(page.locator('.VPContent')).toBeVisible();
         // VitePress names the appearance switch once the page is hydrated: on a long page,

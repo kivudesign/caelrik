@@ -36,6 +36,8 @@ The same version is published on Packagist (`caelrik/ui`) and npm (`@caelrik/ui`
 
 ### Fixed
 
+- **Grid**: a server-side grid whose filters changed quickly could say "The rows could not be loaded." over its new rows. The answer to the earlier request, coming while the newer one was still waiting, was checked against the newer request and taken for a failure. It is now left out, as DataTables already did.
+- **Actions**: an action's script loads when the pointer or keyboard focus reaches the action, so the first click opens its form or its confirmation without waiting for it.
 - **Symfony**: `assets:install` copies the assets to `public/bundles/caelrik`, where `caelrik_assets()` loads them by default and the guides say they are. Before, it named the folder after the bundle's class and copied them to `public/bundles/caelrikui`: the page loaded no style and no script until `caelrik_assets()` was given that URL. If you pointed it there, remove the URL (or use `asset('bundles/caelrik')`) and run `assets:install` again, which removes the old folder.
 
 ### Development
