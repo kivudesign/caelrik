@@ -6,6 +6,16 @@ The same version is published on Packagist (`caelrik/ui`) and npm (`@caelrik/ui`
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-12-16
+
+Fewer libraries, and forms checked on both sides. Caelrik's own scripts replace Parsley.js for form validation and Notyf for notifications, and pages no longer load jQuery: only the File Manager uses it, and it brings its own. `Form::validate()` checks on the server the same rules the browser checks. Grids, charts and gauges say when their endpoint fails, with a **Try again** button, and `Action::refreshes()` reloads them after a request. A `caelrik:check` command checks the setup, four recipes build whole pages, and a form without a masked field loads 8 KB of JavaScript instead of 40 KB.
+
+**Before upgrading**:
+- **Forms**: `data-parsley-*` attributes are now `data-caelrik-*`, and `$(form).parsley()` and Parsley's events are gone: use `form.caelrikValidation` and the `caelrik:invalid` and `caelrik:valid` events. `Form::options()` throws. The built-in messages have new English texts; translate them with `Form::labels()`.
+- **Notifications**: Notyf's classes (`.notyf`, `.notyf__toast`…) are gone: restyle `.caelrik-toast` and Bootstrap's `--bs-toast-*` variables. `Notification::options()` throws, and `initNotification()` returns the toasts' container.
+- **jQuery**: Caelrik no longer needs it on the page. Keep loading it only if your own scripts use it.
+- **Symfony**: if `caelrik_assets()` was given `bundles/caelrikui`, remove that URL and run `assets:install` again.
+
 ### Added
 
 - **Form**: `validate($input)` checks the submitted values against the form's own rules on the server, as the browser does, with the same messages ([#347](https://github.com/kivudesign/caelrik/issues/347)). The rules are written once, on the fields. It also refuses what the page does not let users send: a choice that is not one of the field's, a rating outside its stars, a repeater with too few or too many rows. It returns one message per field, keyed as `errors()` reads them (`address.city`, `stay.end`, `lines.2.qty`). New messages for `labels()`: `choice`, `minRows` and `maxRows`. See [On the server](https://kivudesign.github.io/caelrik/components/form#on-the-server).
@@ -546,7 +556,8 @@ The Phase 1 MVP ([#11](https://github.com/kivudesign/caelrik/pull/11)).
 - Bootstrap SCSS theme and JS wrappers.
 - Examples for plain PHP, Laravel and Symfony.
 
-[Unreleased]: https://github.com/kivudesign/caelrik/compare/v0.8.8...HEAD
+[Unreleased]: https://github.com/kivudesign/caelrik/compare/v0.9.0...HEAD
+[0.9.0]: https://github.com/kivudesign/caelrik/compare/v0.8.8...v0.9.0
 [0.8.8]: https://github.com/kivudesign/caelrik/compare/v0.8.7...v0.8.8
 [0.8.7]: https://github.com/kivudesign/caelrik/compare/v0.8.6...v0.8.7
 [0.8.6]: https://github.com/kivudesign/caelrik/compare/v0.8.5...v0.8.6
