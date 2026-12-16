@@ -56,7 +56,7 @@ final class SetupCheck
     }
 
     /**
-     * The installed version of Caelrik UI ("0.8.8"), or null when Composer does not say.
+     * The installed version of Caelrik UI ("0.9.0"), or null when Composer does not say.
      */
     public static function version(): ?string
     {
