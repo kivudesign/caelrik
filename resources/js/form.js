@@ -1,4 +1,3 @@
-import Inputmask from 'inputmask';
 import { compareValues, renderErrorSummary } from './form-config.js';
 import { createValidation } from './validation.js';
 import { csrfTokenFor } from './upload-config.js';
@@ -64,10 +63,6 @@ function enhanceFields(form, container) {
   initSignatures(container);
   initKeyValues(container);
 
-  for (const input of container.querySelectorAll('[data-caelrik-mask]')) {
-    Inputmask(input.getAttribute('data-caelrik-mask')).mask(input);
-  }
-
   // Date ranges: the end picker starts at the start (also for old input and after a reset),
   // and an end already checked is checked again when the start changes.
   for (const end of container.querySelectorAll('input[data-caelrik-after]')) {
@@ -108,9 +103,17 @@ function enhanceFields(form, container) {
     }
   }
 
-  // Searchable selects (Tom Select), Markdown fields (marked, DOMPurify) and code fields
-  // (CodeMirror) load on demand.
+  // Input masks (Inputmask), searchable selects (Tom Select), Markdown fields (marked,
+  // DOMPurify) and code fields (CodeMirror) load on demand.
   const loads = [];
+  const masked = container.querySelectorAll('[data-caelrik-mask]');
+  if (masked.length > 0) {
+    loads.push(import('inputmask').then(({ default: Inputmask }) => {
+      for (const input of masked) {
+        Inputmask(input.getAttribute('data-caelrik-mask')).mask(input);
+      }
+    }));
+  }
   if (container.querySelector('select[data-caelrik-select]')) {
     loads.push(import('./select.js').then(({ initSelects }) => initSelects(container)));
   }
