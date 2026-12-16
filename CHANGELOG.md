@@ -18,6 +18,7 @@ The same version is published on Packagist (`caelrik/ui`) and npm (`@caelrik/ui`
 
 ### Changed
 
+- **Form**: Inputmask loads only for a form with a masked field, as the other field libraries do. A form without one loads 8 KB of gzipped JavaScript instead of 40 KB.
 - **Notification without Notyf** ([#344](https://github.com/kivudesign/caelrik/issues/344)): toasts are Bootstrap's `.toast` markup and look, with Caelrik's own script, which loads no library and does not need Bootstrap's. Notyf had no release since 2021. The PHP API, `Caelrik.notify()`, the timing (pausing on hover and focus, errors until dismissed) and the announcements are the same; each type now has an icon, errors are announced assertively, and toasts move to the other edge of the screen when a focused element at the page's edge is behind them.
   - **Styles**: Notyf's classes (`.notyf`, `.notyf__toast`, `.notyf__dismiss-btn`…) are gone: restyle `.caelrik-toast`, `.caelrik-toast-{type}` and Bootstrap's `--bs-toast-*` variables. The stack is `.toast-container.caelrik-toasts`.
   - **`Notification::options()`** throws a `LogicException`: Notyf's settings passed there had no equivalent. `initNotification()` returns the toasts' container, not a Notyf instance.
