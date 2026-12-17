@@ -6,6 +6,15 @@ The same version is published on Packagist (`caelrik/ui`) and npm (`@caelrik/ui`
 
 ## [Unreleased]
 
+### Added
+
+- **AdminLayout**: easier to put around an application's pages, and closer to Filament's panel and Telerik's Drawer and AppBar ([#359](https://github.com/kivudesign/caelrik/issues/359)). `start()` and `end()` write the layout before and after content written elsewhere: `<x-caelrik-admin-layout>` in Blade, `caelrik_layout_start()` and `caelrik_layout_end()` in Twig. `breakpoint()` chooses where the sidebar becomes a drawer, `topNavigation()` puts the navigation in the app bar on wide screens, and `addNavigation()` adds a second list. New places for content: `description()` and `actions()` on the title's line, `appBarStart()`, `sidebarHeader()`, `sidebarFooter()` and `footer()`. The sidebar's width, the app bar's height and the logo's height are CSS custom properties (`--caelrik-sidebar-width`, `--caelrik-appbar-height`, `--caelrik-appbar-logo-height`). The Laravel and Symfony examples use it. See [Admin layout](https://kivudesign.github.io/caelrik/components/admin-layout).
+- **Navigation**: `item()` takes `badgeVariant`, `active`, `newTab`, `attributes` and `visible`; `group()` takes `collapsible: false` (a section with a heading) and `visible`. `remember()` keeps the groups the user opened between pages.
+
+### Changed
+
+- **AdminLayout**: the root has the class `caelrik-admin-lg` (the breakpoint's), and the sidebar's styles hang on it. Pages that only use the default layout see no difference.
+
 ### Fixed
 
 - **Themes**: a light section on a dark page, or a dark one on a light page (`data-bs-theme` on an element inside the page), keeps the theme's corner radius, font and shadow, and gets its own mode's grid header, focus ring, field borders, chart and rating colors.

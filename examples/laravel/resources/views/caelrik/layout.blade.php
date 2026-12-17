@@ -1,3 +1,25 @@
+@php
+    // The pages of the example in an admin layout: a sidebar on wide screens, a drawer on phones.
+    // <x-caelrik-admin-layout> writes it around the page, so the page stays a Blade section.
+    $navigation = \Caelrik\Ui\Components\Navigation::make('example-menu')->label('Examples')
+        ->item('Grid', route('caelrik.grid'), icon: 'table')
+        ->item('Chart', route('caelrik.chart'), icon: 'bar-chart')
+        ->item('Scheduler', route('caelrik.scheduler'), icon: 'calendar-week')
+        ->group('Forms', static fn (\Caelrik\Ui\Components\Navigation $group) => $group
+            ->item('Form', route('caelrik.form'))
+            ->item('Article', route('caelrik.article')), icon: 'ui-checks', collapsible: false)
+        ->item('Tabs & modal', route('caelrik.ui'), icon: 'window')
+        ->item('Files', route('caelrik.files'), icon: 'folder')
+        // The theme builder writes files: only on a local machine.
+        ->item('Theme builder', app()->isLocal() ? route('caelrik.theme') : '#', icon: 'palette', visible: app()->isLocal())
+        ->current(request()->getPathInfo());
+
+    $layout = \Caelrik\Ui\Components\AdminLayout::make('example')
+        ->brand('Caelrik UI', url('/'))
+        ->navigation($navigation)
+        ->title(trim($__env->yieldContent('title')))
+        ->footer('Caelrik UI example for Laravel');
+@endphp
 <!doctype html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <head>
@@ -11,26 +33,8 @@
     <x-caelrik-assets :custom-theme="$savedTheme ? asset('css/caelrik-theme.css') : null" />
 </head>
 <body>
-<nav class="navbar navbar-expand bg-body-tertiary mb-4" aria-label="Examples">
-    <div class="container">
-        <span class="navbar-brand">Caelrik UI</span>
-        <ul class="navbar-nav">
-            <li class="nav-item"><a class="nav-link" href="{{ route('caelrik.grid') }}">Grid</a></li>
-            <li class="nav-item"><a class="nav-link" href="{{ route('caelrik.chart') }}">Chart</a></li>
-            <li class="nav-item"><a class="nav-link" href="{{ route('caelrik.form') }}">Form</a></li>
-            <li class="nav-item"><a class="nav-link" href="{{ route('caelrik.scheduler') }}">Scheduler</a></li>
-            <li class="nav-item"><a class="nav-link" href="{{ route('caelrik.article') }}">Article</a></li>
-            <li class="nav-item"><a class="nav-link" href="{{ route('caelrik.ui') }}">Tabs &amp; modal</a></li>
-            <li class="nav-item"><a class="nav-link" href="{{ route('caelrik.files') }}">Files</a></li>
-            @if (app()->isLocal())
-                <li class="nav-item"><a class="nav-link" href="{{ route('caelrik.theme') }}">Theme builder</a></li>
-            @endif
-        </ul>
-    </div>
-</nav>
-<main class="container">
-    <h1 class="h3 mb-4">@yield('title')</h1>
+<x-caelrik-admin-layout :layout="$layout">
     @yield('content')
-</main>
+</x-caelrik-admin-layout>
 </body>
 </html>

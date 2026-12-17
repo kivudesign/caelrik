@@ -398,6 +398,28 @@ $fixtures = [
         ->title('Ada Lovelace')
         ->content(Html::raw('<p>Member since 2024.</p>')),
 
+    'admin-layout-more' => AdminLayout::make('app2')
+        ->brand('Acme', '/')
+        ->topNavigation()
+        ->navigation(Navigation::make('top')->label('Main')
+            ->item('Dashboard', '/')
+            ->item('Reports', '/reports', badge: '2', badgeVariant: 'danger')
+            ->group('Admin', static fn (Navigation $group) => $group
+                ->item('Users', '/users')
+                ->item('Roles', '/roles', visible: false), collapsible: false)
+            ->current('/users'))
+        ->addNavigation(Navigation::make('more')->label('More')
+            ->item('Guide', 'https://example.com/guide', newTab: true)
+            ->remember()
+            ->group('Settings', static fn (Navigation $group) => $group->item('Profile', '/settings/profile')))
+        ->sidebarHeader('Team Acme')
+        ->sidebarFooter('Version 1.0')
+        ->title('Users')
+        ->description('Everyone who can sign in.')
+        ->actions(Action::link('new', 'New user', '/users/new')->variant('primary')->solid())
+        ->footer('Acme Ltd.')
+        ->content(Html::raw('<p>Three users.</p>')),
+
     'menus' => Toolbar::make('tools')
         ->label('Members')
         ->add(Action::link('new', 'New member', '/members/new')->variant('primary')->solid())

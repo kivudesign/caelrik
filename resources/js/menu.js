@@ -285,9 +285,45 @@ export function initToolbar(element) {
   return { refresh: () => setStop(controls().find((control) => control.tabIndex === 0) ?? controls()[0]) };
 }
 
+// Navigation::remember(): the groups a person opened or closed, by their names, kept for the
+// next pages. A group holding the current page stays open.
+function readOpenGroups(key) {
+  try {
+    const saved = JSON.parse(window.localStorage.getItem(key) ?? 'null');
+    return saved !== null && typeof saved === 'object' && !Array.isArray(saved) ? saved : {};
+  } catch {
+    return {};
+  }
+}
+
+function rememberGroups(element) {
+  const key = `caelrik-nav:${element.id}`;
+  const saved = readOpenGroups(key);
+  for (const group of element.querySelectorAll('details.caelrik-nav-group')) {
+    const name = group.querySelector(':scope > summary')?.textContent.trim() ?? '';
+    if (name === '') {
+      continue;
+    }
+    if (typeof saved[name] === 'boolean' && !group.querySelector('[aria-current]')) {
+      group.open = saved[name];
+    }
+    group.addEventListener('toggle', () => {
+      saved[name] = group.open;
+      try {
+        window.localStorage.setItem(key, JSON.stringify(saved));
+      } catch {
+        // Storage is full or turned off: the groups are not kept.
+      }
+    });
+  }
+}
+
 // Navigation::horizontal(): its groups are disclosures that close like a menu.
 export function initNavigation(element, options = {}) {
   if (!options.horizontal) {
+    if (options.remember) {
+      rememberGroups(element);
+    }
     return true;
   }
   const groups = [...element.querySelectorAll('details.caelrik-nav-group')];
