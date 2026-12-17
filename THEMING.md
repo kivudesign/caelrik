@@ -150,7 +150,7 @@ vendor/bin/caelrik-theme build theme.json public/css/acme.css
 
 A theme changes the colors, the corner radius, the font and the container shadows, in light and dark mode. For anything else:
 
-- **CSS custom properties.** Override `--bs-*` and `--caelrik-*` properties in your own stylesheet, loaded after the theme. No build step.
+- **CSS custom properties.** Override `--bs-*` and `--caelrik-*` properties in your own stylesheet, loaded after the theme. No build step. Set a color or the radius on `:root, [data-bs-theme]`, as the theme does, so that a light or dark section inside the page gets it too.
 - **SCSS.** The variables in `resources/scss/_variables.scss` are `!default`. For changes custom properties cannot make, such as Bootstrap's breakpoints or spacing scale, compile your own entry file; `resources/scss/caelrik.scss` is the starting point.
 
 ## Tests

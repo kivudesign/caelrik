@@ -19,6 +19,10 @@ describe('themeToCss() writes the same stylesheet as Theme::toCss()', () => {
     expect(themeToCss(preset())).toBe(fixture('theme-bootstrap.css'));
   });
 
+  test('the radius, font and shadow also reach a light or dark section inside the page', () => {
+    expect(themeToCss(preset())).toContain(':root,\n[data-bs-theme] {\n  --bs-border-radius: 0.375rem;');
+  });
+
   test('a custom theme, with a font and a whole-number radius', () => {
     const theme = {
       ...read('tests/browser/custom-theme.json'),

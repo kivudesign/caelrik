@@ -131,7 +131,7 @@ export function themeToCss(theme) {
     shape['--caelrik-surface-shadow'] = SHADOWS[theme.shadow];
   }
   if (Object.keys(shape).length > 0) {
-    css += `\n${block(':root', shape)}`;
+    css += `\n${block(':root,\n[data-bs-theme]', shape)}`;
   }
 
   return `${css}\n${BOOTSTRAP_BINDINGS}\n`;

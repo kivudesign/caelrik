@@ -45,6 +45,19 @@ final class StylesheetTest extends TestCase
         self::assertStringEndsWith("}\n", $css);
     }
 
+    public function testTheShapeReachesALightOrDarkSectionInsideThePage(): void
+    {
+        // Bootstrap sets its font and radius again on [data-bs-theme=light]: a light card on a
+        // dark page, or the other way round, keeps the theme's.
+        $css = Theme::preset('bootstrap')->fontFamily('Inter, sans-serif')->shadow('subtle')->toCss();
+
+        self::assertStringContainsString(
+            ":root,\n[data-bs-theme] {\n  --bs-border-radius: 0.375rem;\n  --caelrik-radius: 0.375rem;\n"
+            . "  --bs-body-font-family: Inter, sans-serif;\n",
+            $css,
+        );
+    }
+
     public function testAFontStackIsWrittenAsItIs(): void
     {
         $css = Theme::preset('bootstrap')->fontFamily("ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji'")->toCss();
@@ -58,7 +71,7 @@ final class StylesheetTest extends TestCase
     public function testShapeTokensAreOptionalAndNumbersAreWrittenLikeJavaScript(): void
     {
         $theme = Theme::preset('bootstrap')->radius(null)->shadow(null);
-        self::assertStringNotContainsString(":root {\n", $theme->toCss());
+        self::assertStringNotContainsString("[data-bs-theme] {\n", $theme->toCss());
 
         self::assertStringContainsString('--caelrik-radius: 1rem;', $theme->radius(1.0)->toCss());
         self::assertStringContainsString('--caelrik-radius: 0rem;', $theme->radius(0.0)->toCss());
