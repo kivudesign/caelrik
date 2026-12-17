@@ -6,6 +6,10 @@ The same version is published on Packagist (`caelrik/ui`) and npm (`@caelrik/ui`
 
 ## [Unreleased]
 
+### Changed
+
+- CI finishes sooner. The documentation site's tests are declared in a mixed order, so each of the three parts gets a third of the work: the first part used to get every documentation page and take twice as long as the others. The internal links check reads the pages' HTML without opening a browser. A new push to a pull request stops the checks still running on its previous push, and a pull request that changes only files no build or test reads (the README, CONTRIBUTING.md…) runs no checks.
+
 ### Fixed
 
 - **Themes**: a light section on a dark page, or a dark one on a light page (`data-bs-theme` on an element inside the page), keeps the theme's corner radius, font and shadow, and gets its own mode's grid header, focus ring, field borders, chart and rating colors.
