@@ -4,16 +4,28 @@
 :root {
   --caelrik-required-color: #{$caelrik-required-color};
   --caelrik-chart-min-height: #{$caelrik-chart-min-height};
-  --caelrik-grid-header-bg: #{$caelrik-grid-header-bg};
   --caelrik-grid-header-color: inherit;
   --caelrik-grid-header-font-weight: #{$caelrik-grid-header-font-weight};
   --caelrik-grid-header-text-transform: none;
-  --caelrik-focus-ring: #{$caelrik-focus-ring};
-  --caelrik-scheduler-today-bg: #{$caelrik-scheduler-today-bg};
   --caelrik-scheduler-title-font-size: #{$caelrik-scheduler-title-font-size};
   --caelrik-editor-min-height: #{$caelrik-editor-min-height};
-  --caelrik-radius: var(--bs-border-radius);
   --caelrik-surface-shadow: none;
+}
+
+// Hooks that read a color or the radius of the light or dark mode. A custom property that
+// reads another is worked out where it is declared, so they are declared again on every
+// light or dark section, as Bootstrap does: a section in the other mode would otherwise keep
+// the page's values, such as a light grid header in a dark card.
+:root,
+[data-bs-theme] {
+  --caelrik-grid-header-bg: #{$caelrik-grid-header-bg};
+  --caelrik-focus-ring: #{$caelrik-focus-ring};
+  --caelrik-scheduler-today-bg: #{$caelrik-scheduler-today-bg};
+  --caelrik-radius: var(--bs-border-radius);
+}
+
+:root,
+[data-bs-theme='light'] {
   // Stars of a rating field: amber with 3:1 and more on light backgrounds (WCAG 1.4.11);
   // Bootstrap's warning yellow on dark ones.
   --caelrik-rating-color: #c27c0e;

@@ -110,7 +110,9 @@ final class Stylesheet
             $shape['--caelrik-surface-shadow'] = self::SHADOWS[$theme->getShadow()];
         }
         if ($shape !== []) {
-            $css .= "\n" . self::block(':root', $shape);
+            // Bootstrap sets its font and radius again on every [data-bs-theme=light] element:
+            // the theme's must reach a light or dark section inside the page too.
+            $css .= "\n" . self::block(":root,\n[data-bs-theme]", $shape);
         }
 
         return $css . "\n" . self::BOOTSTRAP_BINDINGS . "\n";

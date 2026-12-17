@@ -3,7 +3,9 @@
 // and field borders with a 3:1 contrast (WCAG 1.4.11). A custom theme (Theme::toCss())
 // changes the colors; it loads after caelrik.css, so its values win.
 
-:root {
+// Light values on a light section inside a dark page too.
+:root,
+[data-bs-theme='light'] {
   // The field border of the bootstrap preset (theme/presets/bootstrap.json): Bootstrap's
   // own (#dee2e6) is 1.3:1 on white, too faint to find a field by its edge.
   --caelrik-input-border: #6c757d;
