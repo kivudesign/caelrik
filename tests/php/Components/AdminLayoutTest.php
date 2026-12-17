@@ -135,8 +135,150 @@ final class AdminLayoutTest extends TestCase
         );
     }
 
+    public function testStartAndEndWriteTheLayoutAroundContentWrittenElsewhere(): void
+    {
+        $layout = AdminLayout::make('app')->brand('Acme', '/')->navigation($this->navigation('/'))->title('Members');
+        $start = $layout->start();
+        $end = $layout->end();
+
+        self::assertStringEndsWith('<h1 class="caelrik-admin-title h3">Members</h1>', $start);
+        self::assertSame('</main></div></div>', $end);
+        self::assertSame($start . '<p>Hi</p>' . $end, $layout->content(Html::raw('<p>Hi</p>'))->render());
+        self::assertSame(1, substr_count($start . $end, '<main'));
+    }
+
+    public function testTheBreakpointAndATopNavigation(): void
+    {
+        $html = AdminLayout::make('app')->breakpoint('xl')->topNavigation()
+            ->navigation($this->navigation('/members'))
+            ->render();
+
+        self::assertStringContainsString('<div id="app" class="caelrik-admin caelrik-admin-xl"', $html);
+        self::assertStringContainsString('class="btn caelrik-appbar-toggle d-xl-none"', $html);
+        self::assertStringContainsString(
+            '<div class="caelrik-appbar-nav d-none d-xl-flex"><nav id="main-bar" class="caelrik-nav caelrik-nav-horizontal" '
+            . 'data-caelrik="navigation" data-caelrik-options="{&quot;horizontal&quot;:true}" aria-label="Main">',
+            $html,
+        );
+        // The drawer is for small screens only; the bar's groups drop down, closed.
+        self::assertStringContainsString('<aside class="caelrik-admin-sidebar offcanvas-xl offcanvas-start d-xl-none"', $html);
+        self::assertStringContainsString('<nav id="main" class="caelrik-nav"', $html);
+        self::assertSame(2, substr_count($html, 'href="/members" aria-current="page"'));
+        self::assertSame(1, substr_count($html, '<details class="caelrik-nav-group" open>'));
+
+        $default = AdminLayout::make('app')->navigation($this->navigation('/'))->render();
+        self::assertStringContainsString('class="caelrik-admin caelrik-admin-lg"', $default);
+        self::assertStringNotContainsString('caelrik-appbar-nav', $default);
+    }
+
+    public function testPlacesForMoreContent(): void
+    {
+        $html = AdminLayout::make('app')
+            ->brand('Acme', '/')
+            ->appBarStart('Team <A>')
+            ->navigation($this->navigation('/'))
+            ->addNavigation(Navigation::make('help')->label('Help')->item('Guide', '/guide'))
+            ->sidebarHeader(Html::raw('<b>Team</b>'))
+            ->sidebarFooter('v1 <beta>')
+            ->title('Members')
+            ->description('Everyone <here>.')
+            ->actions(Html::raw('<a class="btn" href="/members/new">New</a>'))
+            ->footer('© Acme')
+            ->content('Body')
+            ->render();
+
+        self::assertStringContainsString(
+            '<a class="navbar-brand" href="/">Acme</a><div class="caelrik-appbar-start d-flex align-items-center gap-2">Team &lt;A&gt;</div>',
+            $html,
+        );
+        self::assertMatchesRegularExpression(
+            '#<div class="offcanvas-body"><div class="caelrik-admin-sidebar-content"><div class="caelrik-admin-sidebar-header">'
+            . '<b>Team</b></div><nav id="main" .*</nav><nav id="help" .*</nav>'
+            . '<div class="caelrik-admin-sidebar-footer">v1 &lt;beta&gt;</div></div></div></aside>#',
+            $html,
+        );
+        self::assertStringContainsString(
+            '<div class="caelrik-admin-header"><div class="caelrik-admin-heading"><h1 class="caelrik-admin-title h3">Members</h1>'
+            . '<p class="caelrik-admin-description">Everyone &lt;here&gt;.</p></div>'
+            . '<div class="caelrik-admin-actions"><a class="btn" href="/members/new">New</a></div></div>Body</main></div>'
+            . '<footer class="caelrik-admin-footer">© Acme</footer></div>',
+            $html,
+        );
+
+        // navigation() replaces the navigations; one alone is not wrapped.
+        $one = AdminLayout::make('app')->addNavigation(Navigation::make('a')->item('A', '/a'))
+            ->navigation(Navigation::make('b')->item('B', '/b'))->render();
+        self::assertStringNotContainsString('id="a"', $one);
+        self::assertStringContainsString('<div class="offcanvas-body"><nav id="b"', $one);
+    }
+
+    public function testNavigationLinksWithOptions(): void
+    {
+        $html = Navigation::make('n')->label('Main')
+            ->item('Inbox', '/inbox', badge: '9', badgeVariant: 'danger', attributes: ['data-turbo' => 'false', 'wire:navigate' => true])
+            ->item('Docs', 'https://example.com', newTab: true)
+            ->item('Secret', '/secret', visible: false)
+            ->item('Home', '/', active: false)
+            ->item('Reports', '/reports/2026', active: true)
+            ->group('Hidden', static fn (Navigation $group) => $group->item('X', '/x'), visible: false)
+            ->group('Empty', static fn (Navigation $group) => $group->item('Y', '/y', visible: false))
+            ->current('/')
+            ->render();
+
+        self::assertStringContainsString(
+            '<a class="caelrik-nav-link" href="/inbox" data-turbo="false" wire:navigate><span>Inbox</span> '
+            . '<span class="badge rounded-pill text-bg-danger caelrik-nav-badge">9</span></a>',
+            $html,
+        );
+        self::assertStringContainsString('href="https://example.com" target="_blank" rel="noopener noreferrer"', $html);
+        self::assertStringContainsString('<a class="caelrik-nav-link" href="/"><span>Home</span></a>', $html);
+        self::assertStringContainsString('href="/reports/2026" aria-current="page"', $html);
+        self::assertSame(1, substr_count($html, 'aria-current'));
+        foreach (['Secret', 'Hidden', 'Empty'] as $hidden) {
+            self::assertStringNotContainsString($hidden, $html);
+        }
+
+        // Every link left out: nothing to show.
+        self::assertSame('', Navigation::make('n')->item('Secret', '/secret', visible: false)->render());
+    }
+
+    public function testASectionHasAHeadingAndRememberedGroups(): void
+    {
+        $navigation = Navigation::make('n')->label('Main')->remember()
+            ->group('Admin', static fn (Navigation $group) => $group->item('Users', '/users'), collapsible: false)
+            ->current('/users');
+        $html = $navigation->render();
+
+        self::assertStringContainsString('data-caelrik-options="{&quot;remember&quot;:true}"', $html);
+        self::assertStringContainsString(
+            '<li class="caelrik-nav-section"><span class="caelrik-nav-heading" id="n-1-heading">Admin</span>'
+            . '<ul class="caelrik-nav-list list-unstyled" aria-labelledby="n-1-heading"><li><a class="caelrik-nav-link active" '
+            . 'href="/users" aria-current="page"><span>Users</span></a></li></ul></li>',
+            $html,
+        );
+
+        // A bar's groups drop down, sections too; a bar does not remember them.
+        $bar = $navigation->horizontal()->render();
+        self::assertStringContainsString('<details class="caelrik-nav-group"><summary class="caelrik-nav-link"><span>Admin</span>', $bar);
+        self::assertStringContainsString('data-caelrik-options="{&quot;horizontal&quot;:true}"', $bar);
+    }
+
     public function testRejectsBadConfiguration(): void
     {
+        foreach (
+            [
+                static fn () => AdminLayout::make('app')->breakpoint('xs'),
+                static fn () => Navigation::make('n')->item('A', '/a', badgeVariant: 'pink'),
+                static fn () => Navigation::make('n')->item('A', '/a', attributes: ['href' => '/b']),
+            ] as $bad
+        ) {
+            try {
+                $bad();
+                self::fail('A bad option was accepted.');
+            } catch (InvalidArgumentException) {
+                self::addToAssertionCount(1);
+            }
+        }
         try {
             AdminLayout::make('app')->labels(['nope' => 'x']);
             self::fail('An unknown label was accepted.');

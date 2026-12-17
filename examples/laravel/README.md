@@ -53,6 +53,7 @@ Then open `/caelrik/grid`, `/caelrik/chart`, `/caelrik/form`, `/caelrik/schedule
 
 - **`<x-caelrik-assets />`** prints the `<link>` and `<script>` tags for the bundle. Load Bootstrap before it. Add `custom-theme="..."` to load your own theme (see [THEMING.md](../../THEMING.md)).
 - **`<x-caelrik :component="$grid" />`** renders any Caelrik component.
+- **`<x-caelrik-admin-layout :layout="$layout">`** writes an [AdminLayout](https://kivudesign.github.io/caelrik/components/admin-layout) around its slot: `layout.blade.php` puts `@yield('content')` in it, with a sidebar of the example's pages.
 - **`Grid::respond()` + `EloquentDataSource`**
   - Paging, sorting and search run in SQL.
   - Only declared columns are returned, and `$hidden` attributes (such as `password`) are never exposed.

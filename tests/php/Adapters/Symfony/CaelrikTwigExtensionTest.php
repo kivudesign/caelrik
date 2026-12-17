@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Caelrik\Ui\Tests\Adapters\Symfony;
 
 use Caelrik\Ui\Adapters\Symfony\CaelrikTwigExtension;
+use Caelrik\Ui\Components\AdminLayout;
 use Caelrik\Ui\Components\Grid;
 use PHPUnit\Framework\TestCase;
 use Twig\Environment;
@@ -37,5 +38,19 @@ final class CaelrikTwigExtensionTest extends TestCase
             'caelrik.css">' . "\n" . '<link rel="stylesheet" href="/css/acme.css">',
             $twig->render('page'),
         );
+    }
+
+    public function testTheLayoutFunctionsWriteAnAdminLayoutAroundTheBlocks(): void
+    {
+        $twig = new Environment(new ArrayLoader([
+            'page' => '{{ caelrik_layout_start(layout) }}<p>{{ text }}</p>{{ caelrik_layout_end(layout) }}',
+        ]), ['autoescape' => 'html']);
+        $twig->addExtension(new CaelrikTwigExtension());
+        $layout = AdminLayout::make('app')->brand('Acme <Inc>', '/')->title('Members');
+
+        $html = $twig->render('page', ['layout' => $layout, 'text' => '<b>Hi</b>']);
+
+        self::assertSame($layout->start() . '<p>&lt;b&gt;Hi&lt;/b&gt;</p>' . $layout->end(), $html);
+        self::assertStringContainsString('Acme &lt;Inc&gt;', $html);
     }
 }

@@ -24,6 +24,14 @@ After each update, publish the assets again with `--force`: without it, Laravel 
 
 `<x-caelrik-assets>` takes `base-url` (default `asset('vendor/caelrik')`), `nonce`, `theme` and `custom-theme`.
 
+`<x-caelrik-admin-layout :layout="$layout">` writes an [admin layout](../components/admin-layout#in-a-template) around what it holds, so a Blade layout can wrap every page in it:
+
+```blade
+<x-caelrik-admin-layout :layout="$layout">
+    @yield('content')
+</x-caelrik-admin-layout>
+```
+
 ## A server-side grid with Eloquent
 
 ```php
