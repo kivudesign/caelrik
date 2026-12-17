@@ -50,7 +50,7 @@ echo AdminLayout::make('app')
 The layout is built once, in PHP, and each page writes its content between `start()` and `end()`.
 
 - **Laravel**: `<x-caelrik-admin-layout :layout="$layout">…</x-caelrik-admin-layout>`, in a Blade layout that the pages extend.
-- **Symfony**: `{{ caelrik_layout_start(layout) }}` and `{{ caelrik_layout_end(layout) }}` around the pages' block, in a Twig base template.
+- **Symfony**: the `caelrik_layout_start(layout)` and `caelrik_layout_end(layout)` functions around the pages' block, in a Twig base template.
 - **Plain PHP**: `echo $layout->start();`, the page, then `echo $layout->end();`.
 
 The [Laravel](../guide/laravel) and [Symfony](../guide/symfony) examples build their layout this way.
