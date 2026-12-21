@@ -237,7 +237,8 @@ Write `{id}` in a plain path, not through `route()` or `generateUrl()`: they enc
 | `url($url)` | none | Loads the rows by Ajax from this endpoint, which answers with `respond()` (see [Loading rows by Ajax](#loading-rows-by-ajax)). |
 | `pageSize($size)`, `pageSizes([10, 25, 50])` | `10`, `[10, 25, 50, 100]` | Rows per page, and the choices offered. |
 | `searchable(false)` | shown | Hides the search box. |
-| `export('copy', 'csv', 'print')` | none | Export buttons. Print fits a table wider than the page: it is printed in landscape and scaled down. |
+| `defaultSort($field, $direction = 'asc')` | the first column, ascending | The order of the rows until the user sorts them: a sortable column, `'asc'` or `'desc'`. |
+| `export('copy', 'csv', 'print')` | none | Export buttons (see [Export](#export)). |
 | `actions(Action ...$actions)` | none | Buttons for each row, in a last column (see [Row actions](#row-actions)). |
 | `inlineEdit($url, $method = 'PATCH')`, `csrf($token)` | none | Where cell changes are saved, and the CSRF token sent with them (see [Inline editing](#inline-editing)). |
 | `addRows($url, $method = 'POST')` | none | An Add row button, for new rows typed with the inline editors; needs `inlineEdit()` (see [Adding rows](#adding-rows)). |
@@ -247,8 +248,19 @@ Write `{id}` in a plain path, not through `route()` or `generateUrl()`: they enc
 | `selectable($key = 'id', $name = 'ids')` | off | A checkbox per row (see [Row selection](#row-selection-and-bulk-actions)). |
 | `bulkActions(Action ...$actions)` | none | Request actions for the selected rows, in a bar above the table. |
 | `rowTitle($field)` | the first visible column | The field that names a row in its buttons' and checkbox's accessible names. Default: the first visible column. |
-| `labels([...])` | English | Translates the filter bar, the actions column and the selection: `filters`, `any`, `yes`, `no`, `from`, `to`, `clear`, `actions`, `select`, `selectAll`, `selected` (with `{count}`), `noneSelected`, `bulkActions`, `columns`, `showColumns`, `empty`, `noMatches`, `reset`, `loadFailed` and `retry` (a failed endpoint), the totals' `sum`, `avg`, `count`, `min`, `max`, the groups' `groupRow` and `groupRows` (with `{count}`) and `noGroup`, the number separators `decimal` and `thousands`, inline editing's `edit` and `editField` (with `{column}` and `{row}`), `saved`, `editFailed`, `required`, `invalid`, `tooLong`, `tooLow` and `tooHigh`, and new rows' `add`, `newRow` (the `{row}` in their fields' names, "the new row"), `saveRow`, `cancelRow`, `added` and `addFailed`. |
-| `options([...])` |  | Raw DataTables options, applied last. |
+| `labels([...])` | English | Translates every text of the grid (see [Translating the grid](#translating-the-grid)). |
+| `options([...])` |  | Raw DataTables options, applied last (see [DataTables options](#datatables-options)). |
+
+A grid sorted by date, newest first:
+
+```php
+Grid::make('orders')
+    ->column('ref', 'Order')
+    ->column('created_at', 'Placed on')
+    ->defaultSort('created_at', 'desc');
+```
+
+The same order applies to rows from your endpoint: `respond()` sorts by it when the request asks for no sort. A grid with `groupBy()` is sorted by its group first, then by this column.
 
 ### Columns
 
@@ -558,6 +570,65 @@ $ids = array_map('intval', $_POST['ids'] ?? []);
   The selection is then cleared, and focus moves to the header box.
 - **Without JavaScript**, the checkboxes of a client-side grid belong to the bulk form, so a bulk action posts the checked rows of the page.
 - Exports leave the selection column out.
+
+## Export
+
+```php
+Grid::make('orders')->export('copy', 'csv', 'print');
+```
+
+- **Formats**: `copy` (to the clipboard, as tab-separated text), `csv` (a file) and `print` (a page with the table, then the browser's print dialog). Another name throws an `InvalidArgumentException`.
+- **The columns**: every column, `hidden()` ones and those hidden with the Columns menu included. The actions and selection columns are left out.
+- **The cells**: the text the user sees, not the value: a [formatted cell](#formatting-cells) exports its text without its HTML, and a yes/no cell exports "Yes" or "No".
+- **The rows**: a client-side grid exports every row that matches the search and the filters, on every page, in the order shown. A grid loaded by Ajax only has the current page in the browser, so it exports that page.
+- **Print** keeps the table's styles. A table wider than the page is printed in landscape and scaled down to fit, and its header repeats on every page.
+- `labels()` translates the buttons and the copy message (see [Translating the grid](#translating-the-grid)).
+
+## Translating the grid
+
+`labels()` takes the texts to change, by key, and keeps English for the others. An unknown key throws an `InvalidArgumentException`. Placeholders in braces are replaced by their values.
+
+```php
+Grid::make('members')->labels([
+    'search' => 'Rechercher :',
+    'perPage' => '{menu} lignes par page',
+    'info' => 'Lignes {start} à {end} sur {total}',
+    'infoEmpty' => 'Aucune ligne',
+    'infoFiltered' => '(filtrées parmi {max})',
+    'previous' => 'Précédente',
+    'next' => 'Suivante',
+    'clear' => 'Effacer les filtres',
+]);
+```
+
+| Part | Keys |
+|---|---|
+| Search, page size and pager | `search`, `perPage` (with `{menu}`, the page size menu), `all` (the page size `-1`), `info` (with `{start}`, `{end}` and `{total}`), `infoEmpty`, `infoFiltered` (with `{max}`), `loading`, and the pager buttons' accessible names `first`, `previous`, `next` and `last` |
+| Sorting | what a screen reader hears after a header's name: `sortable`, `sortableReverse` and `sortableRemove` |
+| Export | the buttons `copy`, `csv` and `print`, and the copy message `copyTitle`, `copied` (with `{count}`) and `copiedOne` |
+| Filter bar | `filters`, `any`, `yes`, `no`, `from`, `to`, `clear` |
+| Empty states and errors | `empty`, `noMatches`, `reset`, `loadFailed`, `retry` |
+| Row actions and selection | `actions`, `select`, `selectAll`, `selected` (with `{count}`), `noneSelected`, `bulkActions` |
+| Columns menu | `columns`, `showColumns` |
+| Totals and groups | `sum`, `avg`, `count`, `min`, `max`, `groupRow` and `groupRows` (with `{count}`), `noGroup` |
+| Numbers | `decimal` and `thousands`, the separators of totals, of the row counts and of number sorting |
+| Inline editing | `edit` and `editField` (with `{column}` and `{row}`), `saved`, `editFailed`, `required`, `invalid`, `tooLong` (with `{max}`), `tooLow` (with `{min}`), `tooHigh` (with `{max}`) |
+| New rows | `add`, `newRow` (the `{row}` in their fields' names, "the new row"), `saveRow`, `cancelRow`, `added`, `addFailed` |
+
+The texts are written as text: HTML in them is shown, not read.
+
+## DataTables options
+
+`options()` passes options to [DataTables](https://datatables.net/reference/option/), merged into Caelrik's last: it changes what Caelrik sets. Caelrik sets:
+
+- `columns`, from your columns, plus the selection column first and the actions column last. **Column indexes count them**: with `selectable()`, your first column is index 1.
+- `pageLength`, `lengthMenu` (`pageSize()`, `pageSizes()`), `searching` (`searchable()` and the filters) and `autoWidth: false` (widths come from `Column::width()`).
+- `order` (`defaultSort()`, or the first column after the selection column) and `orderFixed` (`groupBy()`). Prefer `defaultSort()` to `options(['order' => ...])`, which needs the column's index.
+- `layout`: the page length, the export buttons and the Columns menu at the top left, the search box at the top right.
+- `language`: the empty states and the texts of `labels()`.
+- With `url()`: `serverSide`, `processing` and `ajax` (the URL, where the rows and counts are in the answer, and the filters sent). `options(['ajax' => ['headers' => [...]]])` adds to it.
+
+Safe to set: options Caelrik does not set (`scrollX`, `pagingType`…), and texts `labels()` has no key for. Changing `columns`, `ajax.dataSrc` or `layout` can break filters, selection, totals or the Columns menu.
 
 ## Accessibility
 

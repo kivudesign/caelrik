@@ -88,6 +88,65 @@ final class Grid extends Component
         'cancelRow' => 'Cancel',
         'added' => 'Row added.',
         'addFailed' => 'The row was not added. Try again.',
+        'search' => 'Search:',
+        'perPage' => '{menu} entries per page',
+        'all' => 'All',
+        'info' => 'Showing {start} to {end} of {total} entries',
+        'infoEmpty' => 'Showing 0 to 0 of 0 entries',
+        'infoFiltered' => '(filtered from {max} total entries)',
+        'loading' => 'Loading...',
+        'first' => 'First',
+        'previous' => 'Previous',
+        'next' => 'Next',
+        'last' => 'Last',
+        'sortable' => ': Activate to sort',
+        'sortableReverse' => ': Activate to invert sorting',
+        'sortableRemove' => ': Activate to remove sorting',
+        'copy' => 'Copy',
+        'csv' => 'CSV',
+        'print' => 'Print',
+        'copyTitle' => 'Copy to clipboard',
+        'copied' => 'Copied {count} rows to clipboard',
+        'copiedOne' => 'Copied one row to clipboard',
+    ];
+
+    /**
+     * DataTables' own texts: label => [where in DataTables' `language` option, whether it is
+     * written as HTML]. Sent only when changed, so DataTables keeps its plurals ("1 entry").
+     */
+    private const LANGUAGE = [
+        'search' => ['search', true],
+        'perPage' => ['lengthMenu', true],
+        'all' => ['lengthLabels.-1', false],
+        'info' => ['info', true],
+        'infoEmpty' => ['infoEmpty', true],
+        'infoFiltered' => ['infoFiltered', true],
+        'loading' => ['loadingRecords', true],
+        'first' => ['aria.paginate.first', false],
+        'previous' => ['aria.paginate.previous', false],
+        'next' => ['aria.paginate.next', false],
+        'last' => ['aria.paginate.last', false],
+        'sortable' => ['aria.orderable', false],
+        'sortableReverse' => ['aria.orderableReverse', false],
+        'sortableRemove' => ['aria.orderableRemove', false],
+        'copy' => ['buttons.copy', true],
+        'csv' => ['buttons.csv', true],
+        'print' => ['buttons.print', true],
+        'copyTitle' => ['buttons.copyTitle', true],
+        'copied' => ['buttons.copySuccess._', true],
+        'copiedOne' => ['buttons.copySuccess.1', true],
+        'decimal' => ['decimal', false],
+        'thousands' => ['thousands', false],
+    ];
+
+    /** Caelrik's placeholders in DataTables' texts, and DataTables' own. */
+    private const LANGUAGE_PLACEHOLDERS = [
+        '{menu}' => '_MENU_',
+        '{start}' => '_START_',
+        '{end}' => '_END_',
+        '{total}' => '_TOTAL_',
+        '{max}' => '_MAX_',
+        '{count}' => '%d',
     ];
 
     /** The labels the inline editor reads in the browser. */
@@ -129,6 +188,9 @@ final class Grid extends Component
     private array $pageSizes = [10, 25, 50, 100];
 
     private bool $searchable = true;
+
+    /** @var array{field: string, direction: 'asc'|'desc'}|null */
+    private ?array $defaultSort = null;
 
     /** @var list<string> */
     private array $export = [];
@@ -287,6 +349,33 @@ final class Grid extends Component
     public function pageSizes(array $pageSizes): self
     {
         $this->pageSizes = array_values(array_map('intval', $pageSizes));
+
+        return $this;
+    }
+
+    /**
+     * The order of the rows until the user sorts them: a sortable column, ascending or
+     * descending. Without it, rows are sorted by the first column, ascending. A grid with
+     * groupBy() is sorted by its group first, then by this column.
+     *
+     *     ->defaultSort('created_at', 'desc')
+     *
+     * @param 'asc'|'desc' $direction
+     * @throws InvalidArgumentException When $field is not a valid field name, or $direction is
+     *     neither 'asc' nor 'desc'.
+     */
+    public function defaultSort(string $field, string $direction = 'asc'): self
+    {
+        if (!DataRequest::isValidField($field)) {
+            throw new InvalidArgumentException(sprintf('Invalid sort field "%s".', $field));
+        }
+        if ($direction !== 'asc' && $direction !== 'desc') {
+            throw new InvalidArgumentException(sprintf(
+                'Invalid sort direction "%s": use "asc" or "desc".',
+                $direction,
+            ));
+        }
+        $this->defaultSort = ['field' => $field, 'direction' => $direction];
 
         return $this;
     }
@@ -556,7 +645,10 @@ final class Grid extends Component
     }
 
     /**
-     * Translates the filter bar and the actions column, e.g. ['clear' => 'Effacer les filtres'].
+     * Translates the grid's texts, e.g. ['clear' => 'Effacer les filtres']: the filter bar, the
+     * actions column, the editors, and DataTables' own texts (the search box, the page size menu,
+     * "Showing 1 to 10 of 57 entries", the pager and the export buttons). Placeholders in
+     * braces, such as {start}, {end} and {total}, are replaced by their values.
      *
      * @param array<string, string> $labels Keys from self::LABELS.
      */
@@ -588,6 +680,7 @@ final class Grid extends Component
     public function respond(DataSourceInterface $source, array $query): DataResult
     {
         $this->assertGroup();
+        $this->assertDefaultSort();
         $sortable = $this->fields(static fn (Column $column): bool => $column->isSortable());
         $request = DataRequest::fromArray(
             $query,
@@ -597,6 +690,7 @@ final class Grid extends Component
             filterTypes: $this->filterTypes(),
             totals: $this->totals(),
             groupBy: $this->groupBy,
+            defaultSort: $this->defaultSort === null ? [] : [$this->defaultSort],
         );
 
         return $source->fetch($request)->map(fn (array $row): array => $this->rowData($row));
@@ -633,6 +727,7 @@ final class Grid extends Component
         $this->assertActionFields();
         $this->assertSelection();
         $this->assertGroup();
+        $this->assertDefaultSort();
         $this->assertEdit();
         $this->assertAdd();
 
@@ -657,6 +752,7 @@ final class Grid extends Component
                 'labels' => ['columns' => $this->labels['columns'], 'showColumns' => $this->labels['showColumns']],
             ],
             'groupBy' => $this->groupBy,
+            'sort' => $this->defaultSort,
             'edit' => $this->editUrl === null ? null : array_filter([
                 'url' => $this->editUrl,
                 'method' => $this->editMethod,
@@ -684,6 +780,7 @@ final class Grid extends Component
             'pageSizes' => $this->pageSizes,
             'searchable' => $this->searchable,
             'export' => $this->export,
+            'language' => $this->language(),
             'options' => $this->options,
         ], static fn (mixed $value): bool => $value !== null && $value !== []);
     }
@@ -703,6 +800,7 @@ final class Grid extends Component
         $filters = $this->renderFilters();
         $this->assertSelection();
         $this->assertGroup();
+        $this->assertDefaultSort();
         $this->assertEdit();
         $this->assertAdd();
         $bulk = $this->renderBulkBar() . $this->renderAddBar();
@@ -958,6 +1056,49 @@ final class Grid extends Component
         }
 
         return $totals;
+    }
+
+    /**
+     * The labels of DataTables' own texts that differ from the defaults, as its `language` option.
+     *
+     * @return array<string, mixed>
+     */
+    private function language(): array
+    {
+        $language = [];
+        foreach (self::LANGUAGE as $label => [$path, $isHtml]) {
+            $text = $this->labels[$label];
+            if ($text === self::LABELS[$label]) {
+                continue;
+            }
+            $text = strtr($isHtml ? Html::escape($text) : $text, self::LANGUAGE_PLACEHOLDERS);
+            $keys = explode('.', $path);
+            $last = array_pop($keys);
+            $node = &$language;
+            foreach ($keys as $key) {
+                $node[$key] ??= [];
+                $node = &$node[$key];
+            }
+            $node[$last] = $text;
+            unset($node);
+        }
+
+        return $language;
+    }
+
+    private function assertDefaultSort(): void
+    {
+        if ($this->defaultSort === null) {
+            return;
+        }
+        $field = $this->defaultSort['field'];
+        if (!in_array($field, $this->fields(static fn (Column $column): bool => $column->isSortable()), true)) {
+            throw new LogicException(sprintf(
+                'Grid "%s" is sorted by "%s" by default, which is not a sortable column.',
+                $this->id,
+                $field,
+            ));
+        }
     }
 
     private function assertGroup(): void
