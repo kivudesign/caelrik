@@ -100,4 +100,12 @@ describe('row selection', () => {
     expect(config.order).toEqual([[1, 'asc']]);
     expect(config.layout.topStart[1].buttons[0].exportOptions.columns).toBe(':not(.caelrik-grid-actions):not(.caelrik-grid-select)');
   });
+
+  test('the print button fits the table to the page; the other exports are left as they are', () => {
+    const config = buildGridConfig({ columns: [{ field: 'id' }], export: ['csv', 'print'] });
+    const [csv, print] = config.layout.topStart[1].buttons;
+
+    expect(csv).toEqual({ extend: 'csv' });
+    expect(print).toEqual({ extend: 'print', customize: expect.any(Function) });
+  });
 });
