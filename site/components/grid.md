@@ -237,7 +237,7 @@ Write `{id}` in a plain path, not through `route()` or `generateUrl()`: they enc
 | `url($url)` | none | Loads the rows by Ajax from this endpoint, which answers with `respond()` (see [Loading rows by Ajax](#loading-rows-by-ajax)). |
 | `pageSize($size)`, `pageSizes([10, 25, 50])` | `10`, `[10, 25, 50, 100]` | Rows per page, and the choices offered. |
 | `searchable(false)` | shown | Hides the search box. |
-| `export('copy', 'csv', 'print')` | none | Export buttons. |
+| `export('copy', 'csv', 'print')` | none | Export buttons. Print fits a table wider than the page: it is printed in landscape and scaled down. |
 | `actions(Action ...$actions)` | none | Buttons for each row, in a last column (see [Row actions](#row-actions)). |
 | `inlineEdit($url, $method = 'PATCH')`, `csrf($token)` | none | Where cell changes are saved, and the CSRF token sent with them (see [Inline editing](#inline-editing)). |
 | `addRows($url, $method = 'POST')` | none | An Add row button, for new rows typed with the inline editors; needs `inlineEdit()` (see [Adding rows](#adding-rows)). |

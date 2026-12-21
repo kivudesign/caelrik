@@ -420,6 +420,11 @@ if ($path === '/grid-format' || $path === '/grid-format/data') {
     exit;
 }
 
+if ($path === '/grid-print') {
+    require __DIR__ . '/grid-print-page.php';
+    exit;
+}
+
 if ($path === '/charts') {
     require __DIR__ . '/chart-page.php';
     exit;
