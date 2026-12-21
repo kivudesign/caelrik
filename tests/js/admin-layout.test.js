@@ -1,3 +1,4 @@
+import { initNavigation } from '../../resources/js/menu.js';
 import { initUserMenu } from '../../resources/js/usermenu.js';
 import { loadFixture } from './helpers.js';
 
@@ -75,5 +76,70 @@ describe('admin layout', () => {
     expect(panel.querySelector('.caelrik-usermenu-detail').textContent).toBe('ada@example.com');
     expect(panel.querySelector('form.caelrik-action').getAttribute('action')).toBe('/logout');
     expect(panel.querySelector('.caelrik-usermenu-divider').getAttribute('aria-hidden')).toBe('true');
+  });
+});
+
+describe('admin layout: top navigation, sections and slots', () => {
+  beforeEach(() => {
+    window.localStorage.clear();
+    loadFixture('admin-layout-more');
+  });
+
+  test('the navigation is a bar in the app bar on wide screens, and the drawer on small ones', () => {
+    const bar = document.querySelector('header .caelrik-appbar-nav');
+    expect(bar.classList.contains('d-none')).toBe(true);
+    expect(bar.classList.contains('d-lg-flex')).toBe(true);
+    const barNav = bar.querySelector('nav');
+    expect(barNav.id).toBe('top-bar');
+    expect(barNav.classList.contains('caelrik-nav-horizontal')).toBe(true);
+    // In a bar, a section is a group that drops down.
+    expect(barNav.querySelector('details summary').textContent).toBe('Admin');
+
+    const sidebar = document.getElementById('app2-sidebar');
+    expect(sidebar.classList.contains('d-lg-none')).toBe(true);
+    expect(document.querySelector('.caelrik-appbar-toggle').getAttribute('aria-controls')).toBe('app2-sidebar');
+  });
+
+  test('a section has a heading that names its links; a link left out is not there', () => {
+    const nav = document.getElementById('top');
+    const heading = nav.querySelector('.caelrik-nav-section > .caelrik-nav-heading');
+    expect(heading.textContent).toBe('Admin');
+    const list = nav.querySelector('.caelrik-nav-section > ul');
+    expect(list.getAttribute('aria-labelledby')).toBe(heading.id);
+    expect(list.querySelector('a[href="/users"]').getAttribute('aria-current')).toBe('page');
+    expect(document.querySelector('a[href="/roles"]')).toBeNull();
+    expect(nav.querySelector('a[href="/reports"] .badge').classList.contains('text-bg-danger')).toBe(true);
+  });
+
+  test('the sidebar has a header, two navigations and a footer; the page a description, actions and a footer', () => {
+    const content = document.querySelector('#app2-sidebar .caelrik-admin-sidebar-content');
+    expect(text(content.querySelector('.caelrik-admin-sidebar-header'))).toBe('Team Acme');
+    expect([...content.querySelectorAll(':scope > nav')].map((nav) => nav.getAttribute('aria-label'))).toEqual(['Main', 'More']);
+    expect(text(content.querySelector('.caelrik-admin-sidebar-footer'))).toBe('Version 1.0');
+    const guide = content.querySelector('a[href="https://example.com/guide"]');
+    expect(guide.getAttribute('target')).toBe('_blank');
+    expect(guide.getAttribute('rel')).toBe('noopener noreferrer');
+
+    const header = document.querySelector('#app2-main > .caelrik-admin-header');
+    expect(header.querySelector('h1').textContent).toBe('Users');
+    expect(header.querySelector('.caelrik-admin-description').textContent).toBe('Everyone who can sign in.');
+    expect(header.querySelector('.caelrik-admin-actions a').getAttribute('href')).toBe('/users/new');
+    expect(text(document.querySelector('#app2 > footer.caelrik-admin-footer'))).toBe('Acme Ltd.');
+  });
+
+  test('remember() keeps the groups a person opened for the next pages', () => {
+    const nav = document.getElementById('more');
+    expect(JSON.parse(nav.dataset.caelrikOptions)).toEqual({ remember: true });
+    initNavigation(nav, { remember: true });
+    const group = nav.querySelector('details');
+    expect(group.open).toBe(false);
+    group.open = true;
+    group.dispatchEvent(new Event('toggle'));
+    expect(JSON.parse(window.localStorage.getItem('caelrik-nav:more'))).toEqual({ Settings: true });
+
+    loadFixture('admin-layout-more');
+    const next = document.getElementById('more');
+    initNavigation(next, { remember: true });
+    expect(next.querySelector('details').open).toBe(true);
   });
 });

@@ -137,6 +137,18 @@ describe('accessibility (axe-core, WCAG 2.1 AA)', () => {
     expect(await violations()).toEqual([]);
   });
 
+  test('admin layout: top navigation, a section, sidebar header and footer, title actions', async () => {
+    // CSS shows the bar on wide screens and the drawer on small ones: one at a time here.
+    loadFixture('admin-layout-more');
+    document.querySelector('.caelrik-appbar-nav').remove();
+    expect(await violations()).toEqual([]);
+    loadFixture('admin-layout-more');
+    document.getElementById('app2-sidebar').remove();
+    document.querySelector('.caelrik-appbar-toggle').remove();
+    document.querySelector('.caelrik-appbar-nav details').open = true;
+    expect(await violations()).toEqual([]);
+  });
+
   test('menus: PHP markup, a toolbar with an open menu, a horizontal navigation', async () => {
     const element = loadFixture('menus');
     expect(await violations()).toEqual([]);

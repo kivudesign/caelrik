@@ -28,7 +28,7 @@ Copy the example files into the app:
 | From `examples/symfony/` | To the app |
 |---|---|
 | `src/Controller/CaelrikDemoController.php`, `CaelrikCalendarController.php`, `CaelrikArticleController.php`, `CaelrikUiController.php`, `CaelrikFilesController.php`, `CaelrikThemeController.php` | `src/Controller/` |
-| `src/Twig/CaelrikThemeExtension.php` | `src/Twig/` |
+| `src/Twig/CaelrikThemeExtension.php`, `src/Twig/CaelrikLayoutExtension.php` | `src/Twig/` |
 | `src/Entity/Product.php`, `Meeting.php` and their repositories | `src/Entity/`, `src/Repository/` |
 | `templates/caelrik/*.html.twig` | `templates/caelrik/` |
 
@@ -53,6 +53,7 @@ Then open `/caelrik/grid`, `/caelrik/chart`, `/caelrik/form`, `/caelrik/schedule
 
 ## What it shows
 
+- **`caelrik_layout_start(layout)` and `caelrik_layout_end(layout)`** write an [AdminLayout](https://kivudesign.github.io/caelrik/components/admin-layout) around the page's `content` block: `base.html.twig` builds it with `caelrik_example_layout()` (`src/Twig/CaelrikLayoutExtension.php`), a sidebar of the example's pages.
 - **`{{ caelrik_assets(asset('bundles/caelrik')) }}`** prints the `<link>` and `<script>` tags for the bundle. Load Bootstrap before it. Add `customTheme: '...'` to load your own theme (see [THEMING.md](../../THEMING.md)).
 - **`{{ caelrik(grid) }}`** renders any Caelrik component. The output is already escaped, and the function is marked `is_safe`.
 - **`Grid::respond()` + `DoctrineDataSource`**

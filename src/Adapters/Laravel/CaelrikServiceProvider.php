@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Caelrik\Ui\Adapters\Laravel;
 
+use Caelrik\Ui\Adapters\Laravel\View\AdminLayoutComponent;
 use Caelrik\Ui\Adapters\Laravel\View\AssetsComponent;
 use Caelrik\Ui\Adapters\Laravel\View\CaelrikComponent;
 use Caelrik\Ui\ComponentRegistry;
@@ -13,7 +14,8 @@ use Illuminate\View\Compilers\BladeCompiler;
 /**
  * Auto-discovered through `extra.laravel.providers` in composer.json.
  *
- * Blade: <x-caelrik-assets /> and <x-caelrik :component="$grid" />
+ * Blade: <x-caelrik-assets />, <x-caelrik :component="$grid" /> and
+ * <x-caelrik-admin-layout :layout="$layout">…</x-caelrik-admin-layout>
  * Assets: php artisan vendor:publish --tag=caelrik-assets
  * elFinder assets (File Manager): php artisan vendor:publish --tag=caelrik-elfinder
  * Setup check: php artisan caelrik:check
@@ -56,6 +58,7 @@ final class CaelrikServiceProvider extends ServiceProvider
         $this->callAfterResolving(BladeCompiler::class, static function (BladeCompiler $blade): void {
             $blade->component('caelrik', CaelrikComponent::class);
             $blade->component('caelrik-assets', AssetsComponent::class);
+            $blade->component('caelrik-admin-layout', AdminLayoutComponent::class);
         });
     }
 }
