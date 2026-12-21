@@ -91,6 +91,32 @@ describe('grid integration (DataTables)', () => {
   });
 });
 
+describe('grid default sort and texts', () => {
+  test('a default sort orders by its column, wherever the selection column puts it', () => {
+    const columns = [{ field: 'name' }, { field: 'joined' }];
+    expect(buildGridConfig({ columns, sort: { field: 'joined', direction: 'desc' } }).order).toEqual([[1, 'desc']]);
+    expect(buildGridConfig({
+      columns, sort: { field: 'joined', direction: 'desc' }, selection: { key: 'id', name: 'ids', labels: {} },
+    }).order).toEqual([[2, 'desc']]);
+    expect(buildGridConfig({ columns, sort: { field: 'unknown', direction: 'asc' } }).order).toBeUndefined();
+  });
+
+  test("translated texts reach DataTables, beside the empty states'", () => {
+    const table = loadFixture('grid');
+    const options = {
+      ...readOptions(table),
+      emptyHtml: '<p>Nothing</p>',
+      language: { search: 'Rechercher :', aria: { paginate: { next: 'Suivant' } }, buttons: { copy: 'Copier' } },
+    };
+    expect(buildGridConfig(options).language).toMatchObject({ emptyTable: '<p>Nothing</p>', search: 'Rechercher :' });
+
+    const grid = initGrid(table, options);
+    expect(document.querySelector('.dt-search label').textContent).toBe('Rechercher :');
+    expect(document.querySelector('.dt-buttons button').textContent.trim()).toBe('Copier');
+    grid.destroy();
+  });
+});
+
 describe('grid filters', () => {
   const columns = [
     { field: 'name', filter: { type: 'text' } },

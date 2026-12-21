@@ -193,4 +193,62 @@ final class GridTest extends TestCase
         // The DataTables protocol, as the grid sends it.
         self::assertSame(['Grace Hopper'], $names(['draw' => '2', 'start' => '0', 'length' => '10', 'filter' => ['active' => '0']]));
     }
+
+    public function testADefaultSortOrdersTheRowsUntilTheUserSorts(): void
+    {
+        $grid = Grid::make()->column('name')->column('joined')->defaultSort('joined', 'desc');
+        $source = new ArrayDataSource([
+            ['name' => 'Ada', 'joined' => '2026-01-10'],
+            ['name' => 'Grace', 'joined' => '2026-03-01'],
+            ['name' => 'Alan', 'joined' => '2026-02-15'],
+        ]);
+        $names = static fn (array $query): array => array_column($grid->respond($source, $query)->rows, 'name');
+
+        self::assertSame(['field' => 'joined', 'direction' => 'desc'], $grid->toArray()['sort']);
+        self::assertSame(['Grace', 'Alan', 'Ada'], $names([]));
+        // The user's sort wins.
+        self::assertSame(['Ada', 'Alan', 'Grace'], $names(['sort' => 'name']));
+        self::assertArrayNotHasKey('sort', Grid::make()->column('name')->toArray());
+    }
+
+    public function testADefaultSortNeedsASortableColumnAndADirection(): void
+    {
+        try {
+            Grid::make()->column('name')->defaultSort('name', 'DESC');
+            self::fail('An unknown direction is refused.');
+        } catch (InvalidArgumentException $exception) {
+            self::assertStringContainsString('"asc" or "desc"', $exception->getMessage());
+        }
+
+        $this->expectException(LogicException::class);
+        $this->expectExceptionMessage('not a sortable column');
+        Grid::make('users')->column('name')
+            ->addColumn(Column::make('notes')->sortable(false))
+            ->defaultSort('notes')
+            ->toArray();
+    }
+
+    public function testDataTablesOwnTextsAreTranslatedWithLabels(): void
+    {
+        $options = Grid::make()->column('name')->labels([
+            'search' => 'Rechercher :',
+            'perPage' => '{menu} lignes par page',
+            'info' => 'Lignes {start} à {end} sur {total}',
+            'next' => 'Suivant',
+            'all' => 'Toutes',
+            'copied' => '{count} lignes copiées',
+            'print' => 'Imprimer <tout>',
+        ])->toArray();
+
+        self::assertSame([
+            'search' => 'Rechercher :',
+            'lengthMenu' => '_MENU_ lignes par page',
+            'lengthLabels' => [-1 => 'Toutes'],
+            'info' => 'Lignes _START_ à _END_ sur _TOTAL_',
+            'aria' => ['paginate' => ['next' => 'Suivant']],
+            'buttons' => ['print' => 'Imprimer &lt;tout&gt;', 'copySuccess' => ['_' => '%d lignes copiées']],
+        ], $options['language']);
+        // Untranslated, DataTables keeps its own texts.
+        self::assertArrayNotHasKey('language', Grid::make()->column('name')->toArray());
+    }
 }

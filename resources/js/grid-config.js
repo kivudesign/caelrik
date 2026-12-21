@@ -153,7 +153,15 @@ export function buildGridConfig(options, { filters = null, columnMenu = null } =
     });
     config.order = [[1, 'asc']];
   }
-  // A grouped grid (Grid::groupBy()) is sorted by its group first, whatever the user sorts.
+  // The order until the user sorts (Grid::defaultSort()): DataTables wants the column's
+  // index, which the selection column shifts.
+  if (options.sort) {
+    const sorted = config.columns.findIndex((column) => column.name === options.sort.field);
+    if (sorted !== -1) {
+      config.order = [[sorted, options.sort.direction === 'desc' ? 'desc' : 'asc']];
+    }
+  }
+    // A grouped grid (Grid::groupBy()) is sorted by its group first, whatever the user sorts.
   if (options.groupBy) {
     const group = config.columns.findIndex((column) => column.name === options.groupBy);
     if (group !== -1) {
@@ -197,6 +205,12 @@ export function buildGridConfig(options, { filters = null, columnMenu = null } =
       ...(options.emptyHtml ? { emptyTable: options.emptyHtml } : {}),
       ...(options.noMatchesHtml ? { zeroRecords: options.noMatchesHtml } : {}),
     };
+  }
+
+  // DataTables' own texts translated with Grid::labels(): the search box, the pager, the
+  // export buttons…
+  if (options.language) {
+    config.language = deepMerge(config.language ?? {}, options.language);
   }
 
   if (columnMenu) {

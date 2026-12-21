@@ -48,8 +48,9 @@ $memberForm = static fn (string $id): Form => Form::make($id)->add(
     Field::select('role', MEMBER_ROLES, 'Role')->required(),
 );
 
-// The grid: its rows come from /members/data. Edit opens the member's form, filled with the
-// row's values; Delete asks first. After each, the grid loads its page of rows again.
+// The grid: its rows come from /members/data, sorted by name until the user sorts. Edit opens
+// the member's form, filled with the row's values; Delete asks first. After each, the grid
+// loads its page of rows again.
 $members = Grid::make('members')
     ->caption('Members')
     ->url('/members/data')
@@ -60,6 +61,7 @@ $members = Grid::make('members')
     ->column('role', 'Role', static fn (Column $c) => $c
         ->format(static fn (string $role): string => MEMBER_ROLES[$role] ?? $role)
         ->filter(Filter::select(MEMBER_ROLES)))
+    ->defaultSort('name')
     ->actions(
         Action::request('edit', 'Edit', '/members/{id}')
             ->method('PATCH')

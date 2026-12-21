@@ -81,6 +81,8 @@ final class DataRequest
      * @param array<string, string> $totals Column totals the source computes, field => function.
      * @param string|null $groupBy A field to group by: the sort starts with it, ascending unless
      *     the client sorts it descending first.
+     * @param list<array{field: string, direction: 'asc'|'desc'}> $defaultSort The sort when the
+     *     client asks for none that is allowed.
      */
     public static function fromArray(
         array $query,
@@ -90,6 +92,7 @@ final class DataRequest
         array $filterTypes = [],
         array $totals = [],
         ?string $groupBy = null,
+        array $defaultSort = [],
     ): self {
         $isDataTables = isset($query['draw']) || isset($query['start']);
 
@@ -115,6 +118,12 @@ final class DataRequest
             $sort,
             static fn (array $rule): bool => self::isAllowed($rule['field'], $sortable),
         ));
+        if ($sort === []) {
+            $sort = array_values(array_filter(
+                $defaultSort,
+                static fn (array $rule): bool => self::isValidField($rule['field']),
+            ));
+        }
 
         if ($groupBy !== null && self::isValidField($groupBy)) {
             $first = $sort[0] ?? null;
