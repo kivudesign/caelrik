@@ -103,7 +103,11 @@ final class Navigation extends Component
                 implode(', ', self::BADGE_VARIANTS),
             ));
         }
-        $own = array_intersect(array_keys($attributes), self::OWN_ATTRIBUTES);
+        // HTML attribute names ignore case: HREF is href.
+        $own = array_values(array_filter(
+            array_keys($attributes),
+            static fn (string $name): bool => in_array(strtolower($name), self::OWN_ATTRIBUTES, true),
+        ));
         if ($own !== []) {
             throw new InvalidArgumentException(sprintf(
                 'The link of "%s" sets %s itself: use item()\'s arguments.',

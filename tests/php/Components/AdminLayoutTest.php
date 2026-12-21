@@ -171,6 +171,35 @@ final class AdminLayoutTest extends TestCase
         self::assertStringNotContainsString('caelrik-appbar-nav', $default);
     }
 
+    public function testATopNavigationLeavesTheRestOfTheSidebarBesideTheContent(): void
+    {
+        $html = AdminLayout::make('app')->breakpoint('xl')->topNavigation()
+            ->navigation($this->navigation('/members'))
+            ->addNavigation(Navigation::make('help')->label('Help')->item('Docs', '/docs'))
+            ->sidebarFooter('v1.2')
+            ->render();
+
+        // The sidebar stays on wide screens, for the help and the footer; the first navigation
+        // in it is only the drawer's, on small screens (the bar shows it on wide ones).
+        self::assertStringContainsString('<aside class="caelrik-admin-sidebar offcanvas-xl offcanvas-start" id="app-sidebar"', $html);
+        self::assertStringContainsString('<div class="d-xl-none"><nav id="main" class="caelrik-nav"', $html);
+        self::assertStringContainsString('<nav id="help" class="caelrik-nav"', $html);
+        self::assertStringContainsString('<div class="caelrik-admin-sidebar-footer">v1.2</div>', $html);
+        self::assertStringContainsString('<nav id="main-bar"', $html);
+    }
+
+    public function testNoEmptyTitleAndNoMenuForANavigationWithNoLinkLeft(): void
+    {
+        $html = AdminLayout::make('app')->title('  ')
+            ->navigation(Navigation::make('main')->label('Main')->item('Roles', '/roles', visible: false))
+            ->render();
+
+        self::assertStringNotContainsString('<h1', $html);
+        self::assertStringNotContainsString('caelrik-appbar-toggle', $html);
+        self::assertStringNotContainsString('<aside', $html);
+        self::assertStringContainsString('<main class="caelrik-admin-main"', $html);
+    }
+
     public function testPlacesForMoreContent(): void
     {
         $html = AdminLayout::make('app')
@@ -270,6 +299,7 @@ final class AdminLayoutTest extends TestCase
                 static fn () => AdminLayout::make('app')->breakpoint('xs'),
                 static fn () => Navigation::make('n')->item('A', '/a', badgeVariant: 'pink'),
                 static fn () => Navigation::make('n')->item('A', '/a', attributes: ['href' => '/b']),
+                static fn () => Navigation::make('n')->item('A', '/a', attributes: ['HREF' => '/b']),
             ] as $bad
         ) {
             try {

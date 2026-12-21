@@ -123,7 +123,8 @@ final class AdminLayout extends Component
     /**
      * The navigation as a bar in the app bar on wide screens, instead of a sidebar; on small
      * screens it is still the drawer opened by the menu button. Its groups drop down
-     * (Navigation::horizontal()). With several navigations, the first one is the bar.
+     * (Navigation::horizontal()). With several navigations, the first one is the bar; the
+     * others, and the sidebar's header and footer, stay in the sidebar.
      *
      * @param bool $top True for a bar in the app bar.
      */
@@ -186,7 +187,8 @@ final class AdminLayout extends Component
      */
     public function title(?string $title): self
     {
-        $this->title = $title;
+        // An empty title would be an empty heading: none.
+        $this->title = $title === null || trim($title) === '' ? null : $title;
 
         return $this;
     }
@@ -331,6 +333,13 @@ final class AdminLayout extends Component
         $main = $this->id . '-main';
         $sidebar = $this->id . '-sidebar';
         $bp = $this->breakpoint;
+        // A navigation whose links are all left out (visible: false) renders nothing: without
+        // any left, the layout has no menu button and no sidebar.
+        $navigations = array_values(array_filter(
+            array_map(static fn (Navigation $navigation): string => $navigation->render(), $this->navigations),
+            static fn (string $html): bool => $html !== '',
+        ));
+        $top = $this->topNavigation && $navigations !== [] && $this->navigations[0]->render() !== '';
 
         $skip = Html::tag(
             'a',
@@ -338,7 +347,7 @@ final class AdminLayout extends Component
             Html::escape($this->labels['skip']),
         );
 
-        $toggle = $this->navigations === [] ? '' : Html::tag('button', [
+        $toggle = $navigations === [] ? '' : Html::tag('button', [
             'type' => 'button',
             'class' => 'btn caelrik-appbar-toggle d-' . $bp . '-none',
             'data-bs-toggle' => 'offcanvas',
@@ -356,7 +365,7 @@ final class AdminLayout extends Component
             : Html::tag('a', ['class' => 'navbar-brand', 'href' => $this->brandUrl], $brandName));
 
         $start = '';
-        if ($this->topNavigation && $this->navigations !== []) {
+        if ($top) {
             $bar = $this->navigations[0]->copy($this->navigations[0]->getId() . '-bar')->horizontal();
             $start .= Html::tag('div', ['class' => 'caelrik-appbar-nav d-none d-' . $bp . '-flex'], $bar->render());
         }
@@ -382,7 +391,7 @@ final class AdminLayout extends Component
             . '<div' . Html::attributes($this->rootAttributes(['caelrik-admin', 'caelrik-admin-' . $bp])) . '>'
             . $appBar
             . '<div class="caelrik-admin-body">'
-            . $this->sidebar($sidebar)
+            . $this->sidebar($sidebar, $navigations, $top)
             . '<main class="caelrik-admin-main" id="' . Html::escape($main) . '" tabindex="-1">'
             . ($this->breadcrumb?->render() ?? '')
             . $this->header();
@@ -416,21 +425,31 @@ final class AdminLayout extends Component
         return $html;
     }
 
-    private function sidebar(string $sidebar): string
+    /**
+     * @param list<string> $navigations The navigations' HTML, those with links.
+     * @param bool $top Whether the first one is also the app bar's top navigation.
+     */
+    private function sidebar(string $sidebar, array $navigations, bool $top): string
     {
-        if ($this->navigations === []) {
+        if ($navigations === []) {
             return '';
         }
         $title = $sidebar . '-title';
         $header = Html::content($this->sidebarHeader);
         $footer = Html::content($this->sidebarFooter);
+        // With a top navigation, the first one is in the app bar on wide screens: in the sidebar,
+        // it is only the drawer's, on small ones. What else the sidebar holds stays beside the
+        // content.
+        $more = $header !== '' || $footer !== '' || count($navigations) > 1;
         $body = '';
-        foreach ($this->navigations as $navigation) {
-            $body .= $navigation->render();
+        foreach ($navigations as $index => $navigation) {
+            $body .= $top && $index === 0 && $more
+                ? Html::tag('div', ['class' => 'd-' . $this->breakpoint . '-none'], $navigation)
+                : $navigation;
         }
         // More than one navigation: a column, so the parts stack (Bootstrap's offcanvas body is a
         // row on wide screens).
-        if ($header !== '' || $footer !== '' || count($this->navigations) > 1) {
+        if ($more) {
             $body = Html::tag(
                 'div',
                 ['class' => 'caelrik-admin-sidebar-content'],
@@ -445,8 +464,8 @@ final class AdminLayout extends Component
                 'caelrik-admin-sidebar',
                 'offcanvas-' . $this->breakpoint,
                 'offcanvas-start',
-                // With a top navigation, the drawer is only for small screens.
-                $this->topNavigation ? 'd-' . $this->breakpoint . '-none' : null,
+                // With a top navigation and nothing more, the drawer is only for small screens.
+                $top && !$more ? 'd-' . $this->breakpoint . '-none' : null,
             ]),
             'id' => $sidebar,
             'tabindex' => '-1',
