@@ -554,7 +554,18 @@
 }
 
 // AdminLayout (Components\AdminLayout): the app bar on top, the sidebar beside the main
-// content on large screens (Bootstrap's offcanvas-lg below), the user menu at the end.
+// content from the layout's breakpoint (Bootstrap's offcanvas-lg below by default), the user
+// menu at the end. Sizes are custom properties a theme can set, on :root or .caelrik-admin:
+// --caelrik-sidebar-width (16rem), --caelrik-appbar-height (3.5rem, where the sidebar sticks)
+// and --caelrik-appbar-logo-height (2rem).
+$caelrik-admin-breakpoints: (
+  'sm': 576px,
+  'md': 768px,
+  'lg': 992px,
+  'xl': 1200px,
+  'xxl': 1400px,
+);
+
 .caelrik-skip-link:focus {
   position: absolute;
   z-index: 1080;
@@ -570,6 +581,7 @@
   display: flex;
   flex-direction: column;
   min-height: 100vh;
+  min-height: 100dvh;
 }
 
 .caelrik-appbar {
@@ -591,7 +603,13 @@
 .caelrik-appbar-logo {
   flex: none;
   width: auto;
-  height: 2rem;
+  height: var(--caelrik-appbar-logo-height, 2rem);
+}
+
+// AdminLayout::topNavigation(): the navigation as a bar after the brand.
+.caelrik-appbar-nav {
+  align-items: center;
+  min-width: 0;
 }
 
 .caelrik-admin-body {
@@ -618,35 +636,106 @@
   margin-bottom: 1rem;
 }
 
-@media (min-width: 992px) {
-  .caelrik-admin-sidebar {
-    position: sticky;
-    top: 3.5rem;
-    flex: 0 0 16rem;
-    align-self: flex-start;
-    max-height: calc(100vh - 3.5rem);
-    overflow-y: auto;
-    border-right: 1px solid var(--bs-border-color);
+// A title with a description or actions: the text, and the actions at the end of its line.
+.caelrik-admin-header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 1rem;
+
+  .caelrik-admin-title {
+    margin-bottom: 0;
   }
 }
 
-// Without JavaScript the offcanvas cannot open: the sidebar is shown above the content.
-@media (max-width: 991.98px) {
-  html:not(.caelrik-js) .caelrik-admin-body {
-    flex-direction: column;
+.caelrik-admin-heading {
+  min-width: 0;
+}
+
+.caelrik-admin-description {
+  margin: 0.25rem 0 0;
+  color: var(--bs-secondary-color);
+}
+
+.caelrik-admin-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+// The sidebar with a header, a footer or several navigations: a column.
+.caelrik-admin-sidebar-content {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.caelrik-admin-sidebar-header,
+.caelrik-admin-sidebar-footer {
+  padding: 0.75rem;
+}
+
+.caelrik-admin-sidebar-header {
+  border-bottom: 1px solid var(--bs-border-color);
+}
+
+.caelrik-admin-sidebar-footer {
+  margin-top: auto;
+  border-top: 1px solid var(--bs-border-color);
+  color: var(--bs-secondary-color);
+  font-size: 0.875rem;
+}
+
+.caelrik-admin-sidebar-content > .caelrik-nav + .caelrik-nav {
+  border-top: 1px solid var(--bs-border-color);
+}
+
+.caelrik-admin-footer {
+  padding: 1rem 1.25rem;
+  border-top: 1px solid var(--bs-border-color);
+  color: var(--bs-secondary-color);
+  font-size: 0.875rem;
+}
+
+// From the breakpoint (AdminLayout::breakpoint(), the root's caelrik-admin-<breakpoint>), the
+// sidebar stays beside the content. :where() keeps the specificity of one class, so a theme's
+// .caelrik-admin-sidebar rules still apply.
+@each $name, $min in $caelrik-admin-breakpoints {
+  @media (min-width: #{$min}) {
+    :where(.caelrik-admin-#{$name}) .caelrik-admin-sidebar {
+      position: sticky;
+      top: var(--caelrik-appbar-height, 3.5rem);
+      flex: 0 0 var(--caelrik-sidebar-width, 16rem);
+      align-self: flex-start;
+      max-height: calc(100vh - var(--caelrik-appbar-height, 3.5rem));
+      max-height: calc(100dvh - var(--caelrik-appbar-height, 3.5rem));
+      overflow-y: auto;
+      border-right: 1px solid var(--bs-border-color);
+    }
   }
 
-  html:not(.caelrik-js) .caelrik-admin-sidebar.offcanvas-lg {
-    position: static;
-    visibility: visible;
-    width: auto;
-    transform: none;
-    border-bottom: 1px solid var(--bs-border-color);
-  }
+  // Without JavaScript the offcanvas cannot open: the sidebar is shown above the content.
+  @media (max-width: #{$min - 0.02px}) {
+    html:not(.caelrik-js) :where(.caelrik-admin-#{$name}) .caelrik-admin-body {
+      flex-direction: column;
+    }
 
-  html:not(.caelrik-js) .caelrik-appbar-toggle,
-  html:not(.caelrik-js) .caelrik-admin-sidebar .offcanvas-header {
-    display: none;
+    html:not(.caelrik-js) :where(.caelrik-admin-#{$name}) .caelrik-admin-sidebar[class*='offcanvas-'] {
+      position: static;
+      visibility: visible;
+      width: auto;
+      transform: none;
+      border-bottom: 1px solid var(--bs-border-color);
+    }
+
+    html:not(.caelrik-js) :where(.caelrik-admin-#{$name}) .caelrik-appbar-toggle,
+    html:not(.caelrik-js) :where(.caelrik-admin-#{$name}) .caelrik-admin-sidebar .offcanvas-header {
+      display: none;
+    }
   }
 }
 
@@ -718,6 +807,29 @@ summary.caelrik-nav-link {
 
 .caelrik-nav-group[open] > summary.caelrik-nav-link::after {
   transform: rotate(45deg);
+}
+
+// A group that does not close (group(collapsible: false)): a heading over its links.
+.caelrik-nav-section {
+  margin-top: 0.5rem;
+
+  > .caelrik-nav-list {
+    margin: 0;
+    padding-left: 0;
+    border-left: 0;
+  }
+}
+
+.caelrik-nav-heading {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  padding: 0.25rem 0.75rem;
+  color: var(--bs-secondary-color);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
 }
 
 // UserMenu (Components\UserMenu): a disclosure in the app bar, its panel under it.

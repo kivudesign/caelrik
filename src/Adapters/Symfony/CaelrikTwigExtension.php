@@ -6,6 +6,7 @@ namespace Caelrik\Ui\Adapters\Symfony;
 
 use Caelrik\Ui\Assets;
 use Caelrik\Ui\Component;
+use Caelrik\Ui\Components\AdminLayout;
 use Twig\Extension\AbstractExtension;
 use Twig\TwigFunction;
 
@@ -13,6 +14,8 @@ use Twig\TwigFunction;
  * {{ caelrik_assets() }} or {{ caelrik_assets(customTheme: '/css/acme.css') }}
  * — load Bootstrap before it.
  * {{ caelrik(grid) }}    — renders any Caelrik component.
+ * {{ caelrik_layout_start(layout) }} … {{ caelrik_layout_end(layout) }}
+ *                        — an AdminLayout around the page's own blocks.
  */
 final class CaelrikTwigExtension extends AbstractExtension
 {
@@ -29,7 +32,27 @@ final class CaelrikTwigExtension extends AbstractExtension
         return [
             new TwigFunction('caelrik', $this->render(...), ['is_safe' => ['html']]),
             new TwigFunction('caelrik_assets', $this->assets(...), ['is_safe' => ['html']]),
+            new TwigFunction('caelrik_layout_start', $this->layoutStart(...), ['is_safe' => ['html']]),
+            new TwigFunction('caelrik_layout_end', $this->layoutEnd(...), ['is_safe' => ['html']]),
         ];
+    }
+
+    /**
+     * Twig's caelrik_layout_start(layout): the AdminLayout's HTML before the page's content
+     * (AdminLayout::start()), not escaped again.
+     */
+    public function layoutStart(AdminLayout $layout): string
+    {
+        return $layout->start();
+    }
+
+    /**
+     * Twig's caelrik_layout_end(layout): the AdminLayout's HTML after the page's content
+     * (AdminLayout::end()), not escaped again.
+     */
+    public function layoutEnd(AdminLayout $layout): string
+    {
+        return $layout->end();
     }
 
     /**
