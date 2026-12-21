@@ -588,6 +588,9 @@ $caelrik-admin-breakpoints: (
   position: sticky;
   z-index: 1020;
   top: 0;
+  // --caelrik-appbar-height, when a theme sets it: the bar's height, and where the sidebar
+  // sticks. Unset, the bar is as high as its content (3.5rem with the default brand).
+  min-height: var(--caelrik-appbar-height);
 }
 
 .caelrik-appbar-toggle {
@@ -699,6 +702,14 @@ $caelrik-admin-breakpoints: (
   border-top: 1px solid var(--bs-border-color);
   color: var(--bs-secondary-color);
   font-size: 0.875rem;
+}
+
+// Links in the footers take their muted text color, underlined: Bootstrap's blue on a light
+// grey page is under 4.5:1.
+.caelrik-admin-footer a,
+.caelrik-admin-sidebar-footer a {
+  color: inherit;
+  text-decoration: underline;
 }
 
 // From the breakpoint (AdminLayout::breakpoint(), the root's caelrik-admin-<breakpoint>), the

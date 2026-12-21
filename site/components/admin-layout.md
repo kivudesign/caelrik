@@ -29,11 +29,11 @@ echo AdminLayout::make('app')
 | `brand($name, $url = null, $logo = null)` | none | The application's name, a link to `$url` (home), after its logo: an image URL, shown 2rem high. |
 | `navigation($navigation)` | none | The side `Navigation`: a column on wide screens, a drawer on small ones. |
 | `addNavigation($navigation)` | none | One more `Navigation` in the sidebar, under the first, e.g. a "Help" list. `navigation()` replaces them all. |
-| `topNavigation($top = true)` | sidebar | Shows the first navigation as a bar in the app bar on wide screens, and still as a drawer on small ones. |
+| `topNavigation($top = true)` | sidebar | Shows the first navigation as a bar in the app bar on wide screens, and still as a drawer on small ones. The other navigations, and the sidebar's header and footer, stay in the sidebar. |
 | `breakpoint($breakpoint)` | `'lg'` | Where the sidebar stops being a drawer: `sm`, `md`, `lg`, `xl` or `xxl`, Bootstrap's breakpoints. |
 | `userMenu($userMenu)` | none | The signed-in user's `UserMenu`, at the end of the app bar. |
 | `breadcrumb($breadcrumb)` | none | The `Breadcrumb` above the title. |
-| `title($title)` | none | The page's `h1`, under the breadcrumb. |
+| `title($title)` | none | The page's `h1`, under the breadcrumb. An empty title is none. |
 | `description($description)` | none | A line under the title. |
 | `actions(...$actions)` | none | Buttons at the end of the title's line, e.g. "New member": [actions](./actions), components or `Html::raw()`. |
 | `appBarStart(...$items)` | none | More in the app bar, after the brand: a search box, a team switcher. |
@@ -62,7 +62,7 @@ The sizes are CSS custom properties, so a theme or a page can change them withou
 | Property | Default | Use |
 |---|---|---|
 | `--caelrik-sidebar-width` | `16rem` | The sidebar's width beside the content. |
-| `--caelrik-appbar-height` | `3.5rem` | The app bar's height; the sidebar sticks under it. |
+| `--caelrik-appbar-height` | its content's (`3.5rem`) | The app bar's height; the sidebar sticks under it. |
 | `--caelrik-appbar-logo-height` | `2rem` | The brand's logo. |
 
 ```css
@@ -85,7 +85,7 @@ $navigation = Navigation::make('main')->label('Main')
 - **Groups** are native disclosures (`<details>`): they open and close with the keyboard and without JavaScript. A group holding the current link starts open.
 - **Name each navigation** with `label()` when a page has more than one.
 - **`horizontal()`** makes it a bar across the page, a site's menu: its groups drop down below their names, closed at first, and close with Escape, when another opens, or when focus or a click leaves.
-- **Links only some users see**: `visible: false` leaves a link or a group out, so a menu can be built in one chain, e.g. `->item('Roles', '/roles', visible: $user->isAdmin())`. A group whose links are all hidden is left out, and a navigation with no link left renders nothing.
+- **Links only some users see**: `visible: false` leaves a link or a group out, so a menu can be built in one chain, e.g. `->item('Roles', '/roles', visible: $user->isAdmin())`. A group whose links are all hidden is left out, and a navigation with no link left renders nothing: a layout with no navigation left has no menu button and no sidebar.
 - **Sections**: `group(..., collapsible: false)` is a heading over its links, always open.
 - **`remember()`** keeps the groups the user opened or closed, in the browser's `localStorage`, between pages. The group holding the current page still opens.
 

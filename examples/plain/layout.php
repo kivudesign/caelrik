@@ -2,8 +2,8 @@
 
 /**
  * The example's admin layout, included by index.php: AdminLayout with a sidebar Navigation
- * (the pages of pages.php, in groups, with their icons), a light and dark switch in the app
- * bar, a UserMenu and a Breadcrumb, around the page.
+ * (the pages of pages.php, in groups, with their icons) and a Help navigation, a light and
+ * dark switch in the app bar, a UserMenu, a Breadcrumb and a footer, around the page.
  *
  * A page file (pages/<file>.php) returns ['lead' => string, 'content' => string|Stringable]:
  * the sentence under the title, and the page itself. A page of demos shows each component a
@@ -56,7 +56,8 @@ foreach ($pages as $url => $entry) {
         $groups[$entry['group']][$url] = $entry;
     }
 }
-$navigation = Navigation::make('example-menu')->label('Main');
+// remember(): the groups opened or closed stay so on the next pages.
+$navigation = Navigation::make('example-menu')->label('Main')->remember();
 foreach ($pages as $url => $entry) {
     if ($entry['group'] === null) {
         $navigation->item($entry['title'], $url, icon: $entry['icon']);
@@ -147,13 +148,20 @@ if (isset($_SESSION['theme'])) {
         ? $userMenu->link('Use the saved theme', $here . '?custom=1', icon: 'brush')
         : $userMenu->link('Use the default theme', $here . '?custom=0', icon: 'arrow-counterclockwise');
 }
-$userMenu = $userMenu->divider()
-    ->link('Documentation', 'https://kivudesign.github.io/caelrik/', icon: 'book')
-    ->link('Source on GitHub', 'https://github.com/kivudesign/caelrik', icon: 'github');
+
+// A second navigation under the first (addNavigation()): links that open in a new tab.
+$help = Navigation::make('example-help')->label('Help')
+    ->item('Documentation', 'https://kivudesign.github.io/caelrik/', icon: 'book', newTab: true)
+    ->item('Source on GitHub', 'https://github.com/kivudesign/caelrik', icon: 'github', newTab: true)
+    ->item('Report an issue', 'https://github.com/kivudesign/caelrik/issues', icon: 'bug', newTab: true);
 
 $layout = AdminLayout::make('example')
     ->brand('Caelrik UI', '/', logo: '/logo.svg')
     ->navigation($navigation)
+    ->addNavigation($help)
+    ->sidebarFooter('Caelrik UI example')
+    ->footer(Html::raw('Caelrik UI is free and open source, under the '
+        . '<a href="https://github.com/kivudesign/caelrik/blob/main/LICENSE.md">MIT license</a>.'))
     ->appBar($modeSwitch)
     ->userMenu($userMenu)
     ->breadcrumb($breadcrumb)

@@ -95,8 +95,11 @@ describe('admin layout: top navigation, sections and slots', () => {
     // In a bar, a section is a group that drops down.
     expect(barNav.querySelector('details summary').textContent).toBe('Admin');
 
+    // The sidebar stays on wide screens for its header, its other navigation and its footer;
+    // the first navigation in it is only the drawer's, on small screens.
     const sidebar = document.getElementById('app2-sidebar');
-    expect(sidebar.classList.contains('d-lg-none')).toBe(true);
+    expect(sidebar.classList.contains('d-lg-none')).toBe(false);
+    expect(sidebar.querySelector('#top').parentElement.classList.contains('d-lg-none')).toBe(true);
     expect(document.querySelector('.caelrik-appbar-toggle').getAttribute('aria-controls')).toBe('app2-sidebar');
   });
 
@@ -114,7 +117,7 @@ describe('admin layout: top navigation, sections and slots', () => {
   test('the sidebar has a header, two navigations and a footer; the page a description, actions and a footer', () => {
     const content = document.querySelector('#app2-sidebar .caelrik-admin-sidebar-content');
     expect(text(content.querySelector('.caelrik-admin-sidebar-header'))).toBe('Team Acme');
-    expect([...content.querySelectorAll(':scope > nav')].map((nav) => nav.getAttribute('aria-label'))).toEqual(['Main', 'More']);
+    expect([...content.querySelectorAll('nav')].map((nav) => nav.getAttribute('aria-label'))).toEqual(['Main', 'More']);
     expect(text(content.querySelector('.caelrik-admin-sidebar-footer'))).toBe('Version 1.0');
     const guide = content.querySelector('a[href="https://example.com/guide"]');
     expect(guide.getAttribute('target')).toBe('_blank');
