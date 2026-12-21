@@ -10,6 +10,11 @@ import {
 const pages = sitePages();
 const demos = demoNames();
 
+// The tests are declared at the end of this file, in a spread order (see spread()): CI runs
+// them in parts (Playwright's --shard), and each part takes the next tests in that order.
+const tests = [];
+const later = (declare) => tests.push(declare);
+
 // The map demo's OpenStreetMap tiles are answered with a local picture: no network in tests.
 const tile = readFileSync(new URL('../browser/map-tile.svg', import.meta.url));
 const localTiles = (page) => page.route('https://tile.openstreetmap.org/**', (route) => route.fulfill({
@@ -31,10 +36,10 @@ async function axeViolations(page, build = (axe) => axe) {
 }
 
 for (const mode of ['light', 'dark']) {
-  test.describe(`pages, ${mode} mode`, () => {
-    test.beforeEach(async ({ page }) => setMode(page, mode));
+  for (const path of pages) {
+    later(() => test.describe(`pages, ${mode} mode`, () => {
+      test.beforeEach(async ({ page }) => setMode(page, mode));
 
-    for (const path of pages) {
       test(`/${path} has no axe-core violations`, async ({ page }) => {
         // The API reference lists every class: axe takes most of a minute on it, more when
         // the other workers load the machine.
@@ -47,8 +52,8 @@ for (const mode of ['light', 'dark']) {
         // Demos are checked on their own pages below, in both modes.
         expect(await axeViolations(page, (axe) => axe.exclude('.caelrik-demo iframe'))).toEqual([]);
       });
-    }
-  });
+    }));
+  }
 }
 
 // Each demo alone (demos/, in the documentation's frames), and each page of the example app
@@ -60,7 +65,7 @@ const demoPages = [
 
 for (const { label, path } of demoPages) {
   for (const mode of ['light', 'dark']) {
-    test(`${label} (${mode}) starts with no errors or axe-core violations`, async ({ page }) => {
+    later(() => test(`${label} (${mode}) starts with no errors or axe-core violations`, async ({ page }) => {
       const errors = [];
       page.on('pageerror', (error) => errors.push(error.message));
       page.on('console', (message) => message.type() === 'error' && errors.push(message.text()));
@@ -89,21 +94,25 @@ for (const { label, path } of demoPages) {
       })).toEqual([]);
       // The whole page: a layout demo (AdminLayout) has its app bar and sidebar outside <main>.
       expect(await axeViolations(page, (axe) => axe.include('body'))).toEqual([]);
-    });
+    }));
   }
 }
 
-test('internal links and anchors lead somewhere', async ({ page, request }) => {
-  test.setTimeout(300_000);
+// The links of every page, read from the pages' HTML as the server sends it (no browser: the
+// navigation, sidebar, content and footer are all in it), and checked the same way.
+const entities = { amp: '&', quot: '"', '#39': "'", lt: '<', gt: '>' };
+const decode = (text) => text.replace(/&(amp|quot|#39|lt|gt);/g, (match, name) => entities[name]);
+
+later(() => test('internal links and anchors lead somewhere', async ({ request }) => {
   const targets = new Map();
   for (const path of pages) {
-    await page.goto(path);
-    const hrefs = await page.locator('.VPContent a[href], .VPSidebar a[href], .VPNav a[href]').evaluateAll(
-      (links) => links.map((link) => link.href),
-    );
-    for (const href of hrefs) {
-      const url = new URL(href);
-      if (url.origin === new URL(page.url()).origin && !targets.has(url.href)) {
+    const response = await request.get(path);
+    expect(response.ok(), `/${path}: HTTP ${response.status()}`).toBe(true);
+    const from = new URL(response.url());
+    const html = await response.text();
+    for (const [, href] of html.matchAll(/<a\s(?:[^>]*?\s)?href="([^"]*)"/g)) {
+      const url = new URL(decode(href), from);
+      if (url.origin === from.origin && !targets.has(url.href)) {
         targets.set(url.href, `/${path}`);
       }
     }
@@ -132,9 +141,9 @@ test('internal links and anchors lead somewhere', async ({ page, request }) => {
   }
   expect(broken).toEqual([]);
   expect(targets.size).toBeGreaterThan(50);
-});
+}));
 
-test.describe('keyboard', () => {
+later(() => test.describe('keyboard', () => {
   test('the skip link moves focus to the content', async ({ page }) => {
     await page.goto('guide/getting-started');
     await page.keyboard.press('Tab');
@@ -167,9 +176,9 @@ test.describe('keyboard', () => {
     await expect(demo).toHaveAttribute('src', /tabs\.html\?mode=(light|dark)$/);
     await expect(demo).toHaveAttribute('title', 'Demo: Tabs');
   });
-});
+}));
 
-test('the Admin layout demo stops growing, and the page below it stays in reach', async ({ page }) => {
+later(() => test('the Admin layout demo stops growing, and the page below it stays in reach', async ({ page }) => {
   await page.goto('components/admin-layout');
   const frame = page.locator('.caelrik-demo iframe');
   await frame.scrollIntoViewIfNeeded();
@@ -184,11 +193,11 @@ test('the Admin layout demo stops growing, and the page below it stays in reach'
   const last = page.getByRole('heading', { name: 'Accessibility', level: 2 });
   await last.scrollIntoViewIfNeeded();
   await expect(last).toBeInViewport();
-});
+}));
 
 // The icons of the Icons guide: every Bootstrap icon, found by name or by tag, and chosen.
 for (const mode of ['light', 'dark']) {
-  test(`the icon list finds and chooses icons (${mode})`, async ({ page, context }) => {
+  later(() => test(`the icon list finds and chooses icons (${mode})`, async ({ page, context }) => {
     await context.grantPermissions(['clipboard-read', 'clipboard-write']);
     await setMode(page, mode);
     await page.goto('guide/icons');
@@ -213,13 +222,13 @@ for (const mode of ['light', 'dark']) {
     }
     expect(await list.locator('.caelrik-icons__list li').first().evaluate((item) => getComputedStyle(item).listStyleType)).toBe('none');
     expect(await axeViolations(page, (axe) => axe.include('.caelrik-icons'))).toEqual([]);
-  });
+  }));
 }
 
 // The example app: the plain PHP example's pages as static pages. A demo's "Open it in the
 // example app" link opens its page; what the pages load is answered (answers.json), and a
 // change says that nothing is saved.
-test('the example app shows the plain PHP example, without a server', async ({ page }) => {
+later(() => test('the example app shows the plain PHP example, without a server', async ({ page }) => {
   const errors = [];
   page.on('pageerror', (error) => errors.push(error.message));
 
@@ -248,11 +257,11 @@ test('the example app shows the plain PHP example, without a server', async ({ p
   await page.getByRole('searchbox').first().fill('Paris');
   await expect(page.locator('.dt-info')).toContainText('filtered from 250 total entries');
   expect(errors).toEqual([]);
-});
+}));
 
 // A live timeline without a server: the order is a timer in the browser (demo-runtime.js),
 // whose steps, with their icons, come from the example (answers.json).
-test('the live timeline follows the order, in its demo and in the example app', async ({ page }) => {
+later(() => test('the live timeline follows the order, in its demo and in the example app', async ({ page }) => {
   const errors = [];
   page.on('pageerror', (error) => errors.push(error.message));
 
@@ -267,4 +276,22 @@ test('the live timeline follows the order, in its demo and in the example app', 
     await expect(page.locator('#order-timeline-status')).toHaveText('Now: Packed');
   }
   expect(errors).toEqual([]);
-});
+}));
+
+// Spread order: the tests above, declared in a mixed order rather than one kind after the
+// other. --shard gives each part the same number of tests, in order: declared one kind after
+// the other, the first part got every documentation page (the slow ones, axe-core on long
+// pages), the others the quicker demos. Taking each test at the golden ratio's step around
+// the list mixes every run of tests evenly over the whole order, whatever the number of parts;
+// the order stays the same from one run to the next.
+function spread(list) {
+  const step = (Math.sqrt(5) - 1) / 2;
+  return list
+    .map((item, index) => ({ item, key: (index * step) % 1 }))
+    .sort((a, b) => a.key - b.key)
+    .map(({ item }) => item);
+}
+
+for (const declare of spread(tests)) {
+  declare();
+}
