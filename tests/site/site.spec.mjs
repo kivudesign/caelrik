@@ -110,7 +110,7 @@ later(() => test('internal links and anchors lead somewhere', async ({ request }
     expect(response.ok(), `/${path}: HTTP ${response.status()}`).toBe(true);
     const from = new URL(response.url());
     const html = await response.text();
-    for (const [, href] of html.matchAll(/<a\s[^>]*?\bhref="([^"]*)"/g)) {
+    for (const [, href] of html.matchAll(/<a\s(?:[^>]*?\s)?href="([^"]*)"/g)) {
       const url = new URL(decode(href), from);
       if (url.origin === from.origin && !targets.has(url.href)) {
         targets.set(url.href, `/${path}`);

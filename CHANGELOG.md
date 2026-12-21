@@ -6,9 +6,6 @@ The same version is published on Packagist (`caelrik/ui`) and npm (`@caelrik/ui`
 
 ## [Unreleased]
 
-### Changed
-
-- CI finishes sooner. The documentation site's tests are declared in a mixed order, so each of the three parts gets a third of the work: the first part used to get every documentation page and take twice as long as the others. The internal links check reads the pages' HTML without opening a browser. A new push to a pull request stops the checks still running on its previous push, and a pull request that changes only files no build or test reads (the README, CONTRIBUTING.md…) runs no checks.
 ### Added
 
 - **AdminLayout**: easier to put around an application's pages, and closer to Filament's panel and Telerik's Drawer and AppBar ([#359](https://github.com/kivudesign/caelrik/issues/359)). `start()` and `end()` write the layout before and after content written elsewhere: `<x-caelrik-admin-layout>` in Blade, `caelrik_layout_start()` and `caelrik_layout_end()` in Twig. `breakpoint()` chooses where the sidebar becomes a drawer, `topNavigation()` puts the navigation in the app bar on wide screens, and `addNavigation()` adds a second list. New places for content: `description()` and `actions()` on the title's line, `appBarStart()`, `sidebarHeader()`, `sidebarFooter()` and `footer()`. The sidebar's width, the app bar's height and the logo's height are CSS custom properties (`--caelrik-sidebar-width`, `--caelrik-appbar-height`, `--caelrik-appbar-logo-height`). The Laravel and Symfony examples use it. See [Admin layout](https://kivudesign.github.io/caelrik/components/admin-layout).
@@ -21,6 +18,10 @@ The same version is published on Packagist (`caelrik/ui`) and npm (`@caelrik/ui`
 ### Fixed
 
 - **Themes**: a light section on a dark page, or a dark one on a light page (`data-bs-theme` on an element inside the page), keeps the theme's corner radius, font and shadow, and gets its own mode's grid header, focus ring, field borders, chart and rating colors.
+
+### Development
+
+- CI finishes sooner. The documentation site's tests are declared in a mixed order, so each of the three parts gets a third of the work: the first part used to get every documentation page and take twice as long as the others. The internal links check reads the pages' HTML without opening a browser. A new push to a pull request stops the checks still running on its previous push, and a pull request that changes only files no build or test reads (the README, CONTRIBUTING.md…) runs no checks.
 
 ## [0.9.0] - 2026-12-16
 
