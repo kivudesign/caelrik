@@ -2,6 +2,7 @@ import { rowActionsHtml, rowCheckboxHtml } from './action.js';
 import { deepMerge } from './core.js';
 import { editableCellHtml, editValue, toText } from './grid-edit.js';
 import { escapeHtml } from './escape.js';
+import { fitPrintView } from './grid-print.js';
 
 // Caelrik endpoints answer {data, meta}: where DataTables finds the rows, the draw counter and
 // the row counts in it. DataTables 3 makes its own requests, without jQuery's dataFilter.
@@ -190,12 +191,16 @@ export function buildGridConfig(options, { filters = null, columnMenu = null } =
   }
 
   if (options.export?.length) {
-    // Exports leave the actions and selection columns out.
-    const buttons = actions.length > 0 || selection
-      ? options.export.map((extend) => ({
-        extend, exportOptions: { columns: ':not(.caelrik-grid-actions):not(.caelrik-grid-select)' },
-      }))
-      : options.export;
+    // Exports leave the actions and selection columns out. A wide table is printed in
+    // landscape and scaled down to fit the page (grid-print.js).
+    const columns = actions.length > 0 || selection
+      ? { exportOptions: { columns: ':not(.caelrik-grid-actions):not(.caelrik-grid-select)' } }
+      : {};
+    const buttons = options.export.map((extend) => ({
+      extend,
+      ...columns,
+      ...(extend === 'print' ? { customize: fitPrintView } : {}),
+    }));
     config.layout = { ...config.layout, topStart: ['pageLength', { buttons }] };
   }
 

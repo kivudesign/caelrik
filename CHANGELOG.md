@@ -19,6 +19,7 @@ The same version is published on Packagist (`caelrik/ui`) and npm (`@caelrik/ui`
 
 ### Fixed
 
+- **Grid**: Print no longer cuts off the right of a table wider than the page. Such a table is printed in landscape and scaled down to fit, and its header repeats on every page.
 - **Themes**: a light section on a dark page, or a dark one on a light page (`data-bs-theme` on an element inside the page), keeps the theme's corner radius, font and shadow, and gets its own mode's grid header, focus ring, field borders, chart and rating colors.
 
 ### Development
