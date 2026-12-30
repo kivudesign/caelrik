@@ -6,6 +6,10 @@ The same version is published on Packagist (`caelrik/ui`) and npm (`@caelrik/ui`
 
 ## [Unreleased]
 
+## [0.9.1] - 2026-12-30
+
+An admin layout that is easier to put around an application, and a grid closer to being the main component. `AdminLayout` writes the layout before and after content written elsewhere (`<x-caelrik-admin-layout>` in Blade, `caelrik_layout_start()` in Twig), with a top navigation, a second list and more places for content. A grid sorts its rows with `defaultSort()` and translates DataTables' own texts with `labels()`, and Print fits a table wider than the page. Light and dark sections inside a page keep the theme.
+
 ### Added
 
 - **AdminLayout**: easier to put around an application's pages, and closer to Filament's panel and Telerik's Drawer and AppBar ([#359](https://github.com/kivudesign/caelrik/issues/359)). `start()` and `end()` write the layout before and after content written elsewhere: `<x-caelrik-admin-layout>` in Blade, `caelrik_layout_start()` and `caelrik_layout_end()` in Twig. `breakpoint()` chooses where the sidebar becomes a drawer, `topNavigation()` puts the navigation in the app bar on wide screens, and `addNavigation()` adds a second list. New places for content: `description()` and `actions()` on the title's line, `appBarStart()`, `sidebarHeader()`, `sidebarFooter()` and `footer()`. The sidebar's width, the app bar's height and the logo's height are CSS custom properties (`--caelrik-sidebar-width`, `--caelrik-appbar-height`, `--caelrik-appbar-logo-height`). The Laravel and Symfony examples use it, and the plain PHP example shows a second navigation, a sidebar footer and a page footer. See [Admin layout](https://kivudesign.github.io/caelrik/components/admin-layout).
@@ -576,7 +580,8 @@ The Phase 1 MVP ([#11](https://github.com/kivudesign/caelrik/pull/11)).
 - Bootstrap SCSS theme and JS wrappers.
 - Examples for plain PHP, Laravel and Symfony.
 
-[Unreleased]: https://github.com/kivudesign/caelrik/compare/v0.9.0...HEAD
+[Unreleased]: https://github.com/kivudesign/caelrik/compare/v0.9.1...HEAD
+[0.9.1]: https://github.com/kivudesign/caelrik/compare/v0.9.0...v0.9.1
 [0.9.0]: https://github.com/kivudesign/caelrik/compare/v0.8.8...v0.9.0
 [0.8.8]: https://github.com/kivudesign/caelrik/compare/v0.8.7...v0.8.8
 [0.8.7]: https://github.com/kivudesign/caelrik/compare/v0.8.6...v0.8.7
